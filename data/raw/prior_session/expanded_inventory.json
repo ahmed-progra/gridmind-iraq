@@ -1,0 +1,85 @@
+{
+  "entry_points": {
+    "student": "OPEN_FIRST.html",
+    "supervisor": "GridMind_Field_Data.xlsx",
+    "agent": "expanded_agent_dictionary.json"
+  },
+  "previous_archive": {
+    "name": "GridMind_Readable.zip",
+    "sha256": "396695ed6ec75d5035b8e4c7f24b467b956c618c9dcc501c5a371f40f54c666f",
+    "members_retained": 45
+  },
+  "checks": {
+    "IOM_survey_rows_matched_to_official_spreadsheet": 42313,
+    "IEM_values_matched_between_publisher_CSV_and_JSON": 2448,
+    "negative_IEM_output_values_flagged": 2,
+    "ESHED_source_sha256_verified": "6af3eedd49abe20ed8e261dce49d192af4f8948f63a0e58cc1042eb83d1f9087",
+    "ESHED_overlap_dates_within_0.005_kWh": 57289,
+    "ESHED_comparisons_house_days": 70718,
+    "KRSO_table_16_numeric_entries_checked": 60,
+    "EIA_numeric_fuel_groups_and_total_extracted": 5,
+    "new_Excel_sheets_verified_against_data": 6
+  },
+  "new_files": {
+    "GridMind_Field_Data.xlsx": {
+      "bytes": 72131,
+      "sha256": "418982feeb2b50a23985c5c706409db492ad2b81a38028157469381e0db57a57"
+    },
+    "OPEN_FIRST.html": {
+      "bytes": 11212,
+      "sha256": "c8155fe3a891f2498cb6558f352f661b7b0b3b70f102d1ef53ec3796562d86c5"
+    },
+    "additional_data/eia_federal_generation_2023.csv": {
+      "bytes": 309,
+      "sha256": "8852e0ad0c8a0b930f7d4e76b7f8749a849f3daa47b1e04cfbb82ae566483418"
+    },
+    "additional_data/eshed_daily.csv": {
+      "bytes": 2706596,
+      "sha256": "e6c5cf238bbd85a133f6c7a1a0af3df3932550b1a5818663a17702bfd88ee024"
+    },
+    "additional_data/eshed_household_profiles.csv": {
+      "bytes": 1228,
+      "sha256": "959a60914426b2173261c833f892da72ffbfa5a506cdef2ed7797e7a187b5237"
+    },
+    "additional_data/governorate_load_supply.csv": {
+      "bytes": 237788,
+      "sha256": "b8e17567ed77b20fbac071a98163c68784aa15a9b283d9774b5d064991650b37"
+    },
+    "additional_data/household_overlap_audit.csv": {
+      "bytes": 771,
+      "sha256": "68fce69d0473ea81ee0909a11c7e8c27cdb07bb796c752f395d69ff8bb62d331"
+    },
+    "additional_data/location_electricity_survey.csv": {
+      "bytes": 1108340,
+      "sha256": "3e046f46868b021e5ea667fe88d9a9bbbcd024efa248f38fcebd852bb72f7a27"
+    },
+    "additional_data/plant_generation.csv": {
+      "bytes": 191028,
+      "sha256": "e35665069f327472cfdddeb9e7f4a8292aec2b41f9377f31e5d7e8fbfbf54be7"
+    },
+    "additional_data/private_generators_2021.csv": {
+      "bytes": 802,
+      "sha256": "c1acda10bf021e2d056323e32b0c22c117dec0f94c32608b3df5fde5979b13de"
+    },
+    "additional_data/provenance.csv": {
+      "bytes": 10878,
+      "sha256": "b693999b1bb6f7549075dfa0a3014ef02a14716ed1ec87338333db2198398b4e"
+    },
+    "additional_data/survey_by_governorate.csv": {
+      "bytes": 3481,
+      "sha256": "ec74c27ae46dfb0d2560a473af481c5f3090bd3d5b3938e3a5b9b89979cea763"
+    },
+    "additional_data/survey_codebooks.csv": {
+      "bytes": 3888,
+      "sha256": "a7cc40d58db34fce77cf3ed21d0349b7f962f0badc6cfb63720ac6d8d646fe75"
+    },
+    "additional_data/survey_rounds.csv": {
+      "bytes": 5035,
+      "sha256": "ca9eb8a8fb6a6e7b9fa25d8ae0307c077d847bce7f1a2cb326e300c2c73e8336"
+    },
+    "expanded_agent_dictionary.json": {
+      "bytes": 56884,
+      "sha256": "b7b32eec743c91a4436cf7b35b56d5db833b63695405769e2457e2aa60718da1"
+    }
+  }
+}

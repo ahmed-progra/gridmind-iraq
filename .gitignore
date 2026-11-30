@@ -1,0 +1,10 @@
+# Python environment and caches
+.venv/
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Original source downloads (up to 62 MB each). Kept out of git: they are
+# fingerprinted in data/raw/raw_manifest.csv and restored with
+# scripts/snapshot_raw_data.py.
+data/raw/source_files/

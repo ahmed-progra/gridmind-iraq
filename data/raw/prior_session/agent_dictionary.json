@@ -1,0 +1,1056 @@
+{
+  "format_version": 1,
+  "language": "English",
+  "default_table": "data/erbil_daily_with_weather.csv",
+  "csv_encoding": "utf-8-sig",
+  "delimiter": ",",
+  "null_handling": "An empty field means missing or outside coverage. Numeric zero is a value.",
+  "data": {
+    "data/erbil_daily_with_weather.csv": {
+      "grain": "Daily consumption of the 130-home Erbil sample with historical NASA weather",
+      "rows": 1995,
+      "primary_key": [
+        "date"
+      ],
+      "columns": {
+        "date": {
+          "type": "date",
+          "meaning": "Calendar day, YYYY-MM-DD.",
+          "empty_count": 0
+        },
+        "sample_energy_kwh": {
+          "type": "number",
+          "meaning": "Total daily consumption of the Erbil study sample.",
+          "unit": "kWh",
+          "empty_count": 0
+        },
+        "households_count": {
+          "type": "integer",
+          "meaning": "Number of sample households included.",
+          "empty_count": 0
+        },
+        "temperature_c": {
+          "type": "number",
+          "meaning": "NASA daily mean outdoor temperature at 2 m.",
+          "unit": "°C",
+          "empty_count": 0
+        },
+        "humidity_pct": {
+          "type": "number",
+          "meaning": "NASA daily relative humidity at 2 m.",
+          "unit": "%",
+          "empty_count": 0
+        },
+        "solar_kwh_m2_day": {
+          "type": "number",
+          "meaning": "NASA all-sky surface shortwave solar energy per unit area.",
+          "unit": "kWh/m²/day",
+          "empty_count": 0
+        }
+      },
+      "sources": [
+        "https://data.mendeley.com/datasets/hppjx6bmw3/1",
+        "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M%2CRH2M%2CALLSKY_SFC_SW_DWN&community=RE&latitude=36.19&longitude=44.01&start=20150101&end=20251231&format=JSON"
+      ]
+    },
+    "data/erbil_household_daily.csv": {
+      "grain": "Daily electricity use of one anonymous Erbil household",
+      "rows": 259350,
+      "primary_key": [
+        "date",
+        "household_id"
+      ],
+      "columns": {
+        "date": {
+          "type": "date",
+          "meaning": "Calendar day, YYYY-MM-DD.",
+          "empty_count": 0
+        },
+        "household_id": {
+          "type": "string",
+          "meaning": "Anonymous home identifier in the Erbil study (PlantNumber). Treat as a category.",
+          "empty_count": 0
+        },
+        "energy_kwh": {
+          "type": "number",
+          "meaning": "Electricity used by one home during the day.",
+          "unit": "kWh",
+          "empty_count": 0
+        },
+        "weather_variant": {
+          "type": "integer",
+          "meaning": "Profile identifier within a date. Use together with date.",
+          "empty_count": 0
+        }
+      },
+      "sources": [
+        "https://data.mendeley.com/datasets/hppjx6bmw3/1"
+      ]
+    },
+    "data/erbil_sample_daily.csv": {
+      "grain": "Daily total across the same 130 homes",
+      "rows": 1995,
+      "primary_key": [
+        "date"
+      ],
+      "columns": {
+        "date": {
+          "type": "date",
+          "meaning": "Calendar day, YYYY-MM-DD.",
+          "empty_count": 0
+        },
+        "sample_energy_kwh": {
+          "type": "number",
+          "meaning": "Total daily consumption of the Erbil study sample.",
+          "unit": "kWh",
+          "empty_count": 0
+        },
+        "household_records": {
+          "type": "integer",
+          "meaning": "Number of household records on this date.",
+          "empty_count": 0
+        },
+        "nonmissing_energy_records": {
+          "type": "integer",
+          "meaning": "Count of records with a released kWh value.",
+          "empty_count": 0
+        }
+      },
+      "sources": [
+        "https://data.mendeley.com/datasets/hppjx6bmw3/1"
+      ]
+    },
+    "data/erbil_station_daily.csv": {
+      "grain": "One published local weather profile on a given date",
+      "rows": 2003,
+      "primary_key": [
+        "date",
+        "weather_variant"
+      ],
+      "columns": {
+        "date": {
+          "type": "date",
+          "meaning": "Calendar day, YYYY-MM-DD.",
+          "empty_count": 0
+        },
+        "weather_variant": {
+          "type": "integer",
+          "meaning": "Profile identifier within a date. Use together with date.",
+          "empty_count": 0
+        },
+        "AirTC_mean": {
+          "type": "number",
+          "meaning": "Air temperature, daily mean.",
+          "unit": "°C",
+          "empty_count": 0
+        },
+        "AirTC_min": {
+          "type": "number",
+          "meaning": "Air temperature, daily minimum.",
+          "unit": "°C",
+          "empty_count": 0
+        },
+        "AirTC_max": {
+          "type": "number",
+          "meaning": "Air temperature, daily maximum.",
+          "unit": "°C",
+          "empty_count": 0
+        },
+        "RH_mean": {
+          "type": "number",
+          "meaning": "Relative humidity, daily mean.",
+          "unit": "%",
+          "empty_count": 0
+        },
+        "RH_min": {
+          "type": "number",
+          "meaning": "Relative humidity, daily minimum.",
+          "unit": "%",
+          "empty_count": 0
+        },
+        "RH_max": {
+          "type": "number",
+          "meaning": "Relative humidity, daily maximum.",
+          "unit": "%",
+          "empty_count": 0
+        },
+        "BP_mbar_mean": {
+          "type": "number",
+          "meaning": "Atmospheric pressure, daily mean.",
+          "unit": "mbar",
+          "empty_count": 0
+        },
+        "BP_mbar_min": {
+          "type": "number",
+          "meaning": "Atmospheric pressure, daily minimum.",
+          "unit": "mbar",
+          "empty_count": 0
+        },
+        "BP_mbar_max": {
+          "type": "number",
+          "meaning": "Atmospheric pressure, daily maximum.",
+          "unit": "mbar",
+          "empty_count": 0
+        },
+        "WS_ms_Avg_mean": {
+          "type": "number",
+          "meaning": "Wind speed, daily mean.",
+          "unit": "m/s",
+          "empty_count": 0
+        },
+        "WS_ms_Avg_min": {
+          "type": "number",
+          "meaning": "Wind speed, daily minimum.",
+          "unit": "m/s",
+          "empty_count": 0
+        },
+        "WS_ms_Avg_max": {
+          "type": "number",
+          "meaning": "Wind speed, daily maximum.",
+          "unit": "m/s",
+          "empty_count": 0
+        },
+        "ws_gust_Max_mean": {
+          "type": "number",
+          "meaning": "Wind gust, daily mean.",
+          "unit": "source scale",
+          "empty_count": 0
+        },
+        "ws_gust_Max_min": {
+          "type": "number",
+          "meaning": "Wind gust, daily minimum.",
+          "unit": "source scale",
+          "empty_count": 0
+        },
+        "ws_gust_Max_max": {
+          "type": "number",
+          "meaning": "Wind gust, daily maximum.",
+          "unit": "source scale",
+          "empty_count": 0
+        },
+        "WindDir_mean": {
+          "type": "number",
+          "meaning": "Wind direction mean as published.",
+          "unit": "source scale",
+          "empty_count": 0
+        },
+        "SlrkW_Avg_mean": {
+          "type": "number",
+          "meaning": "Published solar intensity, daily mean.",
+          "unit": "source scale",
+          "empty_count": 0
+        },
+        "SlrkW_Avg_max": {
+          "type": "number",
+          "meaning": "Published solar intensity, daily maximum.",
+          "unit": "source scale",
+          "empty_count": 0
+        },
+        "SlrMJ_Tot_sum": {
+          "type": "number",
+          "meaning": "Published solar energy, daily sum.",
+          "unit": "source scale",
+          "empty_count": 0
+        }
+      },
+      "sources": [
+        "https://data.mendeley.com/datasets/hppjx6bmw3/1"
+      ]
+    },
+    "data/erbil_station_quality_flags.csv": {
+      "grain": "Audit checks for one published local weather profile",
+      "rows": 2003,
+      "primary_key": [
+        "date",
+        "weather_variant"
+      ],
+      "columns": {
+        "date": {
+          "type": "date",
+          "meaning": "Calendar day, YYYY-MM-DD.",
+          "empty_count": 0
+        },
+        "weather_variant": {
+          "type": "integer",
+          "meaning": "Profile identifier within a date. Use together with date.",
+          "empty_count": 0
+        },
+        "multiple_profiles_on_date": {
+          "type": "integer",
+          "meaning": "1 = More than one published profile on this date. 0 = flag absent.",
+          "empty_count": 0
+        },
+        "distinct_years_with_exact_profile": {
+          "type": "integer",
+          "meaning": "Distinct calendar years sharing the exact 19-field weather profile.",
+          "empty_count": 0
+        },
+        "AirTC_range_conflict": {
+          "type": "integer",
+          "meaning": "1 if the published minimum ≤ mean ≤ maximum check failed for air temperature, else 0.",
+          "empty_count": 0
+        },
+        "RH_range_conflict": {
+          "type": "integer",
+          "meaning": "1 if the published minimum ≤ mean ≤ maximum check failed for relative humidity, else 0.",
+          "empty_count": 0
+        },
+        "BP_mbar_range_conflict": {
+          "type": "integer",
+          "meaning": "1 if the published minimum ≤ mean ≤ maximum check failed for atmospheric pressure, else 0.",
+          "empty_count": 0
+        },
+        "WS_ms_Avg_range_conflict": {
+          "type": "integer",
+          "meaning": "1 if the published minimum ≤ mean ≤ maximum check failed for wind speed, else 0.",
+          "empty_count": 0
+        },
+        "ws_gust_Max_range_conflict": {
+          "type": "integer",
+          "meaning": "1 if the published minimum ≤ mean ≤ maximum check failed for wind gust, else 0.",
+          "empty_count": 0
+        },
+        "solar_mean_above_max": {
+          "type": "integer",
+          "meaning": "1 = Published solar mean exceeds maximum. 0 = flag absent.",
+          "empty_count": 0
+        },
+        "solar_max_above_5_source_units": {
+          "type": "integer",
+          "meaning": "1 = Published solar maximum exceeds the audit screening threshold of 5 in source units. 0 = flag absent.",
+          "empty_count": 0
+        }
+      },
+      "sources": [
+        "https://data.mendeley.com/datasets/hppjx6bmw3/1"
+      ]
+    },
+    "data/eia_national_trends.csv": {
+      "grain": "One Iraqi national annual electricity estimate",
+      "rows": 275,
+      "primary_key": [
+        "year",
+        "activity"
+      ],
+      "columns": {
+        "year": {
+          "type": "integer",
+          "meaning": "Reporting year.",
+          "empty_count": 0
+        },
+        "activity": {
+          "type": "string",
+          "meaning": "National electricity measure.",
+          "empty_count": 0
+        },
+        "value": {
+          "type": "number",
+          "meaning": "Numeric published measure.",
+          "unit": "unit column",
+          "empty_count": 0
+        },
+        "unit": {
+          "type": "string",
+          "meaning": "Unit applying to this row.",
+          "empty_count": 0
+        },
+        "source_note": {
+          "type": "string",
+          "meaning": "EIA method or estimate note, when supplied.",
+          "empty_count": 274
+        }
+      },
+      "sources": [
+        "https://www.eia.gov/international/data/csv/electricity_annual.csv"
+      ]
+    },
+    "data/eia_iraq_electricity.csv": {
+      "grain": "One annual EIA product, activity and unit for Iraq",
+      "rows": 3584,
+      "primary_key": [
+        "year",
+        "PRODUCT",
+        "ACTIVITY",
+        "UNIT"
+      ],
+      "columns": {
+        "year": {
+          "type": "integer",
+          "meaning": "Reporting year.",
+          "empty_count": 0
+        },
+        "FIPSCODE": {
+          "type": "string",
+          "meaning": "Publisher country code, IZ for Iraq.",
+          "empty_count": 0
+        },
+        "GEOGRAPHY": {
+          "type": "string",
+          "meaning": "Publisher geography label.",
+          "empty_count": 0
+        },
+        "PRODUCT": {
+          "type": "string",
+          "meaning": "Energy product or technology. Groups and components overlap.",
+          "empty_count": 0
+        },
+        "ACTIVITY": {
+          "type": "string",
+          "meaning": "EIA activity.",
+          "empty_count": 0
+        },
+        "UNIT": {
+          "type": "string",
+          "meaning": "Publisher unit code.",
+          "empty_count": 0
+        },
+        "UNIT_DESCRIPTION": {
+          "type": "string",
+          "meaning": "Publisher unit in words.",
+          "empty_count": 0
+        },
+        "FREQUENCY": {
+          "type": "string",
+          "meaning": "Publisher frequency code, A for annual.",
+          "empty_count": 0
+        },
+        "DATE": {
+          "type": "string",
+          "meaning": "EIA annual period label, DD-Mon-YYYY.",
+          "empty_count": 0
+        },
+        "DATAVALUE_UNROUNDED": {
+          "type": "number",
+          "meaning": "Source value in the unit indicated on the same row.",
+          "unit": "UNIT",
+          "empty_count": 0
+        },
+        "SOURCE_NAME": {
+          "type": "string",
+          "meaning": "EIA source attribution.",
+          "empty_count": 0
+        },
+        "NOTE": {
+          "type": "string",
+          "meaning": "Publisher notes on estimation or conversion.",
+          "empty_count": 1338
+        }
+      },
+      "sources": [
+        "https://www.eia.gov/international/data/csv/electricity_annual.csv"
+      ]
+    },
+    "data/distribution_balances.csv": {
+      "grain": "A published distribution reporting area, subtotal or grand total in a given year",
+      "rows": 89,
+      "primary_key": [
+        "workbook",
+        "sheet",
+        "source_row"
+      ],
+      "columns": {
+        "year": {
+          "type": "integer",
+          "meaning": "Reporting year.",
+          "empty_count": 0
+        },
+        "row_type": {
+          "type": "string",
+          "meaning": "reporting_area, subtotal or grand_total. Select one aggregation level.",
+          "empty_count": 0
+        },
+        "area_ar": {
+          "type": "string",
+          "meaning": "Area name as published in Arabic.",
+          "empty_count": 0
+        },
+        "area_en": {
+          "type": "string",
+          "meaning": "Area name as published in English.",
+          "empty_count": 0
+        },
+        "received_mwh": {
+          "type": "number",
+          "meaning": "Energy received from transmission.",
+          "unit": "MWh",
+          "empty_count": 0
+        },
+        "local_diesel_mwh": {
+          "type": "number",
+          "meaning": "Locally generated diesel electricity.",
+          "unit": "MWh",
+          "empty_count": 0
+        },
+        "available_for_sale_mwh": {
+          "type": "number",
+          "meaning": "Total energy available for sale.",
+          "unit": "MWh",
+          "empty_count": 0
+        },
+        "internal_use_mwh": {
+          "type": "number",
+          "meaning": "Electricity consumed internally.",
+          "unit": "MWh",
+          "empty_count": 0
+        },
+        "loss_excluding_internal_mwh": {
+          "type": "number",
+          "meaning": "Reported losses excluding internal use.",
+          "unit": "MWh",
+          "empty_count": 0
+        },
+        "loss_including_internal_mwh": {
+          "type": "number",
+          "meaning": "Reported losses including internal use.",
+          "unit": "MWh",
+          "empty_count": 0
+        },
+        "reported_loss_pct": {
+          "type": "number",
+          "meaning": "Reported loss including internal use divided by available energy, expressed as a percentage.",
+          "unit": "percent, 0–100",
+          "empty_count": 0
+        },
+        "energy_sold_mwh": {
+          "type": "number",
+          "meaning": "Electricity reported as sold.",
+          "unit": "MWh",
+          "empty_count": 0
+        },
+        "workbook": {
+          "type": "string",
+          "meaning": "Source XLSX filename under official_workbooks/.",
+          "empty_count": 0
+        },
+        "sheet": {
+          "type": "string",
+          "meaning": "Exact worksheet name.",
+          "empty_count": 0
+        },
+        "source_row": {
+          "type": "integer",
+          "meaning": "One-based row in the original worksheet.",
+          "empty_count": 0
+        }
+      },
+      "sources": [
+        "https://cosit.gov.iq/ar/env-stat/envi-stat",
+        "https://cosit.gov.iq/ar/63-stat-ar/194-industrial-electr-water"
+      ]
+    },
+    "data/gridmap_2022.csv": {
+      "grain": "One governorate on the historical 2022 map",
+      "rows": 18,
+      "primary_key": [
+        "year",
+        "shapeName"
+      ],
+      "columns": {
+        "year": {
+          "type": "integer",
+          "meaning": "Reporting year.",
+          "empty_count": 0
+        },
+        "shapeName": {
+          "type": "string",
+          "meaning": "Exact map feature name, matched to GeoJSON properties.shapeName.",
+          "empty_count": 0
+        },
+        "coverage": {
+          "type": "string",
+          "meaning": "reported or outside_table_coverage. Outside coverage has blank amounts.",
+          "empty_count": 0
+        },
+        "available_for_sale_mwh": {
+          "type": "number",
+          "meaning": "Total energy available for sale.",
+          "unit": "MWh",
+          "empty_count": 3
+        },
+        "loss_including_internal_mwh": {
+          "type": "number",
+          "meaning": "Reported losses including internal use.",
+          "unit": "MWh",
+          "empty_count": 3
+        },
+        "energy_sold_mwh": {
+          "type": "number",
+          "meaning": "Electricity reported as sold.",
+          "unit": "MWh",
+          "empty_count": 3
+        }
+      },
+      "sources": [
+        "https://cosit.gov.iq/ar/env-stat/envi-stat",
+        "boundary_metadata.json"
+      ]
+    },
+    "data/official_sector_indicators.csv": {
+      "grain": "One official indicator for a year",
+      "rows": 48,
+      "primary_key": [
+        "year",
+        "workbook",
+        "sheet",
+        "source_row"
+      ],
+      "columns": {
+        "year": {
+          "type": "integer",
+          "meaning": "Reporting year.",
+          "empty_count": 0
+        },
+        "indicator_ar": {
+          "type": "string",
+          "meaning": "Published indicator in Arabic. May include unit or footnote.",
+          "empty_count": 0
+        },
+        "indicator_en": {
+          "type": "string",
+          "meaning": "Published indicator in English. May include unit or footnote.",
+          "empty_count": 0
+        },
+        "value": {
+          "type": "number",
+          "meaning": "Numeric published measure.",
+          "unit": "per indicator, see indicator labels and original workbook footnotes",
+          "empty_count": 0
+        },
+        "workbook": {
+          "type": "string",
+          "meaning": "Source XLSX filename under official_workbooks/.",
+          "empty_count": 0
+        },
+        "sheet": {
+          "type": "string",
+          "meaning": "Exact worksheet name.",
+          "empty_count": 0
+        },
+        "source_row": {
+          "type": "integer",
+          "meaning": "One-based row in the original worksheet.",
+          "empty_count": 0
+        }
+      },
+      "sources": [
+        "https://cosit.gov.iq/ar/63-stat-ar/194-industrial-electr-water"
+      ]
+    },
+    "data/official_table_index.csv": {
+      "grain": "First available headings of one indexed worksheet",
+      "rows": 133,
+      "primary_key": [
+        "workbook",
+        "worksheet"
+      ],
+      "columns": {
+        "workbook": {
+          "type": "string",
+          "meaning": "Source XLSX filename under official_workbooks/.",
+          "empty_count": 0
+        },
+        "worksheet": {
+          "type": "string",
+          "meaning": "Exact worksheet name, including any trailing spaces.",
+          "empty_count": 0
+        },
+        "arabic_heading": {
+          "type": "string",
+          "meaning": "First indexed Arabic worksheet heading.",
+          "empty_count": 0
+        },
+        "english_heading_if_present": {
+          "type": "string",
+          "meaning": "First indexed English heading, when supplied.",
+          "empty_count": 98
+        }
+      },
+      "sources": [
+        "https://cosit.gov.iq/ar/env-stat/envi-stat",
+        "https://cosit.gov.iq/ar/63-stat-ar/194-industrial-electr-water"
+      ]
+    },
+    "data/quarterly_generation_imports.csv": {
+      "grain": "One published quarter of generation and imports",
+      "rows": 6,
+      "primary_key": [
+        "period"
+      ],
+      "columns": {
+        "period": {
+          "type": "string",
+          "meaning": "Quarter in YYYY-Qn format.",
+          "empty_count": 0
+        },
+        "produced_mwh": {
+          "type": "number",
+          "meaning": "Electricity produced in the quarter.",
+          "unit": "MWh",
+          "empty_count": 0
+        },
+        "imported_mwh": {
+          "type": "number",
+          "meaning": "Electricity imported under the quarterly report definition.",
+          "unit": "MWh",
+          "empty_count": 0
+        },
+        "source_report": {
+          "type": "string",
+          "meaning": "Edition of the quarterly report, YYYY-Qn.",
+          "empty_count": 0
+        },
+        "table": {
+          "type": "integer",
+          "meaning": "Published report table number.",
+          "empty_count": 0
+        }
+      },
+      "sources": [
+        "https://cosit.gov.iq/documents/national_accounts/national_income/reports/alarm/1-2025.pdf",
+        "https://cosit.gov.iq/documents/national_accounts/national_income/reports/alarm/%D9%813%202025%20%D9%86%D9%87%D8%A7%D8%A6%D9%8A.pdf"
+      ]
+    },
+    "data/transformer_oil_samples.csv": {
+      "grain": "One published sample from Table 3, in printed order",
+      "rows": 8,
+      "primary_key": [
+        "table_sample"
+      ],
+      "columns": {
+        "table_sample": {
+          "type": "integer",
+          "meaning": "Printed row order in Table 3.",
+          "empty_count": 0
+        },
+        "H2_ppm": {
+          "type": "number",
+          "meaning": "H2 concentration in transformer oil.",
+          "unit": "ppm",
+          "empty_count": 0
+        },
+        "CO_ppm": {
+          "type": "number",
+          "meaning": "CO concentration in transformer oil.",
+          "unit": "ppm",
+          "empty_count": 0
+        },
+        "C2H4_ppm": {
+          "type": "number",
+          "meaning": "C2H4 concentration in transformer oil.",
+          "unit": "ppm",
+          "empty_count": 0
+        },
+        "C2H6_ppm": {
+          "type": "number",
+          "meaning": "C2H6 concentration in transformer oil.",
+          "unit": "ppm",
+          "empty_count": 0
+        },
+        "CH4_ppm": {
+          "type": "number",
+          "meaning": "CH4 concentration in transformer oil.",
+          "unit": "ppm",
+          "empty_count": 0
+        },
+        "C2H2_ppm": {
+          "type": "number",
+          "meaning": "C2H2 concentration in transformer oil.",
+          "unit": "ppm",
+          "empty_count": 0
+        },
+        "CO2_ppm": {
+          "type": "number",
+          "meaning": "CO2 concentration in transformer oil.",
+          "unit": "ppm",
+          "empty_count": 0
+        },
+        "H2O_ppm": {
+          "type": "number",
+          "meaning": "H2O concentration in transformer oil.",
+          "unit": "ppm",
+          "empty_count": 0
+        },
+        "published_fault_class": {
+          "type": "string",
+          "meaning": "Authors’ label for the published sample.",
+          "empty_count": 0
+        }
+      },
+      "sources": [
+        "https://inass.org/wp-content/uploads/2025/10/2026013139-2.pdf"
+      ]
+    },
+    "data/weather_Baghdad.csv": {
+      "grain": "One day at the NASA POWER grid point for Baghdad",
+      "rows": 4018,
+      "primary_key": [
+        "date"
+      ],
+      "columns": {
+        "date": {
+          "type": "date",
+          "meaning": "Calendar day, YYYY-MM-DD.",
+          "empty_count": 0
+        },
+        "city": {
+          "type": "string",
+          "meaning": "City represented by the point.",
+          "empty_count": 0
+        },
+        "latitude": {
+          "type": "number",
+          "meaning": "Requested NASA query latitude.",
+          "unit": "degrees north",
+          "empty_count": 0
+        },
+        "longitude": {
+          "type": "number",
+          "meaning": "Requested NASA query longitude.",
+          "unit": "degrees east",
+          "empty_count": 0
+        },
+        "T2M": {
+          "type": "number",
+          "meaning": "NASA daily mean outdoor temperature at 2 m.",
+          "unit": "°C",
+          "empty_count": 0
+        },
+        "RH2M": {
+          "type": "number",
+          "meaning": "NASA daily relative humidity at 2 m.",
+          "unit": "%",
+          "empty_count": 0
+        },
+        "ALLSKY_SFC_SW_DWN": {
+          "type": "number",
+          "meaning": "NASA all-sky surface shortwave solar energy per unit area.",
+          "unit": "kWh/m²/day",
+          "empty_count": 0
+        }
+      },
+      "sources": [
+        "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M%2CRH2M%2CALLSKY_SFC_SW_DWN&community=RE&latitude=33.32&longitude=44.37&start=20150101&end=20251231&format=JSON"
+      ]
+    },
+    "data/weather_Basra.csv": {
+      "grain": "One day at the NASA POWER grid point for Basra",
+      "rows": 4018,
+      "primary_key": [
+        "date"
+      ],
+      "columns": {
+        "date": {
+          "type": "date",
+          "meaning": "Calendar day, YYYY-MM-DD.",
+          "empty_count": 0
+        },
+        "city": {
+          "type": "string",
+          "meaning": "City represented by the point.",
+          "empty_count": 0
+        },
+        "latitude": {
+          "type": "number",
+          "meaning": "Requested NASA query latitude.",
+          "unit": "degrees north",
+          "empty_count": 0
+        },
+        "longitude": {
+          "type": "number",
+          "meaning": "Requested NASA query longitude.",
+          "unit": "degrees east",
+          "empty_count": 0
+        },
+        "T2M": {
+          "type": "number",
+          "meaning": "NASA daily mean outdoor temperature at 2 m.",
+          "unit": "°C",
+          "empty_count": 0
+        },
+        "RH2M": {
+          "type": "number",
+          "meaning": "NASA daily relative humidity at 2 m.",
+          "unit": "%",
+          "empty_count": 0
+        },
+        "ALLSKY_SFC_SW_DWN": {
+          "type": "number",
+          "meaning": "NASA all-sky surface shortwave solar energy per unit area.",
+          "unit": "kWh/m²/day",
+          "empty_count": 0
+        }
+      },
+      "sources": [
+        "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M%2CRH2M%2CALLSKY_SFC_SW_DWN&community=RE&latitude=30.51&longitude=47.78&start=20150101&end=20251231&format=JSON"
+      ]
+    },
+    "data/weather_Erbil.csv": {
+      "grain": "One day at the NASA POWER grid point for Erbil",
+      "rows": 4018,
+      "primary_key": [
+        "date"
+      ],
+      "columns": {
+        "date": {
+          "type": "date",
+          "meaning": "Calendar day, YYYY-MM-DD.",
+          "empty_count": 0
+        },
+        "city": {
+          "type": "string",
+          "meaning": "City represented by the point.",
+          "empty_count": 0
+        },
+        "latitude": {
+          "type": "number",
+          "meaning": "Requested NASA query latitude.",
+          "unit": "degrees north",
+          "empty_count": 0
+        },
+        "longitude": {
+          "type": "number",
+          "meaning": "Requested NASA query longitude.",
+          "unit": "degrees east",
+          "empty_count": 0
+        },
+        "T2M": {
+          "type": "number",
+          "meaning": "NASA daily mean outdoor temperature at 2 m.",
+          "unit": "°C",
+          "empty_count": 0
+        },
+        "RH2M": {
+          "type": "number",
+          "meaning": "NASA daily relative humidity at 2 m.",
+          "unit": "%",
+          "empty_count": 0
+        },
+        "ALLSKY_SFC_SW_DWN": {
+          "type": "number",
+          "meaning": "NASA all-sky surface shortwave solar energy per unit area.",
+          "unit": "kWh/m²/day",
+          "empty_count": 0
+        }
+      },
+      "sources": [
+        "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M%2CRH2M%2CALLSKY_SFC_SW_DWN&community=RE&latitude=36.19&longitude=44.01&start=20150101&end=20251231&format=JSON"
+      ]
+    },
+    "data/weather_Mosul.csv": {
+      "grain": "One day at the NASA POWER grid point for Mosul",
+      "rows": 4018,
+      "primary_key": [
+        "date"
+      ],
+      "columns": {
+        "date": {
+          "type": "date",
+          "meaning": "Calendar day, YYYY-MM-DD.",
+          "empty_count": 0
+        },
+        "city": {
+          "type": "string",
+          "meaning": "City represented by the point.",
+          "empty_count": 0
+        },
+        "latitude": {
+          "type": "number",
+          "meaning": "Requested NASA query latitude.",
+          "unit": "degrees north",
+          "empty_count": 0
+        },
+        "longitude": {
+          "type": "number",
+          "meaning": "Requested NASA query longitude.",
+          "unit": "degrees east",
+          "empty_count": 0
+        },
+        "T2M": {
+          "type": "number",
+          "meaning": "NASA daily mean outdoor temperature at 2 m.",
+          "unit": "°C",
+          "empty_count": 0
+        },
+        "RH2M": {
+          "type": "number",
+          "meaning": "NASA daily relative humidity at 2 m.",
+          "unit": "%",
+          "empty_count": 0
+        },
+        "ALLSKY_SFC_SW_DWN": {
+          "type": "number",
+          "meaning": "NASA all-sky surface shortwave solar energy per unit area.",
+          "unit": "kWh/m²/day",
+          "empty_count": 0
+        }
+      },
+      "sources": [
+        "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M%2CRH2M%2CALLSKY_SFC_SW_DWN&community=RE&latitude=36.34&longitude=43.13&start=20150101&end=20251231&format=JSON"
+      ]
+    },
+    "data/iraq_governorates.geojson": {
+      "format": "GeoJSON FeatureCollection",
+      "grain": "One governorate in the 2022 boundary snapshot",
+      "features": 18,
+      "join_key": "properties.shapeName",
+      "metadata": "boundary_metadata.json",
+      "sources": [
+        "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/IRQ/ADM1/geoBoundaries-IRQ-ADM1_simplified.geojson"
+      ]
+    }
+  },
+  "tasks": {
+    "next_day_sample_consumption": {
+      "table": "data/erbil_daily_with_weather.csv",
+      "quantity": "sample_energy_kwh",
+      "grain": "daily, Erbil sample only",
+      "forecast_example": "At the end of day d, predict energy on d+1. Train on earlier dates. Do not use observed weather or electricity from d+1 as an input."
+    },
+    "national trends": "data/eia_national_trends.csv",
+    "historical map": "data/gridmap_2022.csv",
+    "equipment sample exploration": "data/transformer_oil_samples.csv"
+  },
+  "joins": [
+    {
+      "left": "data/erbil_sample_daily.csv",
+      "right": "data/weather_Erbil.csv",
+      "on": [
+        "date"
+      ],
+      "relationship": "one-to-one on overlapping dates"
+    },
+    {
+      "left": "data/erbil_household_daily.csv",
+      "right": "data/erbil_station_daily.csv",
+      "on": [
+        "date",
+        "weather_variant"
+      ],
+      "relationship": "many-to-one"
+    },
+    {
+      "left": "data/erbil_station_daily.csv",
+      "right": "data/erbil_station_quality_flags.csv",
+      "on": [
+        "date",
+        "weather_variant"
+      ],
+      "relationship": "one-to-one"
+    }
+  ],
+  "interpretation": [
+    "Erbil household series is daily. About 2% of values were imputed by the authors using neighboring weeks. Imputed rows cannot be identified. Zero alone does not prove an outage.",
+    "Prefer NASA POWER for retrospective weather. The station series includes internally inconsistent and repeated profiles. NASA data are gridded estimates.",
+    "Daily sample energy cannot identify a peak hour. The 130 homes represent the study sample only.",
+    "For losses, filter row_type before summing. Percentages are not additive. Keep Kurdistan coverage explicit.",
+    "EIA international numbers are estimates. Select one compatible product, activity, and unit per series before aggregating. Annual EIA and quarterly COSIT metrics may have different definitions.",
+    "Transformer samples lack timestamps and asset IDs. They cannot validate failure prediction."
+  ],
+  "reference_files": {
+    "source_register": "sources.csv",
+    "original_workbooks": "official_workbooks/",
+    "verified_file_inventory": "inventory.csv",
+    "audit": "VERIFICATION.md",
+    "readable_layer_inventory": "reader_inventory.json"
+  }
+}

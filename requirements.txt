@@ -1,0 +1,12 @@
+# GridMind Iraq data layer — Python 3.12.10
+# numpy, scipy and scikit-learn are pinned to the team prototype's versions
+# (gridmind-iraq/requirements.txt) so both can run in one environment.
+numpy==2.5.5
+scipy==1.18.1
+scikit-learn==1.9.1
+pandas==3.1.2
+matplotlib==3.11.2
+seaborn==0.13.2
+openpyxl==3.1.5
+pytest==9.2.0
+jupyterlab==4.6.6

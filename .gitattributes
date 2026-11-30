@@ -1,0 +1,4 @@
+# Raw data is hash-locked (data/raw/raw_manifest.csv). Git must never rewrite
+# its bytes (no line-ending conversion), or every SHA-256 check would fail.
+data/raw/** -text
+*.csv -text
