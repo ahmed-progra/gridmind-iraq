@@ -167,7 +167,7 @@ keys, time conventions and contracts: `DATA_SCHEMA.md`.
 | `wx_hdd18_lag1` | float64 | degC-day | 10.9 | heating degree-days of the day before (available at forecast time: yes (observed)) | not enough history yet (first days of the series only) | ERA5-Land via Open-Meteo (modelled) | Phase 05 build_features (same-day or lagged weather) |
 | `wx_tmean_roll7` | float64 | degC | 6.5 | mean temperature over the 7 days ending yesterday (available at forecast time: yes (observed)) | not enough history yet (first days of the series only) | ERA5-Land via Open-Meteo (modelled) | Phase 05 build_features (same-day or lagged weather) |
 | `split` | str | category | train | chronological split: train / validation / test | never missing (validated) | computed | Phase 05 split definition (feature_engineering.SPLITS, EVAL_EXCLUDE) |
-| `eval_exclude` | int64 | flag | 0 | 1 = do not score this day (2025-06-14 to 2025-06-17: 108 of 130 homes drop ~32% at once) | never missing (validated) | computed | Phase 05 split definition (feature_engineering.SPLITS, EVAL_EXCLUDE) |
+| `eval_exclude` | int64 | flag | 0 | 1 = anomalous final day (2025-06-14 to 2025-06-17: 108 of 130 homes drop ~32% at once); scored in the primary evaluation, dropped in the secondary one | never missing (validated) | computed | Phase 05 split definition (feature_engineering.SPLITS, EVAL_EXCLUDE) |
 
 ## forecasting_ready
 
@@ -210,7 +210,7 @@ keys, time conventions and contracts: `DATA_SCHEMA.md`.
 | `wx_hdd18` | float64 | degC-day | 3.1 | heating degree-days: max(0, 18 - Tmean) of the target day (available at forecast time: only with a weather forecast) | never missing (validated) | ERA5-Land via Open-Meteo (modelled) | Phase 05 build_features (same-day or lagged weather) |
 | `wx_cdd24` | float64 | degC-day | 0 | cooling degree-days: max(0, Tmean - 24) of the target day (available at forecast time: only with a weather forecast) | never missing (validated) | ERA5-Land via Open-Meteo (modelled) | Phase 05 build_features (same-day or lagged weather) |
 | `split` | str | category | train | chronological split: train / validation / test | never missing (validated) | computed | Phase 05 split definition (feature_engineering.SPLITS, EVAL_EXCLUDE) |
-| `eval_exclude` | int64 | flag | 0 | 1 = do not score this day (2025-06-14 to 2025-06-17: 108 of 130 homes drop ~32% at once) | never missing (validated) | computed | Phase 05 split definition (feature_engineering.SPLITS, EVAL_EXCLUDE) |
+| `eval_exclude` | int64 | flag | 0 | 1 = anomalous final day (2025-06-14 to 2025-06-17: 108 of 130 homes drop ~32% at once); scored in the primary evaluation, dropped in the secondary one | never missing (validated) | computed | Phase 05 split definition (feature_engineering.SPLITS, EVAL_EXCLUDE) |
 | `baseline_lag1` | float64 | kWh/day | 4362.46 | baseline forecast: yesterday's total | never missing (validated) | computed from total_kwh | Phase 07 reference forecast (copy of lag_1 / lag_7 / roll_mean_7) |
 | `baseline_lag7` | float64 | kWh/day | 4451.29 | baseline forecast: same weekday last week | never missing (validated) | computed from total_kwh | Phase 07 reference forecast (copy of lag_1 / lag_7 / roll_mean_7) |
 | `baseline_mean7` | float64 | kWh/day | 4236.31 | baseline forecast: mean of the last 7 days (best simple rule on validation) | never missing (validated) | computed from total_kwh | Phase 07 reference forecast (copy of lag_1 / lag_7 / roll_mean_7) |

@@ -59,7 +59,7 @@ COLUMNS = {  # cleaning outputs: column -> (unit, description)
     "ghcnh_reports": ("reports", "number of temperature reports that local day (24+ = complete)"),
     "qa_ghcnh_full_day": ("flag", "18 or more reports, so the station's max/min are trustworthy"),
     "split": ("category", "chronological split: train / validation / test"),
-    "eval_exclude": ("flag", f"1 = do not score this day ({EVAL_EXCLUDE[0]} to {EVAL_EXCLUDE[1]}: 108 of 130 homes drop ~32% at once)"),
+    "eval_exclude": ("flag", f"1 = anomalous final day ({EVAL_EXCLUDE[0]} to {EVAL_EXCLUDE[1]}: 108 of 130 homes drop ~32% at once); scored in the primary evaluation, dropped in the secondary one"),
     "source": ("text", "publisher and licence of the series"),
 }
 # (column pattern, source, transformation) - first match wins

@@ -65,6 +65,8 @@ act on ("tomorrow will be ~12% above this week's average").
   Models must follow the recent level (the rolling-mean features do).
 - **Four days excluded from scoring:** 2025-06-14 → 06-17, where 108 of 130 homes
   drop ~32% at once (Phase 04 §5.2), most likely incomplete final readings.
+  *Changed after Phase 07:* they are now flagged only. The primary test score
+  covers all 534 days, and a secondary score drops these 4 (`DATA_HANDOFF.md` §1.2).
 - **Same years as the team prototype** (tune ≤ 2022, calibrate 2023, hold out
   2024 → mid-2025), so results are comparable. The prototype's holdout still
   includes the four anomalous days.
@@ -108,8 +110,10 @@ average is biased high.
 | WAPE (%) | total error ÷ total consumption | robust summary for the dashboard |
 | skill vs reference (%) | 1 − MAE / MAE(baseline_mean7) | shows whether the model beats the simple rule |
 
-Use `scoring_rows(df, split)` to pick the rows to score — it applies the
-four-day exclusion automatically.
+Use `scoring_rows(df, split)` to pick the rows to score. *Changed after Phase 07:*
+it now returns every day of the split (the primary test score covers all 534 days);
+`exclude_anomalous=True` applies the four-day exclusion for the secondary score
+(`DATA_HANDOFF.md` §1.2).
 
 ## 7. Integration status
 

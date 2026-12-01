@@ -87,11 +87,12 @@ caveat; `[ ]` = open. Every line names its evidence.
 | Duplicate handling | validator `duplicates` rules (fault "duplicate key") |
 | Date processing | validator `continuity` rules (faults "missing day", "shuffled rows"); `test_data_pipeline.py::test_load_parses_time…` |
 | Feature generation | `test_features.py`, `test_forecasting_dataset.py::test_baselines_are_past_values_only` |
+| Weather independence of the default forecast | `test_reference_forecast.py::test_target_day_weather_cannot_change_the_forecast` (+25 on every weather value of the target day → identical forecast) |
 | Temporal leakage | `test_features.py` (truncation, target day), validator `leakage` and `lag_1` rules (fault "look-ahead lag") |
 | Data export | `test_data_pipeline.py::test_outputs_on_disk_are_the_recorded_version` |
 | Reproducibility | `test_sensor_data.py::test_same_seed_same_data…`, `test_data_dictionary.py::test_committed_dictionary_is_current`, the fresh-clone run (Phase 11) |
 
-Total: 112 passed, 1 skipped (the prototype contract test, which passed when
+Total: 114 passed, 1 skipped (the prototype contract test, which passed when
 its data folder was given in Phase 11).
 
 ## 4. Public release

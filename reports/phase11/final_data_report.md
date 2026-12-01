@@ -39,8 +39,9 @@ repeat across years. Full provenance: [`DATA_SOURCES.md`](../../DATA_SOURCES.md)
 
 ## 2. What the data says
 
-- **Consumption is falling:** −26.9% from Jan–Jun 2020 to Jan–Jun 2025; 117 of
-  130 homes declined. The cause is not in the data, and we do not claim one.
+- **Consumption is falling:** −30.6% between the full years 2020 and 2024
+  (3,803 → 2,639 kWh/day); 117 of 130 homes declined. The cause is not in the
+  data, and we do not claim one.
 - **Winter, not summer, is the peak** (January 3,870 vs July 2,510 kWh/day). The
   winter/summer ratio grew from 1.20 to 1.64. Hotter summer days mean *less*
   metered use, consistent with cooling running on private generators that grid
@@ -48,10 +49,11 @@ repeat across years. Full provenance: [`DATA_SOURCES.md`](../../DATA_SOURCES.md)
 - **Friday**, Iraq's weekend day, is about 7% above other days in 2020–2024, but
   not in 2025.
 - **Temperature** explains much of the seasonal cycle (r = −0.63), but adds almost
-  nothing on top of recent consumption: about 0.1 kWh of MAE.
+  nothing on top of recent consumption: 0.6 kWh of MAE (28 weather-free inputs
+  358.0 vs 357.3 with weather).
 - **Data quality:**
   - a 3-day meter-reading cycle in 2020–2023;
-  - 1.2% of household-days computed by the publisher rather than metered;
+  - 1.2% of household-days flagged as possible fills (suspected, not proven);
   - the 4 final days are anomalous (108 of 130 homes drop ~32% at once).
 
 ## 3. What was built
@@ -65,11 +67,16 @@ repeat across years. Full provenance: [`DATA_SOURCES.md`](../../DATA_SOURCES.md)
 | Validation | 441 rules (units, ranges, categories, keys, continuity, provenance, leakage, cross-file and geographic consistency), all passing |
 | Pipeline | `python src/data_pipeline.py`: 8 steps, ~4 s, stops at the first problem, records a SHA-256 version of all 17 outputs |
 | Documentation | data dictionary of 177 columns (generated and tested), sources, schema and contracts, handoff guides, pipeline guide |
-| Tests | 112 passing (+1 that runs when the prototype's data folder is given) |
+| Tests | 114 passing (+1 that runs when the prototype's data folder is given) |
 
 Reference scores on the 2023 validation year:
 - best simple rule (mean of the last 7 days): **MAE 383.4 kWh, WAPE 13.6%**;
-- a standard ridge model on the delivered table: **MAE 357.3 kWh**, 6.8% better.
+- ridge on the 28 weather-free inputs (the recommended default):
+  **MAE 358.0 kWh**, 6.6% better;
+- the same with the 4 same-day weather features: MAE 357.3 kWh, 6.8% better.
+
+The primary test evaluation covers all 534 test days. `src/reference_forecast.py`
+gives one exact, tested forecast (2024-01-01: 3,269.0 kWh) for end-to-end checks.
 
 Day-to-day noise from the reading cycle limits how far any model can go.
 
@@ -114,7 +121,7 @@ Day-to-day noise from the reading cycle limits how far any model can go.
 
 | Issue | Action |
 |---|---|
-| **Inherited forward information.** 14% of the publisher-computed values equal the mean of the day before and the day after, so the next target day's `lag_1` contains a little of the future. Measured: 0.05% / 0.40% / 0.63% of yesterday's total (train / validation / test), at most ~9 kWh/day on average against an MAE near 380 kWh, but up to 22.5% on single days | quantified; added `forecasting_dataset.sensitivity_mask` (flags 9 test days) and a with/without protocol in `temporal_split_config.json`. The days stay in the test set, because removing them after looking would be cherry-picking |
+| **Inherited forward information.** 14% of the readings flagged as possible fills equal the mean of the day before and the day after, so the next target day's `lag_1` contains a little of the future. Measured: 0.05% / 0.40% / 0.63% of yesterday's total (train / validation / test), at most ~9 kWh/day on average against an MAE near 380 kWh, but up to 22.5% on single days | quantified; added `forecasting_dataset.sensitivity_mask` (flags 9 test days) and a with/without protocol in `temporal_split_config.json`. The days stay in the test set, because removing them after looking would be cherry-picking |
 | Phase 07 report quoted the all-features ridge score (357.1, +6.9%) for the 32-feature table | corrected to 357.3, +6.8% |
 | Two notebooks used a pandas accessor deprecated in pandas 3, and their warning output stored a local user path | code fixed; notebooks re-executed; outputs identical; no personal path remains |
 | Two deliverable names differed from the master prompt | renamed to `tests/test_data_pipeline.py` and `reports/phase08/validation_report.md` |
@@ -160,7 +167,7 @@ The full list is in [`DATA_HANDOFF.md`](../../DATA_HANDOFF.md) §3.
   - `temporal_split_config.json` and `output_manifest.csv` (rebuilt by the pipeline).
 - **Files renamed:** `test_pipeline.py` → `tests/test_data_pipeline.py`;
   `data_validation_report.md` → `reports/phase08/validation_report.md`.
-- **Real results:** as in §4–5. Pipeline 441/441 rules; 112 tests pass.
+- **Real results:** as in §4–5. Pipeline 441/441 rules; 114 tests pass.
 - **Remaining problems:**
   - PERSON 03 to confirm the output contracts;
   - three sources (Erbi-Red 2, ESHED-38, NASA POWER) without recorded download dates.

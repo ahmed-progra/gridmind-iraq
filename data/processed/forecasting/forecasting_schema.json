@@ -322,7 +322,7 @@
     0,
     1
    ],
-   "description": "1 = do not score this day"
+   "description": "1 = one of the 4 anomalous final days; scored in the primary evaluation, dropped in the secondary one"
   },
   {
    "name": "baseline_lag1",

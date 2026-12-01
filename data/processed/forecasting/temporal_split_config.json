@@ -8,7 +8,7 @@
    "first_day": "2020-04-01",
    "last_day": "2022-12-31",
    "days": 1005,
-   "days_scored": 1005,
+   "days_excluding_anomalous": 1005,
    "target_mean_kwh": 3284.3,
    "sensitivity_days": 20
   },
@@ -16,7 +16,7 @@
    "first_day": "2023-01-01",
    "last_day": "2023-12-31",
    "days": 365,
-   "days_scored": 365,
+   "days_excluding_anomalous": 365,
    "target_mean_kwh": 2820.3,
    "sensitivity_days": 0
   },
@@ -24,7 +24,7 @@
    "first_day": "2024-01-01",
    "last_day": "2025-06-17",
    "days": 534,
-   "days_scored": 530,
+   "days_excluding_anomalous": 530,
    "target_mean_kwh": 2738.9,
    "sensitivity_days": 9
   }
@@ -34,7 +34,8 @@
    "2025-06-14",
    "2025-06-17"
   ],
-  "reason": "108 of 130 homes drop ~32% at once; likely incomplete final readings (Phase 04 section 5.2)"
+  "reason": "108 of 130 homes drop ~32% at once; likely incomplete final readings (Phase 04 section 5.2)",
+  "use": "included in the primary score; dropped only in the secondary score (days_excluding_anomalous)"
  },
  "warm_up_dropped": {
   "before": "2020-04-01",
@@ -43,9 +44,10 @@
  "recommended_protocol": {
   "model_selection": "fit on train, compare on validation only",
   "final_fit": "refit the chosen configuration on train + validation",
-  "test": "score once on test (days_scored rows); for realism also report an expanding-window evaluation that refits monthly using only data before each month",
+  "test": "score once on ALL test days (primary: 534 days, scoring_rows(df, 'test')); also report the score without the 4 anomalous days (scoring_rows(..., exclude_anomalous=True)) and an expanding-window evaluation that refits monthly using only data before each month",
   "report": "every model alongside baseline_mean7, with skill_vs_reference_pct",
-  "sensitivity": "also report test scores without the sensitivity_days, where forecasting_dataset.sensitivity_mask() is True: the target day or the day before has >= 5 homes with publisher-computed readings, some of which interpolate the next day and so leak a little future information into lag features (Phase 11 review)"
+  "sensitivity": "also report test scores without the sensitivity_days, where forecasting_dataset.sensitivity_mask() is True: the target day or the day before has >= 5 homes flagged qa_possibly_filled (suspected fills); some flagged readings equal the mean of their neighbours and may leak a little future information into lag features (Phase 11 review)",
+  "reference_model": "ridge on the 28 weather-free inputs (forecasting_dataset.weather_free_features()); src/reference_forecast.py"
  },
  "household_holdout": "not applicable: the target is the aggregate of all 130 homes, so only future-period evaluation is meaningful"
 }

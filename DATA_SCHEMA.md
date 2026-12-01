@@ -65,9 +65,9 @@ The validator checks that the first two match the CSV exactly.
 | Task | at the end of day *t−1*, forecast day *t* (horizon 1 day) |
 | Allowed inputs | consumption up to *t−1*; the calendar of *t*; a weather **forecast** for *t* (`wx_*` same-day features) |
 | Split | train 2020-04-01 → 2022-12-31 · validation 2023 · test 2024-01-01 → 2025-06-17 |
-| Scored rows | `eval_exclude == 0`. Use `forecasting_dataset.scoring_rows(df, split)` |
-| Sensitivity | also score test without the days `forecasting_dataset.sensitivity_mask(df)` flags (9 test days with heavy publisher-computed readings; `DATA_HANDOFF.md` §3, item 3) |
-| Reference | `baseline_mean7` (validation MAE 383.4 kWh, WAPE 13.6%) |
+| Primary score | **all days of the split** (test: all 534): `forecasting_dataset.scoring_rows(df, split)` |
+| Secondary scores | without the 4 anomalous final days (`eval_exclude == 1`): `scoring_rows(df, split, exclude_anomalous=True)` (test: 530 days); without the days `forecasting_dataset.sensitivity_mask(df)` flags (9 test days with many readings flagged as possible fills; `DATA_HANDOFF.md` §3, item 3) |
+| Reference | `baseline_mean7` (validation MAE 383.4 kWh, WAPE 13.6%); weather-free reference model: ridge on the 28 inputs of `forecasting_dataset.weather_free_features()`, validation MAE 358.0 kWh (`src/reference_forecast.py`) |
 | Metrics | `forecasting_dataset.evaluate(y, p, reference=...)`: MAE, RMSE, MAPE, WAPE, skill |
 
 Name mapping to the team prototype: its `sample_energy_kwh` (raw

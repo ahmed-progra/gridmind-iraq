@@ -235,7 +235,7 @@ def cross(data: dict[str, pd.DataFrame]) -> list[dict]:
     cfg = json.loads((ROOT / P / "forecasting/temporal_split_config.json").read_text(encoding="utf-8"))["splits"]
     f = data["forecasting_ready"]
     check("splits = temporal_split_config.json", [
-        (g.date.min(), g.date.max(), len(g), int(g.eval_exclude.eq(0).sum())) != (c["first_day"], c["last_day"], c["days"], c["days_scored"])
+        (g.date.min(), g.date.max(), len(g), int(g.eval_exclude.eq(0).sum())) != (c["first_day"], c["last_day"], c["days"], c["days_excluding_anomalous"])
         for s, c in cfg.items() for g in [f[f.split == s]]])
     # geography: every weather series must describe the study area, not another place
     om = json.loads((ROOT / "data/raw/weather/open_meteo_era5_land_erbil_daily_2020-01-01_2025-06-17.json").read_text(encoding="utf-8"))

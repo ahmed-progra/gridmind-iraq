@@ -23,7 +23,7 @@ from feature_engineering import EVAL_EXCLUDE, FEATURES, SPLITS, TARGET, build_fe
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "data" / "processed" / "forecasting"
 DICTIONARY = ROOT / "reports" / "phase05" / "feature_dictionary.csv"
-COMPUTED_HOMES = 5  # >= 5 homes with computed readings ~ >5% of the day's total (r = 0.88, Phase 11 review)
+COMPUTED_HOMES = 5  # >= 5 flagged homes ~ >5% of the day's total from flagged readings (r = 0.88, Phase 11 review)
 BASELINES = {"baseline_lag1": "yesterday's total", "baseline_lag7": "same weekday last week",
              "baseline_mean7": "mean of the last 7 days (best simple rule on validation)"}
 log = logging.getLogger("forecasting")
@@ -58,17 +58,20 @@ def evaluate(y, p, reference=None) -> dict:
     return {k: round(v, 2) if isinstance(v, float) else v for k, v in out.items()}
 
 
-def scoring_rows(df: pd.DataFrame, split: str) -> pd.DataFrame:
-    """Rows to score for a split: excludes the anomalous final days."""
-    return df[(df.split == split) & (df.eval_exclude == 0)]
+def scoring_rows(df: pd.DataFrame, split: str, exclude_anomalous: bool = False) -> pd.DataFrame:
+    """Rows to score for a split. Primary score: every day (test: all 534).
+    exclude_anomalous=True drops the 4 anomalous final days (eval_exclude == 1), for the secondary score."""
+    rows = df[df.split == split]
+    return rows[rows.eval_exclude == 0] if exclude_anomalous else rows
 
 
 def sensitivity_mask(df: pd.DataFrame, min_homes: int = COMPUTED_HOMES) -> pd.Series:
-    """True where the target day or the day before has >= min_homes homes with publisher-computed readings.
+    """True where the target day or the day before has >= min_homes homes flagged qa_possibly_filled.
 
-    About 14% of those readings equal the mean of the day before and the day after, so the next
-    target day's lag features carry a little future information (Phase 11 review). Report test
-    scores with and without these days; never use the mask as a feature.
+    The flag marks suspected fills (off the 0.002 kWh meter grid, or matching the publisher's fill
+    rule); about 14% of flagged readings equal the mean of the day before and the day after, so the
+    next target day's lag features may carry a little future information (Phase 11 review). Report
+    test scores with and without these days; never use the mask as a feature.
     """
     qa = pd.read_csv(ROOT / "data/processed/electricity/clean_consumption.csv", parse_dates=["date"]).set_index("date").qa_homes_possibly_filled
     risky = qa.ge(min_homes) | qa.shift(1).ge(min_homes)
@@ -81,8 +84,15 @@ def retained_features() -> list[str]:
     return [f for f in d.loc[d.retained, "feature"] if f in FEATURES]
 
 
-def build() -> pd.DataFrame:
-    daily = pd.read_csv(ROOT / "data/processed/consumption_weather_daily.csv", parse_dates=["date"])
+def weather_free_features() -> list[str]:
+    """The 28 retained inputs that need no weather at all (drops the 4 same-day weather features)."""
+    return [f for f in retained_features() if not FEATURES[f][0].startswith("weather")]
+
+
+def build(daily: pd.DataFrame | None = None) -> pd.DataFrame:
+    """Forecasting-ready table from consumption_weather_daily.csv (or a given daily frame, e.g. in tests)."""
+    if daily is None:
+        daily = pd.read_csv(ROOT / "data/processed/consumption_weather_daily.csv", parse_dates=["date"])
     f = build_features(daily)
     feats = retained_features()
     ready = f[["date", TARGET] + feats + ["split", "eval_exclude"]].copy()
@@ -98,23 +108,25 @@ def split_config(ready: pd.DataFrame) -> dict:
     for name in SPLITS:
         rows = ready[ready.split == name]
         sp[name] = {"first_day": str(rows.date.min().date()), "last_day": str(rows.date.max().date()), "days": len(rows),
-                    "days_scored": int((rows.eval_exclude == 0).sum()), "target_mean_kwh": round(rows[TARGET].mean(), 1),
+                    "days_excluding_anomalous": int((rows.eval_exclude == 0).sum()), "target_mean_kwh": round(rows[TARGET].mean(), 1),
                     "sensitivity_days": int(risky[rows.index].sum())}
     return {
         "task": "forecast total_kwh of day t at the end of day t-1 (horizon 1 day)",
         "unit": "kWh/day", "geography": "130 households, Erbil, Kurdistan Region of Iraq",
         "method": "chronological split, no shuffling; features use only days <= t-1",
         "splits": sp,
-        "eval_exclude": {"days": list(EVAL_EXCLUDE), "reason": "108 of 130 homes drop ~32% at once; likely incomplete final readings (Phase 04 section 5.2)"},
+        "eval_exclude": {"days": list(EVAL_EXCLUDE), "reason": "108 of 130 homes drop ~32% at once; likely incomplete final readings (Phase 04 section 5.2)",
+                         "use": "included in the primary score; dropped only in the secondary score (days_excluding_anomalous)"},
         "warm_up_dropped": {"before": sp["train"]["first_day"], "reason": "roll_mean_91 needs 91 days of history"},
         "recommended_protocol": {
             "model_selection": "fit on train, compare on validation only",
             "final_fit": "refit the chosen configuration on train + validation",
-            "test": "score once on test (days_scored rows); for realism also report an expanding-window evaluation that refits monthly using only data before each month",
+            "test": "score once on ALL test days (primary: 534 days, scoring_rows(df, 'test')); also report the score without the 4 anomalous days (scoring_rows(..., exclude_anomalous=True)) and an expanding-window evaluation that refits monthly using only data before each month",
             "report": "every model alongside baseline_mean7, with skill_vs_reference_pct",
             "sensitivity": (f"also report test scores without the sensitivity_days, where forecasting_dataset.sensitivity_mask() is True: "
-                            f"the target day or the day before has >= {COMPUTED_HOMES} homes with publisher-computed readings, some of which "
-                            "interpolate the next day and so leak a little future information into lag features (Phase 11 review)"),
+                            f"the target day or the day before has >= {COMPUTED_HOMES} homes flagged qa_possibly_filled (suspected fills); some "
+                            "flagged readings equal the mean of their neighbours and may leak a little future information into lag features (Phase 11 review)"),
+            "reference_model": "ridge on the 28 weather-free inputs (forecasting_dataset.weather_free_features()); src/reference_forecast.py",
         },
         "household_holdout": "not applicable: the target is the aggregate of all 130 homes, so only future-period evaluation is meaningful",
     }
@@ -124,7 +136,8 @@ def schema(ready: pd.DataFrame) -> dict:
     meta = {TARGET: {"role": "target", "unit": "kWh/day", "description": "total consumption of the 130 homes on the date"},
             "date": {"role": "key", "unit": "local calendar day", "description": "target day t"},
             "split": {"role": "split", "values": list(SPLITS)},
-            "eval_exclude": {"role": "evaluation mask", "values": [0, 1], "description": "1 = do not score this day"}}
+            "eval_exclude": {"role": "evaluation mask", "values": [0, 1],
+                             "description": "1 = one of the 4 anomalous final days; scored in the primary evaluation, dropped in the secondary one"}}
     for f in ready.columns:
         if f in FEATURES:
             g, unit, desc, avail = FEATURES[f]

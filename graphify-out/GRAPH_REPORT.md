@@ -1,16 +1,16 @@
 # Graph Report - F and A  (2026-12-01)
 
 ## Corpus Check
-- 47 files · ~131,569 words
+- 49 files · ~133,340 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 428 nodes · 515 edges · 29 communities
-- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 20 edges (avg confidence: 0.67)
+- 441 nodes · 531 edges · 29 communities (28 shown, 1 thin omitted)
+- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 21 edges (avg confidence: 0.67)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `3a47c646`
+- Built from commit: `6e87fb1e`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -72,7 +72,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (29 total, 0 thin omitted)
+## Communities (29 total, 1 thin omitted)
 
 ### Community 0 - "snapshot_raw_data.py"
 Cohesion: 0.43
@@ -80,11 +80,11 @@ Nodes (7): csv_shape(), main(), Path, r"""Snapshot GridMind Iraq raw data into d
 
 ### Community 1 - "test_raw_manifest.py"
 Cohesion: 0.47
-Nodes (5): Path, Raw data must never change.  1. Every file in data/raw/raw_manifest.csv and down, sha256(), test_matches_prototype_pins(), test_raw_file_unchanged()
+Nodes (5): Path, Raw data must never change.  1. Every file in data/raw/raw_manifest.csv and do, sha256(), test_matches_prototype_pins(), test_raw_file_unchanged()
 
 ### Community 2 - "2. Raw snapshot — `data/raw/` (61 files, 108.1 MB)"
-Cohesion: 0.11
-Nodes (21): build(), evaluate(), mae(), mape(), DataFrame, Series, r"""GridMind Iraq - Phase 07 forecasting-ready dataset, split config, schema and, Write the forecasting-ready table, split config and schema; log validation basel (+13 more)
+Cohesion: 0.10
+Nodes (28): build(), evaluate(), mae(), mape(), DataFrame, Series, r"""GridMind Iraq - Phase 07 forecasting-ready dataset, split config, schema and, Write the forecasting-ready table, split config and schema; log validation basel (+20 more)
 
 ### Community 3 - "Phase 01 — Dataset Research Report"
 Cohesion: 0.14
@@ -111,8 +111,8 @@ Cohesion: 0.11
 Nodes (18): 1. Phase status, 2. Key findings at a glance, 3.1 Long-term change (charts 01, 02), 3.2 Seasons (chart 03), 3.3 Weekdays (chart 04), 3.4 Temperature (charts 05, 11), 3.5 Distributions (chart 06), 3.6 Household characteristics (38 ESHED homes, descriptive only) (+10 more)
 
 ### Community 9 - "GridMind Iraq — Data Layer (PERSON 01)"
-Cohesion: 0.07
-Nodes (24): clean_consumption, clean_household_daily, clean_weather, consumption_weather_daily, engineered_dataset, ett_hourly, forecasting_ready, GridMind Iraq — Data Dictionary (+16 more)
+Cohesion: 0.08
+Nodes (21): 1. Stable file paths, 2. File format, 3. Time conventions, 4. Target definition (WattWise), 5. Proposed output contracts, 6. Validating your own inputs, GridMind Iraq — Data Schema & Contracts, 1. Sources behind the delivered datasets (+13 more)
 
 ### Community 10 - "download_external.py"
 Cohesion: 0.53
@@ -143,16 +143,16 @@ Cohesion: 0.20
 Nodes (9): 1. Phase status, 2. The forecasting task (defined from the actual data), 3. The dataset, 4. Temporal split, 5. Baselines, 6. Metrics (all in `forecasting_dataset.py`, tested on a hand-checked example), 7. Integration status, 8. Next phase (+1 more)
 
 ### Community 17 - "data_validation.py"
-Cohesion: 0.16
-Nodes (20): build(), describe(), DataFrame, r"""GridMind Iraq - Phase 09 data dictionary, generated from the actual output f, run(), cross(), failures(), _km() (+12 more)
+Cohesion: 0.12
+Nodes (24): build(), describe(), DataFrame, r"""GridMind Iraq - Phase 09 data dictionary, generated from the actual output f, run(), cross(), failures(), _km() (+16 more)
 
 ### Community 18 - "Phase 00 — Initial Technical Report"
-Cohesion: 0.12
-Nodes (17): 0. Quick start, 1.1 Which file for which job, 1.2 Target, features, splits, 1.3 Validation results, 1.4 Expected input and output formats, 1.5 Data behind each agent tool (master prompt §7), 1.6 Prototype notes (read-only review of `ahmed-progra/gridmind-iraq`), 1. For PERSON 03 — models, backend, agent (+9 more)
+Cohesion: 0.11
+Nodes (18): 0. Quick start, 1.1 Which file for which job, 1.2 Target, features, splits, 1.3 Validation results, 1.4 Expected input and output formats, 1.5 Data behind each agent tool (master prompt §7), 1.6 Reference forecast: one record to check end to end, 1.7 Prototype notes (read-only review of `ahmed-progra/gridmind-iraq`) (+10 more)
 
 ### Community 19 - "Phase 08 — Data Validation & QA Report"
 Cohesion: 0.12
-Nodes (16): 10. Limits and next steps, 1. The data problem, 2. What we use, and what it really is, 30-second pitch, 3. What the audit caught, 4. What Erbil's consumption tells us, 5. A forecasting dataset that cannot cheat, 6. Honest baselines (+8 more)
+Nodes (16): 10. Limits and next steps, 1. The data problem, 2. What we use, and what it really is, 30-second pitch, 3. What the audit caught, 4. What Erbil's consumption tells us, 5. A forecasting dataset that cannot cheat, 6. Honest baselines, no weather needed (+8 more)
 
 ### Community 20 - "GridMind Iraq — Data Dictionary"
 Cohesion: 0.18
@@ -163,12 +163,8 @@ Cohesion: 0.08
 Nodes (22): RuntimeError, check_inputs(), content_digest(), load(), main(), manifest(), manifest_hashes(), PipelineError (+14 more)
 
 ### Community 22 - "GridMind Iraq — Data Schema & Contracts"
-Cohesion: 0.29
-Nodes (7): 1. Stable file paths, 2. File format, 3. Time conventions, 4. Target definition (WattWise), 5. Proposed output contracts, 6. Validating your own inputs, GridMind Iraq — Data Schema & Contracts
-
-### Community 23 - "test_data_validation.py"
-Cohesion: 0.47
-Nodes (4): failed_checks(), Phase 08: every output passes validation, and each kind of fault is caught by th, test_fault_is_caught(), test_real_data_marked_synthetic_is_caught()
+Cohesion: 0.20
+Nodes (10): clean_consumption, clean_household_daily, clean_weather, consumption_weather_daily, engineered_dataset, ett_hourly, forecasting_ready, GridMind Iraq — Data Dictionary (+2 more)
 
 ### Community 24 - "GridMind Iraq — Data Pipeline Documentation"
 Cohesion: 0.09
@@ -184,15 +180,16 @@ Nodes (9): 1. Phase status, 2. Work performed, 3. Findings worth acting on, 4. D
 
 ### Community 27 - "GridMind Iraq — Final Project Data Checklist (PERSON 01)"
 Cohesion: 0.29
-Nodes (6): 1. Success criteria (master prompt §13), 2. Deliverables named in the master prompt, 3. Test coverage of the areas the master prompt names (Phase 08), 4. Before any public release (team decision), 5. Before the demo and the handoff, GridMind Iraq — Final Project Data Checklist (PERSON 01)
+Nodes (6): 1. Success criteria (master prompt §13), 2. Deliverables named in the master prompt, 3. Test coverage of the areas the master prompt names (Phase 08), 4. Public release, 5. Before the demo and the handoff, GridMind Iraq — Final Project Data Checklist (PERSON 01)
 
 ### Community 28 - "GridMind Iraq — Technical Q&A for the Judges (data layer)"
 Cohesion: 0.50
 Nodes (3): A. The questions from the brief, B. Harder questions to expect, GridMind Iraq — Technical Q&A for the Judges (data layer)
 
 ## Knowledge Gaps
-- **194 isolated node(s):** `clean_household_daily`, `clean_consumption`, `household_attributes`, `clean_weather`, `consumption_weather_daily` (+189 more)
+- **195 isolated node(s):** `clean_household_daily`, `clean_consumption`, `household_attributes`, `clean_weather`, `consumption_weather_daily` (+190 more)
   These have ≤1 connection - possible missing edges or undocumented components.
+- **1 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
@@ -202,9 +199,9 @@ _Questions this graph is uniquely positioned to answer:_
 - **Why does `GridMind Iraq — Final Data Report (PERSON 01)` connect `GridMind Iraq — Data Dictionary` to `GridMind Iraq — Data Layer (PERSON 01)`?**
   _High betweenness centrality (0.010) - this node is a cross-community bridge._
 - **What connects `clean_household_daily`, `clean_consumption`, `household_attributes` to the rest of the system?**
-  _194 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _195 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `2. Raw snapshot — `data/raw/` (61 files, 108.1 MB)` be split into smaller, more focused modules?**
-  _Cohesion score 0.11375661375661375 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.09659090909090909 - nodes in this community are weakly interconnected._
 - **Should `Phase 01 — Dataset Research Report` be split into smaller, more focused modules?**
   _Cohesion score 0.14285714285714285 - nodes in this community are weakly interconnected._
 - **Should `Phase 00 — Initial Technical Report` be split into smaller, more focused modules?**

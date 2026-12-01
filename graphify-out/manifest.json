@@ -5,8 +5,8 @@
     "semantic_hash": "8fe55a6b431a07939b8d4e5b95151b7b"
   },
   "tests/test_raw_manifest.py": {
-    "mtime": 1796102232.7037535,
-    "ast_hash": "f48b86944ff5cccb8e78f62943006017",
+    "mtime": 1796130309.3093648,
+    "ast_hash": "1fc414fa8e70280bea761d251bfa1d8c",
     "semantic_hash": ""
   },
   "reports/phase01/dataset_sources.json": {
@@ -35,8 +35,8 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796129801.6755724,
-    "ast_hash": "b3e53a1a6d7958be3be658966de2ed67",
+    "mtime": 1796130343.7824469,
+    "ast_hash": "207c5876c79e6b702f0333d6411ed564",
     "semantic_hash": ""
   },
   "reports/phase00/initial_technical_report.md": {
@@ -195,8 +195,8 @@
     "semantic_hash": ""
   },
   "src/forecasting_dataset.py": {
-    "mtime": 1796111489.5609846,
-    "ast_hash": "54c0cdb02a65384844008fd2b27bc131",
+    "mtime": 1796131518.672586,
+    "ast_hash": "3c1c373627ce3142b562d2f4c10ef492",
     "semantic_hash": ""
   },
   "tests/test_forecasting_dataset.py": {
@@ -205,13 +205,13 @@
     "semantic_hash": ""
   },
   "reports/phase07/forecasting_data_report.md": {
-    "mtime": 1796111508.7283378,
-    "ast_hash": "a502319da227ecca93660b3bb39012a4",
+    "mtime": 1796131796.2491598,
+    "ast_hash": "acd72ac85d669938a16981397f2867d4",
     "semantic_hash": ""
   },
   "src/data_validation.py": {
-    "mtime": 1796110312.7133472,
-    "ast_hash": "bd89701259673e882bd800c36ec93dc1",
+    "mtime": 1796131518.672586,
+    "ast_hash": "c63941ef4c66763a4012bd5d6efc010c",
     "semantic_hash": ""
   },
   "tests/test_data_validation.py": {
@@ -220,13 +220,13 @@
     "semantic_hash": ""
   },
   "reports/phase08/data_quality_report.json": {
-    "mtime": 1796129811.4806254,
+    "mtime": 1796131801.2619672,
     "ast_hash": "d0b4f9171dfe9a93ba77338694b90af7",
     "semantic_hash": ""
   },
   "src/data_dictionary.py": {
-    "mtime": 1796110507.1677454,
-    "ast_hash": "15b6403f01ae574c30ec1886b3c5c8ed",
+    "mtime": 1796131518.6737394,
+    "ast_hash": "27e22223a519f248d69455d5824e9bf6",
     "semantic_hash": ""
   },
   "tests/test_data_dictionary.py": {
@@ -235,23 +235,23 @@
     "semantic_hash": ""
   },
   "DATA_DICTIONARY.md": {
-    "mtime": 1796129811.7870395,
-    "ast_hash": "1b1e127cb2285ddfdd369bc9d1c14be7",
+    "mtime": 1796131801.4699974,
+    "ast_hash": "53fdbea87f780413bcea65f2c7515824",
     "semantic_hash": ""
   },
   "DATA_HANDOFF.md": {
-    "mtime": 1796111540.533875,
-    "ast_hash": "fca31df0b1eb64b44b66a3a8d7ec7880",
+    "mtime": 1796131667.8770914,
+    "ast_hash": "bb0688fcaa05a16efcc53ea9a2871eeb",
     "semantic_hash": ""
   },
   "DATA_SCHEMA.md": {
-    "mtime": 1796111532.163791,
-    "ast_hash": "111737fc91ebe2000c0536d5e4ae77da",
+    "mtime": 1796131767.4426417,
+    "ast_hash": "721102d1511fa249ca7e7f5712266689",
     "semantic_hash": ""
   },
   "DATA_SOURCES.md": {
-    "mtime": 1796110321.9447677,
-    "ast_hash": "03c2ce236bd14859fb11a2d7ee63a5c7",
+    "mtime": 1796130336.8378,
+    "ast_hash": "a5916008a42c6d2c924cb74e44f293f8",
     "semantic_hash": ""
   },
   "reports/phase09/handoff_report.md": {
@@ -290,23 +290,33 @@
     "semantic_hash": ""
   },
   "reports/phase11/competition_data_presentation.md": {
-    "mtime": 1796129742.3945231,
-    "ast_hash": "4edc07d0bf9aa59b11c0ae758b77347d",
+    "mtime": 1796131725.1359544,
+    "ast_hash": "ce09cbd8ab966319b5350c93d0300cca",
     "semantic_hash": ""
   },
   "reports/phase11/final_data_report.md": {
-    "mtime": 1796111670.7336342,
-    "ast_hash": "e991afc5fae2e4abfd20467087dd1b82",
+    "mtime": 1796131785.9351864,
+    "ast_hash": "94223b6720a7c5da1f0f9b7bb3295223",
     "semantic_hash": ""
   },
   "reports/phase11/final_project_data_checklist.md": {
-    "mtime": 1796129790.877267,
-    "ast_hash": "10cbcc68e78851ac342a171d6d6d742a",
+    "mtime": 1796131786.0392134,
+    "ast_hash": "3a26635a45140fa78a1b4e9ec7428502",
     "semantic_hash": ""
   },
   "reports/phase11/technical_qa.md": {
-    "mtime": 1796129709.502478,
-    "ast_hash": "37aebe1c019a042d64ec24f4aca8f7c4",
+    "mtime": 1796131767.4426417,
+    "ast_hash": "3099eccd98fd77012f6d7e3ace7e2a86",
+    "semantic_hash": ""
+  },
+  "src/reference_forecast.py": {
+    "mtime": 1796131532.804481,
+    "ast_hash": "58ea3e6ae8ff26899423ab3e73f1f97d",
+    "semantic_hash": ""
+  },
+  "tests/test_reference_forecast.py": {
+    "mtime": 1796131549.2511582,
+    "ast_hash": "fccc8d3e994e1a2cefb7c3991b6a50ee",
     "semantic_hash": ""
   }
 }

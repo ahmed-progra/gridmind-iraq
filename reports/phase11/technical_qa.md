@@ -100,8 +100,8 @@ The 12 limitations in `DATA_HANDOFF.md` §3. The main ones:
 - 130 homes in one city;
 - metered consumption ≠ demand (generators, rationing);
 - daily resolution;
-- a 27% structural decline;
-- 1.2% publisher-computed values;
+- a 30.6% structural decline (full years 2020 → 2024);
+- 1.2% of readings flagged as possible fills;
 - synthetic sensors.
 
 **12. How will the other AI modules consume your datasets?**
@@ -115,16 +115,17 @@ forecast output fields follow the team prototype's API.
 
 ## B. Harder questions to expect
 
-**B1. Your model beats the baseline by only 6.8%. Is the forecast useful?**
+**B1. The reference model beats the baseline by only 6.6%. Is the forecast useful?**
 - The baseline is the strongest simple rule, the mean of the last 7 days (MAE
-  383 kWh, WAPE 13.6%). We chose a tough reference on purpose.
+  383 kWh, WAPE 13.6%). We chose a tough reference on purpose. Our weather-free
+  reference model (28 inputs) reaches 358.0 kWh on the 2023 validation year.
 - Part of the remaining error is reading-cycle noise that no model should learn.
 - The value of the system is not one number. It is the honest forecast plus
   explanation, anomaly context and data-quality flags.
 - Final model work belongs to PERSON 03. The data layer reports skill against
   the baseline so the claim stays honest.
 
-**B2. Why is consumption falling 27%? Won't that break the model?**
+**B2. Why did consumption fall 30.6% (full years 2020 → 2024)? Won't that break the model?**
 - The cause is not in the data. Candidates are tariffs, the Runaki 24-hour
   supply programme, solar and efficiency, and we claim none of them.
 - The split puts the decline between train and test on purpose: validation
@@ -132,17 +133,19 @@ forecast output fields follow the team prototype's API.
 - The features follow the recent level (rolling means). The protocol adds a
   monthly expanding-window test.
 
-**B3. The publisher filled or computed some readings. Did that leak the future into your lags?**
-**A little, and we measured it.**
-- 14% of the publisher-computed values are the exact average of the day before
-  and the day after, so they contain the next day.
-- Measured: next-day interpolations make up 0.05% / 0.40% / 0.63% of
+**B3. Some readings look filled. Did that leak the future into your lags?**
+**Possibly a little, and we measured it.**
+- 1.2% of household-days are *flagged* as possible fills (off the meter grid,
+  or matching the publisher's fill rule). These are flags, not proven fills.
+- 14% of the flagged values are the exact average of the day before and the
+  day after, so they may contain the next day.
+- Measured: such neighbour-mean values make up 0.05% / 0.40% / 0.63% of
   yesterday's total in train / validation / test, at most ~9 kWh/day on average
   against an MAE near 380. On a few days it reaches 22.5%.
 - We cannot undo it without raw meter logs. We provide `sensitivity_mask` and
   ask for test scores with and without those 9 days.
 - We did not delete them from the test set: removing days after looking at
-  them would be cherry-picking.
+  them would be cherry-picking. The primary score covers all 534 test days.
 
 **B4. Is your test set truly unseen?**
 - By models: yes. Every modelling decision used train and validation only.
@@ -176,9 +179,11 @@ max/min, humidity range and dew point on local days. NASA POWER stays as a
 fallback, and the airport station as ground truth.
 
 **B9. Weather barely helps. Why keep it?**
-- The 4 same-day weather features are documented as needing a weather
-  forecast. Removing them changes MAE by ~0.1 kWh, so a model without them is
-  a safe default.
+- The 4 same-day weather features need a weather forecast in production.
+  Without them (28 inputs), validation MAE is 358.0 kWh against 357.3 with
+  them, so our default is weather-free.
+- A test proves it: adding 25 to every weather value of the target day leaves
+  the reference forecast unchanged.
 - Weather remains essential for explanation (heating degree-days) and for
   longer horizons.
 
