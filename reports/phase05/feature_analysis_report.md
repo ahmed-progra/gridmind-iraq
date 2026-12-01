@@ -9,7 +9,7 @@
 
 ## 1. Phase status
 
-**Completed.** 40 candidate features built, each checked for availability and
+**Completed.** 39 candidate features built, each checked for availability and
 leakage, measured on validation data, and kept or dropped by a written rule.
 **The test period (2024 → mid-2025) was not used at all.**
 
@@ -137,7 +137,7 @@ Full per-feature reasoning, correlations and importances: [feature_dictionary.cs
 
 ## 6. Integration status
 
-- **PERSON 03:** `engineered_dataset.csv` has the target, all 40 features, `split`
+- **PERSON 03:** `engineered_dataset.csv` has the target, all 39 features, `split`
   and `eval_exclude`. Start from the 32 retained features; a ridge model is a
   strong, explainable starting point. Realistic expectation on 2023: about 12–13%
   WAPE, much of the remaining day-level error being meter-reading noise.

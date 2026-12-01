@@ -73,9 +73,9 @@ def build_features(daily: pd.DataFrame) -> pd.DataFrame:
     f["roll_mean_91"] = past.rolling(91).mean()
     f["lag_365"] = y.shift(365)
     doy = d.index.day_of_year
-    f["day_of_week"] = d.index.day_of_week
+    f["day_of_week"] = d.index.day_of_week.astype("int64")  # int64 = what the CSV reads back as
     f["is_friday"] = (f.day_of_week == 4).astype(int)
-    f["month"] = d.index.month
+    f["month"] = d.index.month.astype("int64")
     for k in (1, 2):
         f[f"doy_sin_{k}"] = np.sin(2 * np.pi * k * doy / 365.25)
         f[f"doy_cos_{k}"] = np.cos(2 * np.pi * k * doy / 365.25)

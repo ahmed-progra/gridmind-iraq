@@ -10,6 +10,9 @@
 **Completed.** The pipeline turns `data/raw/` into `data/processed/` in one command,
 checks itself with built-in assertions, and is covered by 4 tests. No raw file was
 touched; no household row was removed; no reading was changed.
+*Later correction (Phase 08):* the validator found the survey label `sigle` in
+`household_attributes.window_type` (2 homes, a typo in the raw ESHED file); it is
+now mapped to `single` and counted in `cleaning_log.json`. No reading changed.
 
 ```powershell
 .venv\Scripts\python -I src\cleaning_pipeline.py

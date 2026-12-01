@@ -216,7 +216,7 @@
   },
   {
    "name": "day_of_week",
-   "dtype": "int32",
+   "dtype": "int64",
    "role": "feature",
    "group": "calendar",
    "unit": "0=Mon..6=Sun",

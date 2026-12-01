@@ -10,8 +10,9 @@ PERSON 03 (AI, backend, integration).
 GridMind Iraq is a decision-support system: it does not control the grid, and
 its outputs are observations and predictions, never confirmed faults.
 
-**Status (2026-11-30):** Phase 00 done (workspace, environment, raw snapshot).
-Phase 01 dataset research: see `reports/phase01/`.
+**Status (2026-12-01):** Phases 00–08 done — raw snapshot, research, audit,
+cleaning, EDA, features, synthetic sensor data, forecasting-ready dataset, and
+data validation (438 checks, all passing). Each phase has a report in `reports/phaseNN/`.
 
 ## Layout
 
@@ -27,12 +28,14 @@ data/raw/              immutable copies of every source file — never edit
   download_manifest.csv  URL, SHA-256, licence and access time of every Phase 01 download
 data/processed/        cleaned outputs of src/cleaning_pipeline.py (rebuildable from raw)
 data/synthetic/        SYNTHETIC transformer sensor data (is_synthetic=1) + generation metadata
-src/                   cleaning_pipeline.py, feature_engineering.py, generate_sensor_data.py
+src/                   cleaning_pipeline.py, feature_engineering.py, generate_sensor_data.py,
+                       forecasting_dataset.py (+ shared metrics), data_validation.py
 notebooks/             01_data_audit, 02_data_cleaning, 03_eda, 04_feature_engineering (executed)
 scripts/               snapshot_raw_data.py, download_external.py
-tests/                 test_raw_manifest.py, test_cleaning.py, test_features.py
+tests/                 one test file per pipeline step (pytest)
 reports/phase00/       project inventory + initial technical report
 reports/phase01/       dataset research report, comparison table, source registry
+reports/phase02..08/   audit, cleaning, EDA, features, sensors, forecasting data, validation
 ```
 
 ## Rules
@@ -88,6 +91,19 @@ To also check the contract with the team prototype:
 $env:GRIDMIND_DATA = "C:\path\to\gridmind-iraq\data"
 .venv\Scripts\python -m pytest -q
 ```
+
+## Rebuild and validate every output
+
+```powershell
+.venv\Scripts\python src\cleaning_pipeline.py
+.venv\Scripts\python src\feature_engineering.py
+.venv\Scripts\python src\generate_sensor_data.py
+.venv\Scripts\python src\forecasting_dataset.py
+.venv\Scripts\python src\data_validation.py
+```
+
+`data_validation.py` exits with code 1 if any rule fails and writes
+`reports/phase08/validation_results.csv`. Run it after every rebuild.
 
 ## Glossary
 

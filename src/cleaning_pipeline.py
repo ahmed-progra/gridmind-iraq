@@ -26,6 +26,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 RAW, PROC = ROOT / "data" / "raw", ROOT / "data" / "processed"
 MAPPING = ROOT / "reports" / "phase02" / "eshed_to_erbil_mapping.csv"  # produced by the Phase 02 audit
+SPELLING = {"window_type": {"sigle": "single"}}  # survey label typos; the raw file is left as published
 START, END = "2020-01-01", "2025-06-17"
 N_HOMES = 130
 log = logging.getLogger("cleaning")
@@ -125,6 +126,8 @@ def run() -> dict:
     joined = cons.merge(wx, on="date", how="left", validate="one_to_one")
     assert len(joined) == len(cons) == len(wx), "join changed the number of days"
     attrs = household_attributes()
+    typos = int(attrs.window_type.isin(list(SPELLING["window_type"])).sum())  # found by the Phase 08 validator
+    attrs = attrs.replace(SPELLING)
     outputs = {"electricity/clean_household_daily.csv": hh, "electricity/clean_consumption.csv": cons,
                "electricity/household_attributes.csv": attrs, "weather/clean_weather.csv": wx,
                "consumption_weather_daily.csv": joined}
@@ -137,6 +140,7 @@ def run() -> dict:
         "outputs": {rel: {"rows": len(df), "columns": list(df.columns)} for rel, df in outputs.items()},
         "household_flag_counts": {c: int(hh[c].sum()) for c in flags},
         "rows_removed": 0, "values_changed": 0,
+        "label_corrections": {"window_type 'sigle' -> 'single' (spelling error in the raw ESHED survey)": typos},
         "join_rows_before_after": [len(cons), len(joined)],
         "ghcnh_full_days": int(wx.qa_ghcnh_full_day.sum()),
     }

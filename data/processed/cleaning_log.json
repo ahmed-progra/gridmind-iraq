@@ -104,6 +104,9 @@
  },
  "rows_removed": 0,
  "values_changed": 0,
+ "label_corrections": {
+  "window_type 'sigle' -> 'single' (spelling error in the raw ESHED survey)": 2
+ },
  "join_rows_before_after": [
   1995,
   1995

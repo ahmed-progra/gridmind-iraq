@@ -1,0 +1,439 @@
+dataset,check,column,passed,n_bad,detail
+clean_household_daily,columns,required,True,0,
+clean_household_daily,columns,unexpected,True,0,
+clean_household_daily,dtype,date,True,0,parseable date/time
+clean_household_daily,missing,date,True,0,
+clean_household_daily,range,household_id,True,0,1..149 Erbil home id
+clean_household_daily,missing,household_id,True,0,
+clean_household_daily,range,energy_kwh,True,0,"0..500 kWh/day, one home (500 = 20 kW all day)"
+clean_household_daily,missing,energy_kwh,True,0,
+clean_household_daily,range,qa_zero,True,0,0..1 0/1 flag
+clean_household_daily,missing,qa_zero,True,0,
+clean_household_daily,range,qa_zero_run_7plus,True,0,0..1 0/1 flag
+clean_household_daily,missing,qa_zero_run_7plus,True,0,
+clean_household_daily,range,qa_fill_rule_match,True,0,0..1 0/1 flag
+clean_household_daily,missing,qa_fill_rule_match,True,0,
+clean_household_daily,range,qa_off_0p002_grid,True,0,0..1 0/1 flag
+clean_household_daily,missing,qa_off_0p002_grid,True,0,
+clean_household_daily,range,qa_possibly_filled,True,0,0..1 0/1 flag
+clean_household_daily,missing,qa_possibly_filled,True,0,
+clean_household_daily,range,qa_iqr3_high,True,0,0..1 0/1 flag
+clean_household_daily,missing,qa_iqr3_high,True,0,
+clean_household_daily,range,eshed_house,True,0,1..38 ESHED home id
+clean_household_daily,duplicates,date+household_id,True,0,key must be unique
+clean_household_daily,continuity,date,True,0,"one row per D, in order"
+clean_household_daily,continuity,span,True,0,2020-01-01 00:00:00 -> 2025-06-17 00:00:00
+clean_household_daily,continuity,household_id,True,0,"expected 130 series, got 130"
+clean_household_daily,provenance,is_synthetic,True,0,absent or all 0 (real data)
+clean_household_daily,provenance,path,True,0,"synthetic data under data/synthetic/, real data elsewhere"
+clean_household_daily,relation,ESHED ids sit on exactly 38 homes,True,0,
+clean_consumption,columns,required,True,0,
+clean_consumption,columns,unexpected,True,0,
+clean_consumption,dtype,date,True,0,parseable date/time
+clean_consumption,missing,date,True,0,
+clean_consumption,range,total_kwh,True,0,"1..26000 kWh/day, 130 homes (>0 keeps MAPE defined; 130 x 200 kWh)"
+clean_consumption,missing,total_kwh,True,0,
+clean_consumption,range,homes,True,0,130..130 homes reporting
+clean_consumption,missing,homes,True,0,
+clean_consumption,range,qa_homes_zero,True,0,0..130 homes
+clean_consumption,missing,qa_homes_zero,True,0,
+clean_consumption,range,qa_homes_possibly_filled,True,0,0..130 homes
+clean_consumption,missing,qa_homes_possibly_filled,True,0,
+clean_consumption,range,qa_homes_iqr3_high,True,0,0..130 homes
+clean_consumption,missing,qa_homes_iqr3_high,True,0,
+clean_consumption,duplicates,date,True,0,key must be unique
+clean_consumption,continuity,date,True,0,"one row per D, in order"
+clean_consumption,continuity,span,True,0,2020-01-01 00:00:00 -> 2025-06-17 00:00:00
+clean_consumption,provenance,is_synthetic,True,0,absent or all 0 (real data)
+clean_consumption,provenance,path,True,0,"synthetic data under data/synthetic/, real data elsewhere"
+household_attributes,columns,required,True,0,
+household_attributes,columns,unexpected,True,0,
+household_attributes,range,household_id,True,0,1..149 Erbil home id
+household_attributes,missing,household_id,True,0,
+household_attributes,range,eshed_house,True,0,1..38 ESHED home id
+household_attributes,missing,eshed_house,True,0,
+household_attributes,range,agree_pct,True,0,0..100 %
+household_attributes,missing,agree_pct,True,0,
+household_attributes,range,occupancy,True,0,1..30 count
+household_attributes,missing,occupancy,True,0,
+household_attributes,range,floors,True,0,1..5 count
+household_attributes,missing,floors,True,0,
+household_attributes,range,rooms,True,0,1..30 count
+household_attributes,missing,rooms,True,0,
+household_attributes,range,windows,True,0,1..30 count
+household_attributes,missing,windows,True,0,
+household_attributes,category,window_type,True,0,single|double
+household_attributes,missing,window_type,True,0,
+household_attributes,range,washing_machine_response,True,0,0..1 0/1 flag
+household_attributes,missing,washing_machine_response,True,0,
+household_attributes,range,ac_response,True,0,0..1 0/1 flag
+household_attributes,missing,ac_response,True,0,
+household_attributes,range,fan_response,True,0,0..1 0/1 flag
+household_attributes,missing,fan_response,True,0,
+household_attributes,range,microwave_response,True,0,0..1 0/1 flag
+household_attributes,missing,microwave_response,True,0,
+household_attributes,range,tv_response,True,0,0..1 0/1 flag
+household_attributes,missing,tv_response,True,0,
+household_attributes,duplicates,household_id,True,0,key must be unique
+household_attributes,rows,,True,0,"expected 38, got 38"
+household_attributes,provenance,is_synthetic,True,0,absent or all 0 (real data)
+household_attributes,provenance,path,True,0,"synthetic data under data/synthetic/, real data elsewhere"
+clean_weather,columns,required,True,0,
+clean_weather,columns,unexpected,True,0,
+clean_weather,dtype,date,True,0,parseable date/time
+clean_weather,missing,date,True,0,
+clean_weather,range,era5_tmax_c,True,0,-30..60 degC air (Iraq record 53.9)
+clean_weather,missing,era5_tmax_c,True,0,
+clean_weather,range,era5_tmin_c,True,0,-30..60 degC air (Iraq record 53.9)
+clean_weather,missing,era5_tmin_c,True,0,
+clean_weather,range,era5_tmean_c,True,0,-30..60 degC air (Iraq record 53.9)
+clean_weather,missing,era5_tmean_c,True,0,
+clean_weather,range,era5_rh_mean_pct,True,0,0..100 %
+clean_weather,missing,era5_rh_mean_pct,True,0,
+clean_weather,range,era5_rh_max_pct,True,0,0..100 %
+clean_weather,missing,era5_rh_max_pct,True,0,
+clean_weather,range,era5_rh_min_pct,True,0,0..100 %
+clean_weather,missing,era5_rh_min_pct,True,0,
+clean_weather,range,era5_dewpoint_c,True,0,-40..40 degC
+clean_weather,missing,era5_dewpoint_c,True,0,
+clean_weather,range,nasa_tmean_c,True,0,-30..60 degC air (Iraq record 53.9)
+clean_weather,missing,nasa_tmean_c,True,0,
+clean_weather,range,nasa_rh_pct,True,0,0..100 %
+clean_weather,missing,nasa_rh_pct,True,0,
+clean_weather,range,nasa_solar_kwh_m2_day,True,0,0..12 kWh/m2/day (top-of-atmosphere maximum ~12)
+clean_weather,missing,nasa_solar_kwh_m2_day,True,0,
+clean_weather,range,ghcnh_tmean_c,True,0,-30..60 degC air (Iraq record 53.9)
+clean_weather,range,ghcnh_tmax_c,True,0,-30..60 degC air (Iraq record 53.9)
+clean_weather,range,ghcnh_tmin_c,True,0,-30..60 degC air (Iraq record 53.9)
+clean_weather,range,ghcnh_rh_mean_pct,True,0,0..100 %
+clean_weather,range,ghcnh_reports,True,0,0..100 station reports/day
+clean_weather,missing,ghcnh_reports,True,0,
+clean_weather,range,qa_ghcnh_full_day,True,0,0..1 0/1 flag
+clean_weather,missing,qa_ghcnh_full_day,True,0,
+clean_weather,duplicates,date,True,0,key must be unique
+clean_weather,continuity,date,True,0,"one row per D, in order"
+clean_weather,continuity,span,True,0,2020-01-01 00:00:00 -> 2025-06-17 00:00:00
+clean_weather,provenance,is_synthetic,True,0,absent or all 0 (real data)
+clean_weather,provenance,path,True,0,"synthetic data under data/synthetic/, real data elsewhere"
+clean_weather,relation,ERA5 tmin <= tmean <= tmax,True,0,
+clean_weather,relation,ERA5 rh min <= mean <= max,True,0,
+clean_weather,relation,GHCNh tmin <= tmean <= tmax,True,0,
+clean_weather,relation,dew point <= tmax,True,0,
+clean_weather,relation,GHCNh missing only on days with 0 reports,True,0,
+consumption_weather_daily,columns,required,True,0,
+consumption_weather_daily,columns,unexpected,True,0,
+consumption_weather_daily,dtype,date,True,0,parseable date/time
+consumption_weather_daily,missing,date,True,0,
+consumption_weather_daily,range,total_kwh,True,0,"1..26000 kWh/day, 130 homes (>0 keeps MAPE defined; 130 x 200 kWh)"
+consumption_weather_daily,missing,total_kwh,True,0,
+consumption_weather_daily,range,homes,True,0,130..130 homes reporting
+consumption_weather_daily,missing,homes,True,0,
+consumption_weather_daily,range,qa_homes_zero,True,0,0..130 homes
+consumption_weather_daily,missing,qa_homes_zero,True,0,
+consumption_weather_daily,range,qa_homes_possibly_filled,True,0,0..130 homes
+consumption_weather_daily,missing,qa_homes_possibly_filled,True,0,
+consumption_weather_daily,range,qa_homes_iqr3_high,True,0,0..130 homes
+consumption_weather_daily,missing,qa_homes_iqr3_high,True,0,
+consumption_weather_daily,range,era5_tmax_c,True,0,-30..60 degC air (Iraq record 53.9)
+consumption_weather_daily,missing,era5_tmax_c,True,0,
+consumption_weather_daily,range,era5_tmin_c,True,0,-30..60 degC air (Iraq record 53.9)
+consumption_weather_daily,missing,era5_tmin_c,True,0,
+consumption_weather_daily,range,era5_tmean_c,True,0,-30..60 degC air (Iraq record 53.9)
+consumption_weather_daily,missing,era5_tmean_c,True,0,
+consumption_weather_daily,range,era5_rh_mean_pct,True,0,0..100 %
+consumption_weather_daily,missing,era5_rh_mean_pct,True,0,
+consumption_weather_daily,range,era5_rh_max_pct,True,0,0..100 %
+consumption_weather_daily,missing,era5_rh_max_pct,True,0,
+consumption_weather_daily,range,era5_rh_min_pct,True,0,0..100 %
+consumption_weather_daily,missing,era5_rh_min_pct,True,0,
+consumption_weather_daily,range,era5_dewpoint_c,True,0,-40..40 degC
+consumption_weather_daily,missing,era5_dewpoint_c,True,0,
+consumption_weather_daily,range,nasa_tmean_c,True,0,-30..60 degC air (Iraq record 53.9)
+consumption_weather_daily,missing,nasa_tmean_c,True,0,
+consumption_weather_daily,range,nasa_rh_pct,True,0,0..100 %
+consumption_weather_daily,missing,nasa_rh_pct,True,0,
+consumption_weather_daily,range,nasa_solar_kwh_m2_day,True,0,0..12 kWh/m2/day (top-of-atmosphere maximum ~12)
+consumption_weather_daily,missing,nasa_solar_kwh_m2_day,True,0,
+consumption_weather_daily,range,ghcnh_tmean_c,True,0,-30..60 degC air (Iraq record 53.9)
+consumption_weather_daily,range,ghcnh_tmax_c,True,0,-30..60 degC air (Iraq record 53.9)
+consumption_weather_daily,range,ghcnh_tmin_c,True,0,-30..60 degC air (Iraq record 53.9)
+consumption_weather_daily,range,ghcnh_rh_mean_pct,True,0,0..100 %
+consumption_weather_daily,range,ghcnh_reports,True,0,0..100 station reports/day
+consumption_weather_daily,missing,ghcnh_reports,True,0,
+consumption_weather_daily,range,qa_ghcnh_full_day,True,0,0..1 0/1 flag
+consumption_weather_daily,missing,qa_ghcnh_full_day,True,0,
+consumption_weather_daily,duplicates,date,True,0,key must be unique
+consumption_weather_daily,continuity,date,True,0,"one row per D, in order"
+consumption_weather_daily,continuity,span,True,0,2020-01-01 00:00:00 -> 2025-06-17 00:00:00
+consumption_weather_daily,provenance,is_synthetic,True,0,absent or all 0 (real data)
+consumption_weather_daily,provenance,path,True,0,"synthetic data under data/synthetic/, real data elsewhere"
+consumption_weather_daily,relation,ERA5 tmin <= tmean <= tmax,True,0,
+consumption_weather_daily,relation,ERA5 rh min <= mean <= max,True,0,
+consumption_weather_daily,relation,GHCNh tmin <= tmean <= tmax,True,0,
+consumption_weather_daily,relation,dew point <= tmax,True,0,
+consumption_weather_daily,relation,GHCNh missing only on days with 0 reports,True,0,
+engineered_dataset,columns,required,True,0,
+engineered_dataset,columns,unexpected,True,0,
+engineered_dataset,leakage,qa_*,True,0,QA flags must never be model features
+engineered_dataset,dtype,date,True,0,parseable date/time
+engineered_dataset,missing,date,True,0,
+engineered_dataset,range,total_kwh,True,0,"1..26000 kWh/day, 130 homes (>0 keeps MAPE defined; 130 x 200 kWh)"
+engineered_dataset,missing,total_kwh,True,0,
+engineered_dataset,range,lag_1,True,0,"1..26000 kWh/day, 130 homes (>0 keeps MAPE defined; 130 x 200 kWh)"
+engineered_dataset,missing,lag_1,True,0,missing only in the leading warm-up
+engineered_dataset,range,lag_2,True,0,"1..26000 kWh/day, 130 homes (>0 keeps MAPE defined; 130 x 200 kWh)"
+engineered_dataset,missing,lag_2,True,0,missing only in the leading warm-up
+engineered_dataset,range,lag_3,True,0,"1..26000 kWh/day, 130 homes (>0 keeps MAPE defined; 130 x 200 kWh)"
+engineered_dataset,missing,lag_3,True,0,missing only in the leading warm-up
+engineered_dataset,range,lag_7,True,0,"1..26000 kWh/day, 130 homes (>0 keeps MAPE defined; 130 x 200 kWh)"
+engineered_dataset,missing,lag_7,True,0,missing only in the leading warm-up
+engineered_dataset,range,lag_14,True,0,"1..26000 kWh/day, 130 homes (>0 keeps MAPE defined; 130 x 200 kWh)"
+engineered_dataset,missing,lag_14,True,0,missing only in the leading warm-up
+engineered_dataset,range,roll_mean_3,True,0,"1..26000 kWh/day, 130 homes (>0 keeps MAPE defined; 130 x 200 kWh)"
+engineered_dataset,missing,roll_mean_3,True,0,missing only in the leading warm-up
+engineered_dataset,range,roll_std_3,True,0,0..26000 kWh/day
+engineered_dataset,missing,roll_std_3,True,0,missing only in the leading warm-up
+engineered_dataset,range,roll_min_3,True,0,"1..26000 kWh/day, 130 homes (>0 keeps MAPE defined; 130 x 200 kWh)"
+engineered_dataset,missing,roll_min_3,True,0,missing only in the leading warm-up
+engineered_dataset,range,roll_max_3,True,0,"1..26000 kWh/day, 130 homes (>0 keeps MAPE defined; 130 x 200 kWh)"
+engineered_dataset,missing,roll_max_3,True,0,missing only in the leading warm-up
+engineered_dataset,range,roll_mean_7,True,0,"1..26000 kWh/day, 130 homes (>0 keeps MAPE defined; 130 x 200 kWh)"
+engineered_dataset,missing,roll_mean_7,True,0,missing only in the leading warm-up
+engineered_dataset,range,roll_std_7,True,0,0..26000 kWh/day
+engineered_dataset,missing,roll_std_7,True,0,missing only in the leading warm-up
+engineered_dataset,range,roll_min_7,True,0,"1..26000 kWh/day, 130 homes (>0 keeps MAPE defined; 130 x 200 kWh)"
+engineered_dataset,missing,roll_min_7,True,0,missing only in the leading warm-up
+engineered_dataset,range,roll_max_7,True,0,"1..26000 kWh/day, 130 homes (>0 keeps MAPE defined; 130 x 200 kWh)"
+engineered_dataset,missing,roll_max_7,True,0,missing only in the leading warm-up
+engineered_dataset,range,roll_mean_14,True,0,"1..26000 kWh/day, 130 homes (>0 keeps MAPE defined; 130 x 200 kWh)"
+engineered_dataset,missing,roll_mean_14,True,0,missing only in the leading warm-up
+engineered_dataset,range,roll_std_14,True,0,0..26000 kWh/day
+engineered_dataset,missing,roll_std_14,True,0,missing only in the leading warm-up
+engineered_dataset,range,roll_min_14,True,0,"1..26000 kWh/day, 130 homes (>0 keeps MAPE defined; 130 x 200 kWh)"
+engineered_dataset,missing,roll_min_14,True,0,missing only in the leading warm-up
+engineered_dataset,range,roll_max_14,True,0,"1..26000 kWh/day, 130 homes (>0 keeps MAPE defined; 130 x 200 kWh)"
+engineered_dataset,missing,roll_max_14,True,0,missing only in the leading warm-up
+engineered_dataset,range,roll_mean_28,True,0,"1..26000 kWh/day, 130 homes (>0 keeps MAPE defined; 130 x 200 kWh)"
+engineered_dataset,missing,roll_mean_28,True,0,missing only in the leading warm-up
+engineered_dataset,range,roll_std_28,True,0,0..26000 kWh/day
+engineered_dataset,missing,roll_std_28,True,0,missing only in the leading warm-up
+engineered_dataset,range,roll_min_28,True,0,"1..26000 kWh/day, 130 homes (>0 keeps MAPE defined; 130 x 200 kWh)"
+engineered_dataset,missing,roll_min_28,True,0,missing only in the leading warm-up
+engineered_dataset,range,roll_max_28,True,0,"1..26000 kWh/day, 130 homes (>0 keeps MAPE defined; 130 x 200 kWh)"
+engineered_dataset,missing,roll_max_28,True,0,missing only in the leading warm-up
+engineered_dataset,range,roll_mean_91,True,0,"1..26000 kWh/day, 130 homes (>0 keeps MAPE defined; 130 x 200 kWh)"
+engineered_dataset,missing,roll_mean_91,True,0,missing only in the leading warm-up
+engineered_dataset,range,lag_365,True,0,"1..26000 kWh/day, 130 homes (>0 keeps MAPE defined; 130 x 200 kWh)"
+engineered_dataset,missing,lag_365,True,0,missing only in the leading warm-up
+engineered_dataset,range,day_of_week,True,0,0..6 Mon=0
+engineered_dataset,missing,day_of_week,True,0,
+engineered_dataset,range,is_friday,True,0,0..1 0/1 flag
+engineered_dataset,missing,is_friday,True,0,
+engineered_dataset,range,month,True,0,1..12 month
+engineered_dataset,missing,month,True,0,
+engineered_dataset,range,doy_sin_1,True,0,-1..1 sin/cos of day of year
+engineered_dataset,missing,doy_sin_1,True,0,
+engineered_dataset,range,doy_cos_1,True,0,-1..1 sin/cos of day of year
+engineered_dataset,missing,doy_cos_1,True,0,
+engineered_dataset,range,doy_sin_2,True,0,-1..1 sin/cos of day of year
+engineered_dataset,missing,doy_sin_2,True,0,
+engineered_dataset,range,doy_cos_2,True,0,-1..1 sin/cos of day of year
+engineered_dataset,missing,doy_cos_2,True,0,
+engineered_dataset,range,wx_tmean_c,True,0,-30..60 degC air (Iraq record 53.9)
+engineered_dataset,missing,wx_tmean_c,True,0,
+engineered_dataset,range,wx_tmax_c,True,0,-30..60 degC air (Iraq record 53.9)
+engineered_dataset,missing,wx_tmax_c,True,0,
+engineered_dataset,range,wx_tmin_c,True,0,-30..60 degC air (Iraq record 53.9)
+engineered_dataset,missing,wx_tmin_c,True,0,
+engineered_dataset,range,wx_rh_mean_pct,True,0,0..100 %
+engineered_dataset,missing,wx_rh_mean_pct,True,0,
+engineered_dataset,range,wx_hdd18,True,0,0..50 degree-days
+engineered_dataset,missing,wx_hdd18,True,0,
+engineered_dataset,range,wx_cdd24,True,0,0..50 degree-days
+engineered_dataset,missing,wx_cdd24,True,0,
+engineered_dataset,range,wx_tmean_lag1,True,0,-30..60 degC air (Iraq record 53.9)
+engineered_dataset,missing,wx_tmean_lag1,True,0,missing only in the leading warm-up
+engineered_dataset,range,wx_hdd18_lag1,True,0,0..50 degree-days
+engineered_dataset,missing,wx_hdd18_lag1,True,0,missing only in the leading warm-up
+engineered_dataset,range,wx_tmean_roll7,True,0,-30..60 degC air (Iraq record 53.9)
+engineered_dataset,missing,wx_tmean_roll7,True,0,missing only in the leading warm-up
+engineered_dataset,category,split,True,0,train|validation|test
+engineered_dataset,missing,split,True,0,
+engineered_dataset,range,eval_exclude,True,0,0..1 0/1 flag
+engineered_dataset,missing,eval_exclude,True,0,
+engineered_dataset,duplicates,date,True,0,key must be unique
+engineered_dataset,continuity,date,True,0,"one row per D, in order"
+engineered_dataset,continuity,span,True,0,2020-01-01 00:00:00 -> 2025-06-17 00:00:00
+engineered_dataset,provenance,is_synthetic,True,0,absent or all 0 (real data)
+engineered_dataset,provenance,path,True,0,"synthetic data under data/synthetic/, real data elsewhere"
+engineered_dataset,relation,splits follow each other in time,True,0,
+engineered_dataset,relation,eval_exclude = 1 exactly on the anomalous final days,True,0,
+engineered_dataset,relation,lag_1 is the previous day's total (no look-ahead),True,0,
+forecasting_ready,columns,required,True,0,
+forecasting_ready,columns,unexpected,True,0,
+forecasting_ready,leakage,qa_*,True,0,QA flags must never be model features
+forecasting_ready,dtype,date,True,0,parseable date/time
+forecasting_ready,missing,date,True,0,
+forecasting_ready,range,total_kwh,True,0,"1..26000 kWh/day, 130 homes (>0 keeps MAPE defined; 130 x 200 kWh)"
+forecasting_ready,missing,total_kwh,True,0,
+forecasting_ready,range,lag_1,True,0,"1..26000 kWh/day, 130 homes (>0 keeps MAPE defined; 130 x 200 kWh)"
+forecasting_ready,missing,lag_1,True,0,
+forecasting_ready,range,lag_2,True,0,"1..26000 kWh/day, 130 homes (>0 keeps MAPE defined; 130 x 200 kWh)"
+forecasting_ready,missing,lag_2,True,0,
+forecasting_ready,range,lag_3,True,0,"1..26000 kWh/day, 130 homes (>0 keeps MAPE defined; 130 x 200 kWh)"
+forecasting_ready,missing,lag_3,True,0,
+forecasting_ready,range,lag_7,True,0,"1..26000 kWh/day, 130 homes (>0 keeps MAPE defined; 130 x 200 kWh)"
+forecasting_ready,missing,lag_7,True,0,
+forecasting_ready,range,lag_14,True,0,"1..26000 kWh/day, 130 homes (>0 keeps MAPE defined; 130 x 200 kWh)"
+forecasting_ready,missing,lag_14,True,0,
+forecasting_ready,range,roll_mean_3,True,0,"1..26000 kWh/day, 130 homes (>0 keeps MAPE defined; 130 x 200 kWh)"
+forecasting_ready,missing,roll_mean_3,True,0,
+forecasting_ready,range,roll_std_3,True,0,0..26000 kWh/day
+forecasting_ready,missing,roll_std_3,True,0,
+forecasting_ready,range,roll_min_3,True,0,"1..26000 kWh/day, 130 homes (>0 keeps MAPE defined; 130 x 200 kWh)"
+forecasting_ready,missing,roll_min_3,True,0,
+forecasting_ready,range,roll_max_3,True,0,"1..26000 kWh/day, 130 homes (>0 keeps MAPE defined; 130 x 200 kWh)"
+forecasting_ready,missing,roll_max_3,True,0,
+forecasting_ready,range,roll_mean_7,True,0,"1..26000 kWh/day, 130 homes (>0 keeps MAPE defined; 130 x 200 kWh)"
+forecasting_ready,missing,roll_mean_7,True,0,
+forecasting_ready,range,roll_std_7,True,0,0..26000 kWh/day
+forecasting_ready,missing,roll_std_7,True,0,
+forecasting_ready,range,roll_min_7,True,0,"1..26000 kWh/day, 130 homes (>0 keeps MAPE defined; 130 x 200 kWh)"
+forecasting_ready,missing,roll_min_7,True,0,
+forecasting_ready,range,roll_max_7,True,0,"1..26000 kWh/day, 130 homes (>0 keeps MAPE defined; 130 x 200 kWh)"
+forecasting_ready,missing,roll_max_7,True,0,
+forecasting_ready,range,roll_mean_14,True,0,"1..26000 kWh/day, 130 homes (>0 keeps MAPE defined; 130 x 200 kWh)"
+forecasting_ready,missing,roll_mean_14,True,0,
+forecasting_ready,range,roll_std_14,True,0,0..26000 kWh/day
+forecasting_ready,missing,roll_std_14,True,0,
+forecasting_ready,range,roll_min_14,True,0,"1..26000 kWh/day, 130 homes (>0 keeps MAPE defined; 130 x 200 kWh)"
+forecasting_ready,missing,roll_min_14,True,0,
+forecasting_ready,range,roll_max_14,True,0,"1..26000 kWh/day, 130 homes (>0 keeps MAPE defined; 130 x 200 kWh)"
+forecasting_ready,missing,roll_max_14,True,0,
+forecasting_ready,range,roll_mean_28,True,0,"1..26000 kWh/day, 130 homes (>0 keeps MAPE defined; 130 x 200 kWh)"
+forecasting_ready,missing,roll_mean_28,True,0,
+forecasting_ready,range,roll_std_28,True,0,0..26000 kWh/day
+forecasting_ready,missing,roll_std_28,True,0,
+forecasting_ready,range,roll_min_28,True,0,"1..26000 kWh/day, 130 homes (>0 keeps MAPE defined; 130 x 200 kWh)"
+forecasting_ready,missing,roll_min_28,True,0,
+forecasting_ready,range,roll_max_28,True,0,"1..26000 kWh/day, 130 homes (>0 keeps MAPE defined; 130 x 200 kWh)"
+forecasting_ready,missing,roll_max_28,True,0,
+forecasting_ready,range,roll_mean_91,True,0,"1..26000 kWh/day, 130 homes (>0 keeps MAPE defined; 130 x 200 kWh)"
+forecasting_ready,missing,roll_mean_91,True,0,
+forecasting_ready,range,day_of_week,True,0,0..6 Mon=0
+forecasting_ready,missing,day_of_week,True,0,
+forecasting_ready,range,is_friday,True,0,0..1 0/1 flag
+forecasting_ready,missing,is_friday,True,0,
+forecasting_ready,range,doy_sin_1,True,0,-1..1 sin/cos of day of year
+forecasting_ready,missing,doy_sin_1,True,0,
+forecasting_ready,range,doy_cos_1,True,0,-1..1 sin/cos of day of year
+forecasting_ready,missing,doy_cos_1,True,0,
+forecasting_ready,range,doy_sin_2,True,0,-1..1 sin/cos of day of year
+forecasting_ready,missing,doy_sin_2,True,0,
+forecasting_ready,range,doy_cos_2,True,0,-1..1 sin/cos of day of year
+forecasting_ready,missing,doy_cos_2,True,0,
+forecasting_ready,range,wx_tmean_c,True,0,-30..60 degC air (Iraq record 53.9)
+forecasting_ready,missing,wx_tmean_c,True,0,
+forecasting_ready,range,wx_rh_mean_pct,True,0,0..100 %
+forecasting_ready,missing,wx_rh_mean_pct,True,0,
+forecasting_ready,range,wx_hdd18,True,0,0..50 degree-days
+forecasting_ready,missing,wx_hdd18,True,0,
+forecasting_ready,range,wx_cdd24,True,0,0..50 degree-days
+forecasting_ready,missing,wx_cdd24,True,0,
+forecasting_ready,category,split,True,0,train|validation|test
+forecasting_ready,missing,split,True,0,
+forecasting_ready,range,eval_exclude,True,0,0..1 0/1 flag
+forecasting_ready,missing,eval_exclude,True,0,
+forecasting_ready,range,baseline_lag1,True,0,"1..26000 kWh/day, 130 homes (>0 keeps MAPE defined; 130 x 200 kWh)"
+forecasting_ready,missing,baseline_lag1,True,0,
+forecasting_ready,range,baseline_lag7,True,0,"1..26000 kWh/day, 130 homes (>0 keeps MAPE defined; 130 x 200 kWh)"
+forecasting_ready,missing,baseline_lag7,True,0,
+forecasting_ready,range,baseline_mean7,True,0,"1..26000 kWh/day, 130 homes (>0 keeps MAPE defined; 130 x 200 kWh)"
+forecasting_ready,missing,baseline_mean7,True,0,
+forecasting_ready,duplicates,date,True,0,key must be unique
+forecasting_ready,continuity,date,True,0,"one row per D, in order"
+forecasting_ready,continuity,span,True,0,2020-04-01 00:00:00 -> 2025-06-17 00:00:00
+forecasting_ready,provenance,is_synthetic,True,0,absent or all 0 (real data)
+forecasting_ready,provenance,path,True,0,"synthetic data under data/synthetic/, real data elsewhere"
+forecasting_ready,relation,splits follow each other in time,True,0,
+forecasting_ready,relation,eval_exclude = 1 exactly on the anomalous final days,True,0,
+forecasting_ready,relation,lag_1 is the previous day's total (no look-ahead),True,0,
+forecasting_ready,relation,baseline_mean7 = roll_mean_7,True,0,
+synthetic_sensor_data,columns,required,True,0,
+synthetic_sensor_data,columns,unexpected,True,0,
+synthetic_sensor_data,dtype,timestamp,True,0,parseable date/time
+synthetic_sensor_data,missing,timestamp,True,0,
+synthetic_sensor_data,category,asset_id,True,0,TX-SYN-\d\d|ETT-[12]
+synthetic_sensor_data,missing,asset_id,True,0,
+synthetic_sensor_data,range,ambient_temp_c,True,0,-30..60 degC air (Iraq record 53.9)
+synthetic_sensor_data,missing,ambient_temp_c,True,0,
+synthetic_sensor_data,range,oil_temp_c,True,0,-30..150 degC top oil
+synthetic_sensor_data,missing,oil_temp_c,True,0,
+synthetic_sensor_data,range,hotspot_temp_c,True,0,-30..250 degC winding hot spot (synthetic overheat events reach ~180)
+synthetic_sensor_data,missing,hotspot_temp_c,True,0,
+synthetic_sensor_data,range,load_kw,True,0,0..1000 kW
+synthetic_sensor_data,missing,load_kw,True,0,
+synthetic_sensor_data,range,loading_pu,True,0,0..3 per unit of rating
+synthetic_sensor_data,missing,loading_pu,True,0,
+synthetic_sensor_data,range,current_a,True,0,0..2000 A
+synthetic_sensor_data,missing,current_a,True,0,
+synthetic_sensor_data,range,voltage_v,True,0,150..300 V (230 V nominal)
+synthetic_sensor_data,missing,voltage_v,True,0,
+synthetic_sensor_data,range,frequency_hz,True,0,45..55 Hz (50 Hz nominal)
+synthetic_sensor_data,missing,frequency_hz,True,0,
+synthetic_sensor_data,category,status,True,0,normal|warning|alarm
+synthetic_sensor_data,missing,status,True,0,
+synthetic_sensor_data,range,anomaly_label,True,0,0..1 0/1 flag
+synthetic_sensor_data,missing,anomaly_label,True,0,
+synthetic_sensor_data,category,anomaly_type,True,0,none|temp_gradual|temp_spike|voltage_abnormal|current_abnormal|load_change|frequency_deviation|multi
+synthetic_sensor_data,missing,anomaly_type,True,0,
+synthetic_sensor_data,category,severity,True,0,none|low|medium|high
+synthetic_sensor_data,missing,severity,True,0,
+synthetic_sensor_data,dtype,anomaly_description,True,0,text
+synthetic_sensor_data,missing,anomaly_description,True,0,
+synthetic_sensor_data,range,is_synthetic,True,0,0..1 0/1 flag
+synthetic_sensor_data,missing,is_synthetic,True,0,
+synthetic_sensor_data,duplicates,timestamp+asset_id,True,0,key must be unique
+synthetic_sensor_data,continuity,timestamp,True,0,"one row per h, in order"
+synthetic_sensor_data,continuity,span,True,0,2024-01-01 00:00:00 -> 2024-12-31 23:00:00
+synthetic_sensor_data,continuity,asset_id,True,0,"expected 10 series, got 10"
+synthetic_sensor_data,provenance,is_synthetic,True,0,all 1 (synthetic)
+synthetic_sensor_data,provenance,path,True,0,"synthetic data under data/synthetic/, real data elsewhere"
+synthetic_sensor_data,relation,hot spot >= top oil,True,0,
+synthetic_sensor_data,relation,anomaly_label = 1 <=> anomaly_type != none,True,0,
+synthetic_sensor_data,relation,anomaly_label = 1 <=> severity != none,True,0,
+ett_hourly,columns,required,True,0,
+ett_hourly,columns,unexpected,True,0,
+ett_hourly,dtype,timestamp,True,0,parseable date/time
+ett_hourly,missing,timestamp,True,0,
+ett_hourly,category,asset_id,True,0,TX-SYN-\d\d|ETT-[12]
+ett_hourly,missing,asset_id,True,0,
+ett_hourly,range,oil_temp_c,True,0,-30..150 degC top oil
+ett_hourly,missing,oil_temp_c,True,0,
+ett_hourly,range,load_hufl,True,0,"-50..150 ETT source units, can be negative in the source"
+ett_hourly,missing,load_hufl,True,0,
+ett_hourly,range,load_hull,True,0,"-50..150 ETT source units, can be negative in the source"
+ett_hourly,missing,load_hull,True,0,
+ett_hourly,range,load_mufl,True,0,"-50..150 ETT source units, can be negative in the source"
+ett_hourly,missing,load_mufl,True,0,
+ett_hourly,range,load_mull,True,0,"-50..150 ETT source units, can be negative in the source"
+ett_hourly,missing,load_mull,True,0,
+ett_hourly,range,load_lufl,True,0,"-50..150 ETT source units, can be negative in the source"
+ett_hourly,missing,load_lufl,True,0,
+ett_hourly,range,load_lull,True,0,"-50..150 ETT source units, can be negative in the source"
+ett_hourly,missing,load_lull,True,0,
+ett_hourly,range,is_synthetic,True,0,0..1 0/1 flag
+ett_hourly,missing,is_synthetic,True,0,
+ett_hourly,dtype,source,True,0,text
+ett_hourly,missing,source,True,0,
+ett_hourly,duplicates,timestamp+asset_id,True,0,key must be unique
+ett_hourly,continuity,timestamp,True,0,"one row per h, in order"
+ett_hourly,continuity,span,True,0,2016-07-01 00:00:00 -> 2018-06-26 19:00:00
+ett_hourly,continuity,asset_id,True,0,"expected 2 series, got 2"
+ett_hourly,provenance,is_synthetic,True,0,absent or all 0 (real data)
+ett_hourly,provenance,path,True,0,"synthetic data under data/synthetic/, real data elsewhere"
+cross,cross,household sum = clean_consumption.total_kwh,True,0,
+cross,cross,consumption_weather_daily = clean_consumption + clean_weather,True,0,
+cross,cross,forecasting_ready rows = engineered_dataset rows,True,0,35 shared columns
+cross,cross,forecasting_ready dtypes = forecasting_schema.json,True,0,
+cross,cross,splits = temporal_split_config.json,True,0,
