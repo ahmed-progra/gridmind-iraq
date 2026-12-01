@@ -143,6 +143,6 @@ score 100 and still cannot train a model.
 
 ## 9. Next phase
 
-**Phase 03 — cleaning and preprocessing:** a reproducible `cleaning_pipeline.py`
+**Phase 03 — cleaning and preprocessing:** a reproducible `data_cleaning.py`
 producing `data/processed/` files with the flags above, the weather join on local
 dates (row counts checked before and after), and `cleaning_report.md`.

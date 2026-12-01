@@ -15,3 +15,6 @@ data/raw/source_files/
 # Reshaped ETT data: CC BY-ND 4.0 forbids sharing modified copies.
 # Rebuild locally with src/generate_sensor_data.py.
 data/processed/equipment/
+
+# Pipeline run logs (timings differ on every run)
+logs/

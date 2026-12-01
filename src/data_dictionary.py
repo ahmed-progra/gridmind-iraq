@@ -10,8 +10,8 @@ and from COLUMNS below for the cleaning outputs. A column without a description 
 """
 from __future__ import annotations
 
+import logging
 import sys
-from fnmatch import fnmatch
 
 import pandas as pd
 
@@ -20,6 +20,7 @@ from feature_engineering import EVAL_EXCLUDE, FEATURES
 from forecasting_dataset import BASELINES
 
 MD, CSV = ROOT / "DATA_DICTIONARY.md", ROOT / "data" / "data_dictionary.csv"
+log = logging.getLogger("dictionary")
 
 COLUMNS = {  # cleaning outputs: column -> (unit, description)
     "date": ("local calendar day (Asia/Baghdad)", "the day the row describes"),
@@ -78,11 +79,11 @@ LINEAGE = [
     ("date", "calendar", "local day; the household extract defines the period"),
 ]
 INFO = {  # dataset -> (grain, producer, source summary)
-    "clean_household_daily": ("one row per home per day", "src/cleaning_pipeline.py", "Erbi-Red 2 + Phase 02 ESHED matching"),
-    "clean_consumption": ("one row per day", "src/cleaning_pipeline.py", "sum of clean_household_daily"),
-    "household_attributes": ("one row per ESHED home", "src/cleaning_pipeline.py", "ESHED-38 survey joined to Erbil ids"),
-    "clean_weather": ("one row per local day", "src/cleaning_pipeline.py", "ERA5-Land, NASA POWER, NOAA GHCNh"),
-    "consumption_weather_daily": ("one row per day", "src/cleaning_pipeline.py", "clean_consumption joined with clean_weather"),
+    "clean_household_daily": ("one row per home per day", "src/data_cleaning.py", "Erbi-Red 2 + Phase 02 ESHED matching"),
+    "clean_consumption": ("one row per day", "src/data_cleaning.py", "sum of clean_household_daily"),
+    "household_attributes": ("one row per ESHED home", "src/data_cleaning.py", "ESHED-38 survey joined to Erbil ids"),
+    "clean_weather": ("one row per local day", "src/data_cleaning.py", "ERA5-Land, NASA POWER, NOAA GHCNh"),
+    "consumption_weather_daily": ("one row per day", "src/data_cleaning.py", "clean_consumption joined with clean_weather"),
     "engineered_dataset": ("one row per target day", "src/feature_engineering.py", "consumption_weather_daily"),
     "forecasting_ready": ("one row per target day", "src/forecasting_dataset.py", "engineered_dataset, retained features, warm-up dropped"),
     "synthetic_sensor_data": ("one row per asset per hour", "src/generate_sensor_data.py", "SYNTHETIC; ambient = real GHCNh Erbil airport"),
@@ -149,9 +150,15 @@ def build() -> tuple[str, pd.DataFrame]:
     return "\n".join(md + sections) + "\n", pd.DataFrame(rows)
 
 
-if __name__ == "__main__":
+def run() -> pd.DataFrame:
     text, table = build()
     MD.write_text(text, encoding="utf-8")
     table.to_csv(CSV, index=False)
-    print(f"{len(table)} columns in {table.dataset.nunique()} datasets -> {MD.name}, {CSV.relative_to(ROOT).as_posix()}")
+    log.info("%d columns in %d datasets -> %s, %s", len(table), table.dataset.nunique(), MD.name, CSV.relative_to(ROOT).as_posix())
+    return table
+
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(levelname)-5s %(message)s")
+    run()
     sys.exit(0)

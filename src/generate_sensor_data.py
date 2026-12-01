@@ -209,16 +209,9 @@ def prepare_real_ett() -> pd.DataFrame:
     return ett[["timestamp", "asset_id", "oil_temp_c"] + [c for c in ett if c.startswith("load_")] + ["is_synthetic", "source"]]
 
 
-if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO, format="%(levelname)-5s %(message)s")
-    ap = argparse.ArgumentParser(description="Generate synthetic transformer sensor data (and prepare real ETT).")
-    ap.add_argument("--assets", type=int, default=10)
-    ap.add_argument("--start", default="2024-01-01")
-    ap.add_argument("--end", default="2024-12-31")
-    ap.add_argument("--seed", type=int, default=42)
-    ap.add_argument("--events-per-asset", type=int, default=15)
-    a = ap.parse_args()
-    data, meta = generate(a.assets, a.start, a.end, a.seed, a.events_per_asset)
+def run(assets=10, start="2024-01-01", end="2024-12-31", seed=42, events_per_asset=15) -> None:
+    """Write the synthetic sensor file + metadata, and the local-only real ETT file."""
+    data, meta = generate(assets, start, end, seed, events_per_asset)
     OUT.mkdir(parents=True, exist_ok=True)
     data.to_csv(OUT / "synthetic_sensor_data.csv", index=False)
     (OUT / "generation_metadata.json").write_text(json.dumps(meta, indent=1, default=str), encoding="utf-8")
@@ -227,3 +220,14 @@ if __name__ == "__main__":
     (PROC / "equipment").mkdir(parents=True, exist_ok=True)
     ett.to_csv(PROC / "equipment/ett_hourly.csv", index=False)
     log.info("real ETT: %d rows -> data/processed/equipment/ett_hourly.csv (local only, CC BY-ND)", len(ett))
+
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(levelname)-5s %(message)s")
+    ap = argparse.ArgumentParser(description="Generate synthetic transformer sensor data (and prepare real ETT).")
+    ap.add_argument("--assets", type=int, default=10)
+    ap.add_argument("--start", default="2024-01-01")
+    ap.add_argument("--end", default="2024-12-31")
+    ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--events-per-asset", type=int, default=15)
+    run(**vars(ap.parse_args()))

@@ -267,8 +267,8 @@ def run(data: dict | None = None) -> list[dict]:
     return results + cross(data)
 
 
-if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO, format="%(levelname)-5s %(message)s")
+def report() -> pd.DataFrame:
+    """Validate everything, write the CSV + JSON reports, log failures; returns one row per check."""
     data = {n: load(n) for n in DATASETS}
     res = pd.DataFrame(run(data))
     REPORT.parent.mkdir(parents=True, exist_ok=True)
@@ -289,4 +289,9 @@ if __name__ == "__main__":
         log.info("%-26s %3d checks  %3d failed  %d skipped", name, len(g), int(g.passed.eq(False).sum()), int(g.passed.isna().sum()))
     for r in failures(res.to_dict("records")):
         log.error("FAIL %s | %s | %s | n_bad=%d %s", r["dataset"], r["check"], r["column"], r["n_bad"], r["detail"])
-    sys.exit(1 if res.passed.eq(False).any() else 0)
+    return res
+
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(levelname)-5s %(message)s")
+    sys.exit(1 if report().passed.eq(False).any() else 0)

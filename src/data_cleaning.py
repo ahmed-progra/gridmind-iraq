@@ -1,7 +1,7 @@
 r"""GridMind Iraq - Phase 03 cleaning pipeline: data/raw -> data/processed.
 
 Run from the workspace root:
-    .venv\Scripts\python -I src\cleaning_pipeline.py
+    .venv\Scripts\python -I src\data_cleaning.py
 
 Rules (evidence in reports/phase02/data_audit_summary.md):
 - Raw files are only read. Outputs go to data/processed/.

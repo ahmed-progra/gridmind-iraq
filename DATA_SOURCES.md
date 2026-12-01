@@ -35,7 +35,7 @@ them in Erbil (Kurdistan Region of Iraq). Nothing here represents Iraq as a whol
 
 ```
 erbil.xlsx ──(earlier package: extract, no filtering)──▶ raw/electricity/erbil_household_daily.csv
-   └─ Phase 03 cleaning_pipeline.py: drop the unusable embedded weather column, add qa_* flags,
+   └─ Phase 03 data_cleaning.py: drop the unusable embedded weather column, add qa_* flags,
       attach ESHED ids (Phase 02 matching) ─▶ clean_household_daily.csv
       └─ daily sum over 130 homes (checked = raw erbil_sample_daily.csv) ─▶ clean_consumption.csv
 ERA5-Land JSON + NASA POWER CSV + GHCNh hourly PSV (UTC → Asia/Baghdad day)

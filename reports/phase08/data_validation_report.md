@@ -66,7 +66,7 @@ hot summer; physical limits only fail on data that cannot be right.
 
 1. **Survey label typo — fixed.** `household_attributes.window_type` had the
    value `sigle` for 2 homes (Erbil IDs 119 and 120). It comes from the raw ESHED
-   survey file, which is left as published. `cleaning_pipeline.py` now maps it to
+   survey file, which is left as published. `data_cleaning.py` now maps it to
    `single` and records the correction in `cleaning_log.json`
    (`label_corrections: 2`). The Phase 03 report carries a note. No energy reading changed.
 2. **Schema type mismatch — fixed.** `forecasting_schema.json` declared

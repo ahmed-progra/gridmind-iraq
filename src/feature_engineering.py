@@ -93,9 +93,15 @@ def build_features(daily: pd.DataFrame) -> pd.DataFrame:
     return f.reset_index()
 
 
-if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO, format="%(levelname)-5s %(message)s")
+def run() -> pd.DataFrame:
+    """consumption_weather_daily.csv -> features/engineered_dataset.csv."""
     feats = build_features(pd.read_csv(PROC / "consumption_weather_daily.csv", parse_dates=["date"]))
     OUT.parent.mkdir(parents=True, exist_ok=True)
     feats.to_csv(OUT, index=False, date_format="%Y-%m-%d")
     log.info("wrote %s: %d rows x %d cols", OUT.relative_to(ROOT).as_posix(), *feats.shape)
+    return feats
+
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(levelname)-5s %(message)s")
+    run()

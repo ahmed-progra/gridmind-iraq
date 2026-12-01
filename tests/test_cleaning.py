@@ -9,7 +9,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from cleaning_pipeline import add_household_flags  # noqa: E402
+from data_cleaning import add_household_flags  # noqa: E402
 
 PROC = ROOT / "data" / "processed"
 
@@ -37,7 +37,7 @@ def test_fill_rule_detects_same_weekday_mean() -> None:
     assert out.loc[7, "qa_fill_rule_match"]
 
 
-@pytest.mark.skipif(not (PROC / "electricity/clean_household_daily.csv").exists(), reason="run src/cleaning_pipeline.py first")
+@pytest.mark.skipif(not (PROC / "electricity/clean_household_daily.csv").exists(), reason="run src/data_cleaning.py first")
 def test_processed_households_keep_every_raw_value() -> None:
     raw = pd.read_csv(ROOT / "data/raw/electricity/erbil_household_daily.csv", encoding="utf-8-sig")
     clean = pd.read_csv(PROC / "electricity/clean_household_daily.csv")
@@ -46,7 +46,7 @@ def test_processed_households_keep_every_raw_value() -> None:
     assert (both.energy_kwh_x - both.energy_kwh_y).abs().max() < 1e-9, "a reading was changed"
 
 
-@pytest.mark.skipif(not (PROC / "consumption_weather_daily.csv").exists(), reason="run src/cleaning_pipeline.py first")
+@pytest.mark.skipif(not (PROC / "consumption_weather_daily.csv").exists(), reason="run src/data_cleaning.py first")
 def test_joined_daily_table() -> None:
     j = pd.read_csv(PROC / "consumption_weather_daily.csv", parse_dates=["date"])
     assert len(j) == 1995 and j.date.is_unique and j.date.diff().dropna().dt.days.eq(1).all()

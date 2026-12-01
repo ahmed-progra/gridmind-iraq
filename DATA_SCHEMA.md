@@ -30,6 +30,7 @@ Machine-readable contracts:
 | `reports/phase06/sensor_schema.json` | synthetic and ETT sensor columns, allowed values, limits |
 | `data/data_dictionary.csv` | all 177 columns of all 9 datasets (description, unit, source, missing meaning) |
 | `reports/phase08/data_quality_report.json` | latest validation summary and QA-flag counts per dataset |
+| `data/output_manifest.csv` | SHA-256 of every output (line endings read as LF): the dataset version, written by `src/data_pipeline.py` |
 
 The validator checks that the first two match the CSV exactly.
 

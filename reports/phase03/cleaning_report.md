@@ -1,7 +1,7 @@
 # Phase 03 — Cleaning & Preprocessing Report
 
 **Project:** GridMind Iraq · **Role:** PERSON 01 · **Date:** 2026-12-01
-**Code:** [`src/cleaning_pipeline.py`](../../src/cleaning_pipeline.py) ·
+**Code:** [`src/data_cleaning.py`](../../src/data_cleaning.py) ·
 **Walk-through:** [`notebooks/02_data_cleaning.ipynb`](../../notebooks/02_data_cleaning.ipynb) (executed) ·
 **Tests:** [`tests/test_cleaning.py`](../../tests/test_cleaning.py)
 
@@ -15,7 +15,7 @@ touched; no household row was removed; no reading was changed.
 now mapped to `single` and counted in `cleaning_log.json`. No reading changed.
 
 ```powershell
-.venv\Scripts\python -I src\cleaning_pipeline.py
+.venv\Scripts\python -I src\data_cleaning.py
 ```
 
 ## 2. Outputs (`data/processed/`)

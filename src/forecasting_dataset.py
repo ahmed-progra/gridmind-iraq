@@ -118,8 +118,8 @@ def schema(ready: pd.DataFrame) -> dict:
             "columns": [{"name": c, "dtype": str(ready[c].dtype), **meta[c]} for c in ready.columns]}
 
 
-if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO, format="%(levelname)-5s %(message)s")
+def run() -> pd.DataFrame:
+    """Write the forecasting-ready table, split config and schema; log validation baselines."""
     ready = build()
     OUT.mkdir(parents=True, exist_ok=True)
     ready.to_csv(OUT / "forecasting_ready_dataset.csv", index=False, date_format="%Y-%m-%d")
@@ -129,3 +129,9 @@ if __name__ == "__main__":
     v = scoring_rows(ready, "validation")
     for b in BASELINES:
         log.info("validation %-15s %s", b, evaluate(v[TARGET], v[b], reference=v.baseline_mean7))
+    return ready
+
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(levelname)-5s %(message)s")
+    run()

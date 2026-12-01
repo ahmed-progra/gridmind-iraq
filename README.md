@@ -10,10 +10,14 @@ PERSON 03 (AI, backend, integration).
 GridMind Iraq is a decision-support system: it does not control the grid, and
 its outputs are observations and predictions, never confirmed faults.
 
-**Status (2026-12-01):** Phases 00–09 done — raw snapshot, research, audit,
+**Status (2026-12-01):** Phases 00–10 done — raw snapshot, research, audit,
 cleaning, EDA, features, synthetic sensor data, forecasting-ready dataset, data
-validation (441 checks, all passing) and handoff documentation. Each phase has a
-report in `reports/phaseNN/`.
+validation (441 checks, all passing), handoff documentation and the one-command
+pipeline. Each phase has a report in `reports/phaseNN/`.
+
+```powershell
+.venv\Scripts\python src\data_pipeline.py     # rebuild, validate, document and version every output (~5 s)
+```
 
 ## Start here
 
@@ -23,23 +27,28 @@ report in `reports/phaseNN/`.
 | [`DATA_SCHEMA.md`](DATA_SCHEMA.md) | stable paths, keys, time conventions, target, proposed output contracts |
 | [`DATA_DICTIONARY.md`](DATA_DICTIONARY.md) | every column of every output (generated; CSV copy in `data/data_dictionary.csv`) |
 | [`DATA_SOURCES.md`](DATA_SOURCES.md) | origin, URLs, download dates, licences, transformation history |
+| [`pipeline_documentation.md`](pipeline_documentation.md) | how the pipeline runs, its steps, errors, reproducibility, how to change it |
 
 ## Layout
 
 ```
 data/raw/              immutable copies of every source file — never edit
   electricity/         Erbil households + daily totals, ESHED-38
-  weather/             NASA POWER (4 cities), Erbil "station" columns (+ flags)
-  equipment/           8 transformer-oil DGA samples
+  weather/             ERA5-Land (Open-Meteo), NOAA GHCNh Erbil airport, NASA POWER (4 cities),
+                       rejected Erbil "station" columns (+ flags)
+  equipment/           ETDataset ETTh/ETTm (CC BY-ND), 8 transformer-oil DGA samples
   statistics/          EIA, COSIT (+18 original workbooks), Iraq Energy Monitor, KRSO, IOM, boundaries
   prior_session/       files computed or written by the earlier Codex session (evidence, not inputs)
   source_files/        original downloads (erbil.xlsx, ESHED xlsx, PDFs) — not in git
   raw_manifest.csv     SHA-256, provenance labels and shape of every snapshotted file
   download_manifest.csv  URL, SHA-256, licence and access time of every Phase 01 download
-data/processed/        cleaned outputs of src/cleaning_pipeline.py (rebuildable from raw)
+data/processed/        cleaned, feature and forecasting outputs (rebuilt by the pipeline)
 data/synthetic/        SYNTHETIC transformer sensor data (is_synthetic=1) + generation metadata
-src/                   cleaning_pipeline.py, feature_engineering.py, generate_sensor_data.py,
-                       forecasting_dataset.py (+ shared metrics), data_validation.py, data_dictionary.py
+data/output_manifest.csv  SHA-256 of every output: the current dataset version
+src/                   data_pipeline.py (entry point) runs data_cleaning.py, feature_engineering.py,
+                       forecasting_dataset.py (+ shared metrics), generate_sensor_data.py,
+                       data_validation.py, data_dictionary.py
+logs/                  log of the last pipeline run (not in git)
 notebooks/             01_data_audit, 02_data_cleaning, 03_eda, 04_feature_engineering (executed)
 scripts/               snapshot_raw_data.py, download_external.py
 tests/                 one test file per pipeline step (pytest)
@@ -57,8 +66,8 @@ reports/phase02..09/   audit, cleaning, EDA, features, sensors, forecasting data
      `transcribed`, `prior_doc`.
    - `nature` — what it is: `measured`, `official`, `modelled`, `survey`,
      `compilation`, `unknown_origin`, `computed`, `documentation`.
-   - Synthetic data will live in `data/synthetic/` and is never mixed with real
-     data without a provenance column.
+   - Synthetic data lives only in `data/synthetic/`, carries `is_synthetic = 1`,
+     and is never mixed with real data without that column (validated).
 3. **No future information in features.** Time-series features use only data
    available before the forecast date; train/validation/test splits are
    chronological, never random.
@@ -105,17 +114,15 @@ $env:GRIDMIND_DATA = "C:\path\to\gridmind-iraq\data"
 ## Rebuild and validate every output
 
 ```powershell
-.venv\Scripts\python src\cleaning_pipeline.py
-.venv\Scripts\python src\feature_engineering.py
-.venv\Scripts\python src\generate_sensor_data.py
-.venv\Scripts\python src\forecasting_dataset.py
-.venv\Scripts\python src\data_validation.py
-.venv\Scripts\python src\data_dictionary.py
+.venv\Scripts\python src\data_pipeline.py                  # everything, from the raw files
+.venv\Scripts\python src\data_pipeline.py --from features  # after editing one step
+.venv\Scripts\python -m pytest -q
 ```
 
-`data_validation.py` exits with code 1 if any rule fails and writes
-`reports/phase08/validation_results.csv` and `data_quality_report.json`. Run it
-after every rebuild, then regenerate the dictionary (a test fails if it is stale).
+The pipeline checks the raw inputs against their SHA-256, runs every step, stops
+at the first problem (exit code 1), validates all outputs (441 rules), regenerates
+the data dictionary and records the new dataset version in
+`data/output_manifest.csv`. Details: [`pipeline_documentation.md`](pipeline_documentation.md).
 
 ## Glossary
 

@@ -9,13 +9,14 @@ Companion documents:
 ## 0. Quick start
 
 ```powershell
-.venv\Scripts\python src\data_validation.py      # must exit 0 before you train, serve or chart
+.venv\Scripts\python src\data_pipeline.py        # rebuild + validate everything; must exit 0 before you train, serve or chart
 ```
 
 ```python
-import pandas as pd, sys; sys.path.insert(0, "src")
+import sys; sys.path.insert(0, "src")
+from data_pipeline import load
 from forecasting_dataset import scoring_rows, evaluate, TARGET
-df = pd.read_csv("data/processed/forecasting/forecasting_ready_dataset.csv", encoding="utf-8-sig", parse_dates=["date"])
+df = load("forecasting_ready")                     # dates parsed
 val = scoring_rows(df, "validation")
 print(evaluate(val[TARGET], val.baseline_mean7))   # MAE 383.4 kWh, WAPE 13.59 %
 ```

@@ -6,11 +6,11 @@ keys, time conventions and contracts: `DATA_SCHEMA.md`.
 
 | Dataset | Path | Rows × cols | Grain | Period | Provenance | Produced by |
 |---|---|---|---|---|---|---|
-| [clean_household_daily](#clean_household_daily) | `data/processed/electricity/clean_household_daily.csv` | 259,350 × 10 | one row per home per day | 2020-01-01 → 2025-06-17 | real | `src/cleaning_pipeline.py` |
-| [clean_consumption](#clean_consumption) | `data/processed/electricity/clean_consumption.csv` | 1,995 × 6 | one row per day | 2020-01-01 → 2025-06-17 | real | `src/cleaning_pipeline.py` |
-| [household_attributes](#household_attributes) | `data/processed/electricity/household_attributes.csv` | 38 × 13 | one row per ESHED home | — (survey, no time axis) | real | `src/cleaning_pipeline.py` |
-| [clean_weather](#clean_weather) | `data/processed/weather/clean_weather.csv` | 1,995 × 17 | one row per local day | 2020-01-01 → 2025-06-17 | real | `src/cleaning_pipeline.py` |
-| [consumption_weather_daily](#consumption_weather_daily) | `data/processed/consumption_weather_daily.csv` | 1,995 × 22 | one row per day | 2020-01-01 → 2025-06-17 | real | `src/cleaning_pipeline.py` |
+| [clean_household_daily](#clean_household_daily) | `data/processed/electricity/clean_household_daily.csv` | 259,350 × 10 | one row per home per day | 2020-01-01 → 2025-06-17 | real | `src/data_cleaning.py` |
+| [clean_consumption](#clean_consumption) | `data/processed/electricity/clean_consumption.csv` | 1,995 × 6 | one row per day | 2020-01-01 → 2025-06-17 | real | `src/data_cleaning.py` |
+| [household_attributes](#household_attributes) | `data/processed/electricity/household_attributes.csv` | 38 × 13 | one row per ESHED home | — (survey, no time axis) | real | `src/data_cleaning.py` |
+| [clean_weather](#clean_weather) | `data/processed/weather/clean_weather.csv` | 1,995 × 17 | one row per local day | 2020-01-01 → 2025-06-17 | real | `src/data_cleaning.py` |
+| [consumption_weather_daily](#consumption_weather_daily) | `data/processed/consumption_weather_daily.csv` | 1,995 × 22 | one row per day | 2020-01-01 → 2025-06-17 | real | `src/data_cleaning.py` |
 | [engineered_dataset](#engineered_dataset) | `data/processed/features/engineered_dataset.csv` | 1,995 × 43 | one row per target day | 2020-01-01 → 2025-06-17 | real | `src/feature_engineering.py` |
 | [forecasting_ready](#forecasting_ready) | `data/processed/forecasting/forecasting_ready_dataset.csv` | 1,904 × 39 | one row per target day | 2020-04-01 → 2025-06-17 | real | `src/forecasting_dataset.py` |
 | [synthetic_sensor_data](#synthetic_sensor_data) | `data/synthetic/sensors/synthetic_sensor_data.csv` | 87,840 × 16 | one row per asset per hour | 2024-01-01 00:00 → 2024-12-31 23:00 | **SYNTHETIC** | `src/generate_sensor_data.py` |
