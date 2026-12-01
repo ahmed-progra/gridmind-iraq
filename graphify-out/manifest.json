@@ -110,8 +110,8 @@
     "semantic_hash": ""
   },
   "reports/phase05/feature_analysis_report.md": {
-    "mtime": 1796103946.4304314,
-    "ast_hash": "bb3ec4831e9d7c5cc1c4379db15c3ec1",
+    "mtime": 1796103967.7932305,
+    "ast_hash": "88a345168ee121e61baaaed7cb441d67",
     "semantic_hash": ""
   },
   "reports/phase04/eda_charts/01_consumption_over_time.png": {
@@ -167,6 +167,36 @@
   "reports/phase05/figures/permutation_importance.png": {
     "mtime": 1796103888.5528145,
     "ast_hash": "4fb3f762188ad3f0dd62ea7c8c4162ae",
+    "semantic_hash": ""
+  },
+  "reports/phase06/sensor_schema.json": {
+    "mtime": 1796104288.3957045,
+    "ast_hash": "617c5f7f2d3ac833fe65b9256ca67aa7",
+    "semantic_hash": ""
+  },
+  "src/generate_sensor_data.py": {
+    "mtime": 1796104195.0954592,
+    "ast_hash": "44cc3673c8ea66702cae296dbb3e37c8",
+    "semantic_hash": ""
+  },
+  "tests/test_sensor_data.py": {
+    "mtime": 1796104223.3941517,
+    "ast_hash": "22cb297b566f6d1547b8db60704981dc",
+    "semantic_hash": ""
+  },
+  "reports/phase06/sensor_data_research.md": {
+    "mtime": 1796104287.7499523,
+    "ast_hash": "ea39471b3df90fb5faab2a1bd9df61fb",
+    "semantic_hash": ""
+  },
+  "reports/phase06/synthetic_data_documentation.md": {
+    "mtime": 1796104288.1766932,
+    "ast_hash": "8fbeb47181785d0ecd54746ab8831c37",
+    "semantic_hash": ""
+  },
+  "reports/phase06/figures/synthetic_example_gradual.png": {
+    "mtime": 1796104201.3771524,
+    "ast_hash": "557af753831a155e114c9c85cc602161",
     "semantic_hash": ""
   }
 }

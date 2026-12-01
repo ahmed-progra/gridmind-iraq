@@ -1,16 +1,16 @@
 # Graph Report - F and A  (2026-12-01)
 
 ## Corpus Check
-- 20 files · ~92,881 words
+- 25 files · ~102,124 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 153 nodes · 170 edges · 13 communities
-- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 5 edges (avg confidence: 0.8)
+- 192 nodes · 221 edges · 16 communities
+- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 9 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `54105c5f`
+- Built from commit: `93315d3d`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -28,6 +28,9 @@
 - download_external.py
 - Phase 05 — Feature Analysis Report
 - build_features
+- generate_sensor_data.py
+- Phase 06 — Synthetic Sensor Data Documentation
+- Phase 06 — Sensor & Equipment Data Research
 
 ## God Nodes (most connected - your core abstractions)
 1. `Phase 01 — Dataset Research Report` - 12 edges
@@ -35,11 +38,11 @@
 3. `Phase 02 — Data Audit Summary` - 10 edges
 4. `Phase 03 — Cleaning & Preprocessing Report` - 9 edges
 5. `Phase 04 — Exploratory Data Analysis Report` - 9 edges
-6. `Phase 05 — Feature Analysis Report` - 8 edges
-7. `read_csv()` - 7 edges
-8. `2. Raw snapshot — `data/raw/` (61 files, 108.1 MB)` - 7 edges
-9. `3. Findings in detail` - 7 edges
-10. `add_household_flags()` - 6 edges
+6. `generate()` - 8 edges
+7. `Phase 05 — Feature Analysis Report` - 8 edges
+8. `Phase 06 — Synthetic Sensor Data Documentation` - 8 edges
+9. `read_csv()` - 7 edges
+10. `simulate_asset()` - 7 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `test_fill_rule_detects_same_weekday_mean()` --calls--> `add_household_flags()`  [INFERRED]
@@ -48,15 +51,15 @@
   tests/test_cleaning.py → src/cleaning_pipeline.py
 - `test_no_quality_flags_and_known_splits()` --calls--> `build_features()`  [INFERRED]
   tests/test_features.py → src/feature_engineering.py
-- `test_target_derived_features_ignore_the_target_day()` --calls--> `build_features()`  [INFERRED]
-  tests/test_features.py → src/feature_engineering.py
-- `test_truncation_does_not_change_past_features()` --calls--> `build_features()`  [INFERRED]
-  tests/test_features.py → src/feature_engineering.py
+- `test_labels_and_provenance()` --calls--> `generate()`  [INFERRED]
+  tests/test_sensor_data.py → src/generate_sensor_data.py
+- `test_normal_rows_are_physically_plausible()` --calls--> `generate()`  [INFERRED]
+  tests/test_sensor_data.py → src/generate_sensor_data.py
 
 ## Import Cycles
 - None detected.
 
-## Communities (13 total, 0 thin omitted)
+## Communities (16 total, 0 thin omitted)
 
 ### Community 0 - "snapshot_raw_data.py"
 Cohesion: 0.43
@@ -110,22 +113,36 @@ Nodes (11): 1. Phase status, 2. The forecasting task, 3. The features, 4. Result
 Cohesion: 0.21
 Nodes (10): build_features(), DataFrame, r"""GridMind Iraq - Phase 05 feature engineering for next-day consumption foreca, daily: data/processed/consumption_weather_daily.csv (one row per day)., Phase 05: features use no future information., A feature that peeks at the future would change when later days are removed., Changing today's target must not change any of today's features., test_no_quality_flags_and_known_splits() (+2 more)
 
+### Community 13 - "generate_sensor_data.py"
+Cohesion: 0.14
+Nodes (22): DatetimeIndex, ndarray, Series, daily_load_factor(), erbil_ambient(), generate(), hourly_shape(), prepare_real_ett() (+14 more)
+
+### Community 14 - "Phase 06 — Synthetic Sensor Data Documentation"
+Cohesion: 0.22
+Nodes (8): 1. Phase status, 2. How to regenerate, 3. How a reading is made (one asset, one hour), 4. Injected anomalies, 5. Quality checks on the generated data (default run, seed 42), 6. Assumptions and limits (read before using the data), 7. Provenance rules, Phase 06 — Synthetic Sensor Data Documentation
+
+### Community 15 - "Phase 06 — Sensor & Equipment Data Research"
+Cohesion: 0.33
+Nodes (5): 1. What GridGuard AI needs, 2. Real data found and what it can (and cannot) do, 3. Real inputs used by the synthetic generator, 4. What would make the data real, Phase 06 — Sensor & Equipment Data Research
+
 ## Knowledge Gaps
-- **77 isolated node(s):** `Layout`, `Rules`, `Setup (Windows PowerShell)`, `Re-create or check the raw snapshot`, `Glossary` (+72 more)
+- **88 isolated node(s):** `Layout`, `Rules`, `Setup (Windows PowerShell)`, `Re-create or check the raw snapshot`, `Glossary` (+83 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Phase 00 — Project Inventory` connect `Phase 00 — Initial Technical Report` to `2. Raw snapshot — `data/raw/` (61 files, 108.1 MB)`?**
-  _High betweenness centrality (0.019) - this node is a cross-community bridge._
-- **Why does `2. Raw snapshot — `data/raw/` (61 files, 108.1 MB)` connect `2. Raw snapshot — `data/raw/` (61 files, 108.1 MB)` to `Phase 00 — Initial Technical Report`?**
   _High betweenness centrality (0.012) - this node is a cross-community bridge._
+- **Why does `2. Raw snapshot — `data/raw/` (61 files, 108.1 MB)` connect `2. Raw snapshot — `data/raw/` (61 files, 108.1 MB)` to `Phase 00 — Initial Technical Report`?**
+  _High betweenness centrality (0.007) - this node is a cross-community bridge._
 - **What connects `Layout`, `Rules`, `Setup (Windows PowerShell)` to the rest of the system?**
-  _77 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _88 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Phase 01 — Dataset Research Report` be split into smaller, more focused modules?**
   _Cohesion score 0.14285714285714285 - nodes in this community are weakly interconnected._
 - **Should `Phase 00 — Initial Technical Report` be split into smaller, more focused modules?**
   _Cohesion score 0.1 - nodes in this community are weakly interconnected._
 - **Should `add_household_flags` be split into smaller, more focused modules?**
   _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
+- **Should `generate_sensor_data.py` be split into smaller, more focused modules?**
+  _Cohesion score 0.13768115942028986 - nodes in this community are weakly interconnected._

@@ -1,0 +1,154 @@
+{
+ "generator": "src/generate_sensor_data.py",
+ "version": "1.0",
+ "seed": 42,
+ "assets": 10,
+ "start": "2024-01-01",
+ "end": "2024-12-31",
+ "events_per_asset": 15,
+ "rows": 87840,
+ "anomalous_rows": 4145,
+ "anomalous_share_pct": 4.72,
+ "rows_by_anomaly_type": {
+  "none": 83695,
+  "temp_gradual": 3416,
+  "load_change": 426,
+  "multi": 82,
+  "voltage_abnormal": 61,
+  "current_abnormal": 59,
+  "temp_spike": 55,
+  "frequency_deviation": 46
+ },
+ "events_by_type": {
+  "current_abnormal": 27,
+  "frequency_deviation": 21,
+  "load_change": 18,
+  "multi": 18,
+  "temp_gradual": 20,
+  "temp_spike": 28,
+  "voltage_abnormal": 18
+ },
+ "status_counts": {
+  "normal": 85833,
+  "warning": 1844,
+  "alarm": 163
+ },
+ "status_by_label": {
+  "0": {
+   "alarm": 17,
+   "normal": 81969,
+   "warning": 1709
+  },
+  "1": {
+   "alarm": 146,
+   "normal": 3864,
+   "warning": 135
+  }
+ },
+ "parameters": {
+  "rated_kva": {
+   "value": 250,
+   "unit": "kVA",
+   "source": "ASSUMED typical Iraqi 11/0.416 kV distribution transformer (seen in a search snippet, not verified)"
+  },
+  "power_factor": {
+   "value": 0.9,
+   "unit": "-",
+   "source": "ASSUMED"
+  },
+  "lv_line_voltage": {
+   "value": 400,
+   "unit": "V",
+   "source": "IEC 60038 230/400 V (Wikipedia only, Phase 01 section 7)"
+  },
+  "lv_phase_voltage": {
+   "value": 230,
+   "unit": "V",
+   "source": "IEC 60038 230/400 V (Wikipedia only, Phase 01 section 7)"
+  },
+  "nominal_frequency": {
+   "value": 50.0,
+   "unit": "Hz",
+   "source": "Iraq grid nominal 50 Hz (stated; tolerance band not verified)"
+  },
+  "top_oil_rise_rated": {
+   "value": 55.0,
+   "unit": "K",
+   "source": "IEC 60076-7 typical ONAN distribution value, recalled - NOT verified against the standard"
+  },
+  "loss_ratio_R": {
+   "value": 5.0,
+   "unit": "-",
+   "source": "IEC 60076-7 typical ONAN value, recalled - NOT verified"
+  },
+  "oil_exponent_x": {
+   "value": 0.8,
+   "unit": "-",
+   "source": "IEC 60076-7 typical ONAN value, recalled - NOT verified"
+  },
+  "winding_exponent_y": {
+   "value": 1.6,
+   "unit": "-",
+   "source": "IEC 60076-7 typical ONAN value, recalled - NOT verified"
+  },
+  "hotspot_gradient_rated": {
+   "value": 23.0,
+   "unit": "K",
+   "source": "IEC 60076-7 typical ONAN value, recalled - NOT verified"
+  },
+  "oil_time_constant": {
+   "value": 180.0,
+   "unit": "min",
+   "source": "IEC 60076-7 typical ONAN value, recalled - NOT verified"
+  },
+  "mean_loading_pu": {
+   "value": [
+    0.35,
+    0.6
+   ],
+   "unit": "per unit",
+   "source": "ASSUMED range across assets"
+  },
+  "hourly_load_shape": {
+   "value": "evening peak ~20:00, morning bump ~08:00, night trough",
+   "unit": "-",
+   "source": "ASSUMED residential profile (no hourly Erbil data exists)"
+  },
+  "voltage_noise_sd": {
+   "value": 2.0,
+   "unit": "V",
+   "source": "ASSUMED"
+  },
+  "frequency_noise_sd": {
+   "value": 0.03,
+   "unit": "Hz",
+   "source": "ASSUMED"
+  },
+  "temp_sensor_noise_sd": {
+   "value": 0.5,
+   "unit": "degC",
+   "source": "ASSUMED"
+  }
+ },
+ "status_limits": {
+  "oil_alarm_c": 105,
+  "oil_warning_c": 95,
+  "hotspot_alarm_c": 120,
+  "hotspot_warning_c": 110,
+  "voltage_alarm_frac": 0.1,
+  "voltage_warning_frac": 0.05,
+  "freq_alarm_hz": 0.5,
+  "freq_warning_hz": 0.2,
+  "loading_alarm_pu": 1.5,
+  "loading_warning_pu": 1.0
+ },
+ "anomaly_types": {
+  "temp_gradual": "oil temperature drifting upward over days (e.g. cooling degradation)",
+  "temp_spike": "sudden oil/hot-spot temperature jump",
+  "voltage_abnormal": "voltage sag or swell",
+  "current_abnormal": "phase current inconsistent with metered load (overcurrent / imbalance)",
+  "load_change": "unexpected surge or collapse of load",
+  "frequency_deviation": "grid frequency away from 50 Hz",
+  "multi": "load surge with temperature spike and voltage sag together"
+ }
+}

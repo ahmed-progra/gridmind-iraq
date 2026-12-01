@@ -26,7 +26,8 @@ data/raw/              immutable copies of every source file — never edit
   raw_manifest.csv     SHA-256, provenance labels and shape of every snapshotted file
   download_manifest.csv  URL, SHA-256, licence and access time of every Phase 01 download
 data/processed/        cleaned outputs of src/cleaning_pipeline.py (rebuildable from raw)
-src/                   cleaning_pipeline.py, feature_engineering.py
+data/synthetic/        SYNTHETIC transformer sensor data (is_synthetic=1) + generation metadata
+src/                   cleaning_pipeline.py, feature_engineering.py, generate_sensor_data.py
 notebooks/             01_data_audit, 02_data_cleaning, 03_eda, 04_feature_engineering (executed)
 scripts/               snapshot_raw_data.py, download_external.py
 tests/                 test_raw_manifest.py, test_cleaning.py, test_features.py

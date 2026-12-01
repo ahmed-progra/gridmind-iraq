@@ -11,3 +11,7 @@ graphify-out/20*/
 # fingerprinted in data/raw/raw_manifest.csv and restored with
 # scripts/snapshot_raw_data.py.
 data/raw/source_files/
+
+# Reshaped ETT data: CC BY-ND 4.0 forbids sharing modified copies.
+# Rebuild locally with src/generate_sensor_data.py.
+data/processed/equipment/
