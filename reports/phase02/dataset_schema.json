@@ -1,0 +1,285 @@
+{
+ "erbil_household_daily": {
+  "path": "data/raw/electricity/erbil_household_daily.csv",
+  "key": [
+   "date",
+   "household_id"
+  ],
+  "frequency": "daily",
+  "nature": "measured (utility smart meters; ~2% author-filled)",
+  "columns": [
+   {
+    "name": "date",
+    "dtype": "datetime64[us]",
+    "unit": "local calendar day (Erbil)",
+    "description": "reading day"
+   },
+   {
+    "name": "household_id",
+    "dtype": "int64",
+    "unit": "id",
+    "description": "anonymous household id (130 of 1-149)"
+   },
+   {
+    "name": "energy_kwh",
+    "dtype": "float64",
+    "unit": "kWh/day",
+    "description": "difference of consecutive cumulative meter readings"
+   },
+   {
+    "name": "weather_variant",
+    "dtype": "int64",
+    "unit": "id",
+    "description": "index of the embedded weather profile; do not use"
+   }
+  ]
+ },
+ "erbil_sample_daily": {
+  "path": "data/raw/electricity/erbil_sample_daily.csv",
+  "key": [
+   "date"
+  ],
+  "frequency": "daily",
+  "nature": "derived (sum of the 130 homes)",
+  "columns": [
+   {
+    "name": "date",
+    "dtype": "str"
+   },
+   {
+    "name": "sample_energy_kwh",
+    "dtype": "float64",
+    "unit": "kWh/day",
+    "description": "WattWise target: total of 130 homes"
+   },
+   {
+    "name": "household_records",
+    "dtype": "int64"
+   },
+   {
+    "name": "nonmissing_energy_records",
+    "dtype": "int64"
+   }
+  ]
+ },
+ "nasa_power_erbil": {
+  "path": "data/raw/weather/weather_Erbil.csv",
+  "key": [
+   "date"
+  ],
+  "frequency": "daily (LST)",
+  "nature": "modelled (MERRA-2)",
+  "columns": [
+   {
+    "name": "date",
+    "dtype": "datetime64[us]"
+   },
+   {
+    "name": "city",
+    "dtype": "str"
+   },
+   {
+    "name": "latitude",
+    "dtype": "float64"
+   },
+   {
+    "name": "longitude",
+    "dtype": "float64"
+   },
+   {
+    "name": "T2M",
+    "dtype": "float64",
+    "unit": "°C",
+    "description": "2 m mean air temperature"
+   },
+   {
+    "name": "RH2M",
+    "dtype": "float64",
+    "unit": "%",
+    "description": "2 m relative humidity"
+   },
+   {
+    "name": "ALLSKY_SFC_SW_DWN",
+    "dtype": "float64",
+    "unit": "kWh/m²/day",
+    "description": "surface solar irradiance"
+   }
+  ]
+ },
+ "era5_land_erbil": {
+  "path": "data/raw/weather/open_meteo_era5_land_erbil_daily_2020-01-01_2025-06-17.json",
+  "key": [
+   "time"
+  ],
+  "frequency": "daily (Asia/Baghdad)",
+  "nature": "modelled (ERA5-Land)",
+  "columns": [
+   {
+    "name": "time",
+    "dtype": "datetime64[us]",
+    "unit": "iso8601"
+   },
+   {
+    "name": "temperature_2m_max",
+    "dtype": "float64",
+    "unit": "°C"
+   },
+   {
+    "name": "temperature_2m_min",
+    "dtype": "float64",
+    "unit": "°C"
+   },
+   {
+    "name": "temperature_2m_mean",
+    "dtype": "float64",
+    "unit": "°C"
+   },
+   {
+    "name": "relative_humidity_2m_mean",
+    "dtype": "int64",
+    "unit": "%"
+   },
+   {
+    "name": "relative_humidity_2m_max",
+    "dtype": "int64",
+    "unit": "%"
+   },
+   {
+    "name": "relative_humidity_2m_min",
+    "dtype": "int64",
+    "unit": "%"
+   },
+   {
+    "name": "dew_point_2m_mean",
+    "dtype": "float64",
+    "unit": "°C"
+   }
+  ]
+ },
+ "ghcnh_erbil_airport": {
+  "path": "data/raw/weather/ghcnh_IZI0000ORER_{2020..2025}.psv",
+  "key": [
+   "DATE"
+  ],
+  "frequency": "hourly reports (UTC)",
+  "nature": "measured",
+  "columns_used": {
+   "temperature": "°C",
+   "relative_humidity": "%",
+   "temperature_Quality_Code": "NOAA QC code"
+  }
+ },
+ "ett": {
+  "path": "data/raw/equipment/ETT{h1,h2,m1,m2}.csv",
+  "key": [
+   "date"
+  ],
+  "frequency": "hourly / 15 min",
+  "nature": "measured (2 transformers, China)",
+  "columns": [
+   {
+    "name": "date",
+    "dtype": "str"
+   },
+   {
+    "name": "HUFL",
+    "dtype": "float64",
+    "unit": "not documented",
+    "description": "load channel (High/Middle/Low, UseFul/UseLess)"
+   },
+   {
+    "name": "HULL",
+    "dtype": "float64",
+    "unit": "not documented",
+    "description": "load channel (High/Middle/Low, UseFul/UseLess)"
+   },
+   {
+    "name": "MUFL",
+    "dtype": "float64",
+    "unit": "not documented",
+    "description": "load channel (High/Middle/Low, UseFul/UseLess)"
+   },
+   {
+    "name": "MULL",
+    "dtype": "float64",
+    "unit": "not documented",
+    "description": "load channel (High/Middle/Low, UseFul/UseLess)"
+   },
+   {
+    "name": "LUFL",
+    "dtype": "float64",
+    "unit": "not documented",
+    "description": "load channel (High/Middle/Low, UseFul/UseLess)"
+   },
+   {
+    "name": "LULL",
+    "dtype": "float64",
+    "unit": "not documented",
+    "description": "load channel (High/Middle/Low, UseFul/UseLess)"
+   },
+   {
+    "name": "OT",
+    "dtype": "float64",
+    "unit": "°C",
+    "description": "oil temperature"
+   }
+  ]
+ },
+ "transformer_oil_samples": {
+  "path": "data/raw/equipment/transformer_oil_samples.csv",
+  "key": [
+   "table_sample"
+  ],
+  "nature": "measured lab DGA (published table)",
+  "columns": [
+   {
+    "name": "table_sample",
+    "dtype": "int64"
+   },
+   {
+    "name": "H2_ppm",
+    "dtype": "int64",
+    "unit": "ppm"
+   },
+   {
+    "name": "CO_ppm",
+    "dtype": "int64",
+    "unit": "ppm"
+   },
+   {
+    "name": "C2H4_ppm",
+    "dtype": "int64",
+    "unit": "ppm"
+   },
+   {
+    "name": "C2H6_ppm",
+    "dtype": "int64",
+    "unit": "ppm"
+   },
+   {
+    "name": "CH4_ppm",
+    "dtype": "int64",
+    "unit": "ppm"
+   },
+   {
+    "name": "C2H2_ppm",
+    "dtype": "int64",
+    "unit": "ppm"
+   },
+   {
+    "name": "CO2_ppm",
+    "dtype": "int64",
+    "unit": "ppm"
+   },
+   {
+    "name": "H2O_ppm",
+    "dtype": "int64",
+    "unit": "ppm"
+   },
+   {
+    "name": "published_fault_class",
+    "dtype": "str"
+   }
+  ]
+ }
+}

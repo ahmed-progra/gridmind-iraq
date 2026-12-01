@@ -1,0 +1,560 @@
+{
+ "generated_by": "notebooks/01_data_audit.ipynb",
+ "scoring_method": "mean of measured 0-1 components x 100",
+ "validity_rules": {
+  "energy_kwh": "finite and >= 0 (no upper bound imposed; high values are flagged, not removed)",
+  "temperature_C": "-20 to 55 for Erbil air temperature",
+  "relative_humidity_pct": "0 to 100",
+  "transformer_oil_temperature_C": "-40 to 120",
+  "station_consistency": "daily min <= max"
+ },
+ "quality_scores": {
+  "erbil_household_daily": {
+   "components": {
+    "completeness": 1.0,
+    "uniqueness": 1.0,
+    "validity": 1.0,
+    "consistency": 1.0,
+    "trust": 0.996,
+    "provenance": 0.75
+   },
+   "overall_0_100": 95.8
+  },
+  "nasa_power_erbil": {
+   "components": {
+    "completeness": 1.0,
+    "validity": 1.0,
+    "consistency": 1.0,
+    "provenance": 1.0
+   },
+   "overall_0_100": 100.0
+  },
+  "era5_land_erbil": {
+   "components": {
+    "completeness": 1.0,
+    "validity": 1.0,
+    "consistency": 1.0,
+    "provenance": 1.0
+   },
+   "overall_0_100": 100.0
+  },
+  "ghcnh_erbil_airport": {
+   "components": {
+    "completeness": 0.9989,
+    "validity": 0.9989,
+    "consistency": 0.9163,
+    "provenance": 0.75
+   },
+   "overall_0_100": 91.6
+  },
+  "erbil_embedded_station": {
+   "components": {
+    "completeness": 1.0,
+    "validity": 0.99,
+    "trust": 0.0045,
+    "provenance": 0.0
+   },
+   "overall_0_100": 49.9
+  },
+  "ett_etth1": {
+   "components": {
+    "completeness": 1.0,
+    "uniqueness": 1.0,
+    "consistency": 1.0,
+    "validity": 1.0,
+    "provenance": 0.75
+   },
+   "overall_0_100": 95.0
+  },
+  "ett_etth2": {
+   "components": {
+    "completeness": 1.0,
+    "uniqueness": 1.0,
+    "consistency": 1.0,
+    "validity": 1.0,
+    "provenance": 0.75
+   },
+   "overall_0_100": 95.0
+  },
+  "ett_ettm1": {
+   "components": {
+    "completeness": 1.0,
+    "uniqueness": 1.0,
+    "consistency": 1.0,
+    "validity": 1.0,
+    "provenance": 0.75
+   },
+   "overall_0_100": 95.0
+  },
+  "ett_ettm2": {
+   "components": {
+    "completeness": 1.0,
+    "uniqueness": 1.0,
+    "consistency": 1.0,
+    "validity": 1.0,
+    "provenance": 0.75
+   },
+   "overall_0_100": 95.0
+  },
+  "transformer_oil_samples": {
+   "components": {
+    "completeness": 1.0,
+    "provenance": 1.0
+   },
+   "overall_0_100": 100.0
+  }
+ },
+ "findings": {
+  "erbil_household_daily": {
+   "basic": {
+    "rows": 259350,
+    "columns": [
+     "date",
+     "household_id",
+     "energy_kwh",
+     "weather_variant"
+    ],
+    "dtypes": {
+     "date": "datetime64[us]",
+     "household_id": "int64",
+     "energy_kwh": "float64",
+     "weather_variant": "int64"
+    },
+    "memory_mb": 8.3,
+    "date_min": "2020-01-01",
+    "date_max": "2025-06-17",
+    "distinct_dates": 1995,
+    "calendar_days_in_span": 1995,
+    "missing_dates": 0,
+    "households": 130,
+    "absent_ids_in_1_to_149": [
+     27,
+     36,
+     39,
+     49,
+     50,
+     55,
+     62,
+     64,
+     70,
+     80,
+     81,
+     99,
+     100,
+     102,
+     104,
+     105,
+     106,
+     131,
+     135
+    ],
+    "missing_cells": 0,
+    "full_row_duplicates": 0,
+    "duplicate_date_household_keys": 0,
+    "rows_per_date_min_max": [
+     130,
+     130
+    ],
+    "weather_variant_counts": {
+     "1": 259341,
+     "2": 7,
+     "3": 1,
+     "4": 1
+    }
+   },
+   "zeros": {
+    "zero_readings": 471,
+    "homes_with_any_zero": 32,
+    "zero_runs": 103,
+    "run_length_counts": {
+     "1": 56,
+     "2": 18,
+     "3": 9,
+     "4": 3,
+     "5": 7,
+     "6": 2,
+     "7": 2,
+     "12": 1,
+     "14": 2,
+     "20": 1,
+     "33": 1,
+     "186": 1
+    },
+    "longest_run_days": 186,
+    "max_homes_zero_on_one_day": 2,
+    "dates_with_5plus_homes_zero": 0
+   },
+   "odd_decimals": {
+    "odd_readings": 65372,
+    "share_pct": 25.21,
+    "implied_k_counts": {
+     "0": 1198,
+     "2": 259,
+     "3": 997,
+     "4": 297,
+     "5": 62397,
+     "6": 12,
+     "7": 21,
+     "8": 15,
+     "9": 7,
+     "10": 169
+    },
+    "odd_in_runs_of_equal_values_pct": 0.0,
+    "odd_where_run_length_equals_k_pct": 0.0,
+    "non_odd_in_runs_of_equal_values_pct": 0.3
+   },
+   "resolution": {
+    "share_on_0.01_grid_pct": 74.79,
+    "share_on_0.002_grid_pct": 98.85,
+    "off_0.002_grid_rows": 2975,
+    "homes_fully_on_0.002_grid": 63,
+    "share_on_0.002_grid_by_year_pct": {
+     "2020": 95.76,
+     "2021": 99.85,
+     "2022": 99.96,
+     "2023": 99.78,
+     "2024": 99.06,
+     "2025": 98.52
+    }
+   },
+   "author_filled": {
+    "rows_testable": 257530,
+    "matches": 497,
+    "matches_share_pct": 0.19,
+    "strict_matches": 240,
+    "strict_share_pct": 0.09,
+    "strict_matches_that_are_odd_pct": 19.6,
+    "strict_matches_per_year": {
+     "2020": 45,
+     "2021": 48,
+     "2022": 47,
+     "2023": 37,
+     "2024": 50,
+     "2025": 13
+    }
+   },
+   "high_values": {
+    "iqr3_high_rows": 497,
+    "share_pct": 0.19,
+    "homes_with_flags": 74,
+    "max_kwh": 178.4599999999991,
+    "rows_at_max": 1
+   },
+   "daily_total": {
+    "max_abs_diff_household_sum_vs_sample_file_kwh": 2.7284841053187847e-12,
+    "yearly_mean_kwh": {
+     "2020": 3803.0,
+     "2021": 3380.0,
+     "2022": 2956.0,
+     "2023": 2820.0,
+     "2024": 2639.0,
+     "2025": 2957.0
+    },
+    "monthly_mean_kwh": {
+     "1": 3870.0,
+     "2": 3835.0,
+     "3": 3448.0,
+     "4": 3118.0,
+     "5": 3079.0,
+     "6": 2681.0,
+     "7": 2510.0,
+     "8": 2582.0,
+     "9": 2638.0,
+     "10": 2679.0,
+     "11": 2997.0,
+     "12": 3564.0
+    },
+    "weekday_mean_kwh_0_is_monday": {
+     "0": 3084.0,
+     "1": 3067.0,
+     "2": 3057.0,
+     "3": 3106.0,
+     "4": 3281.0,
+     "5": 3110.0,
+     "6": 3038.0
+    }
+   },
+   "eshed_overlap": {
+    "houses": 38,
+    "distinct_erbil_matches": 38,
+    "erbil_ids_matched": [
+     107,
+     108,
+     109,
+     110,
+     111,
+     112,
+     113,
+     116,
+     117,
+     118,
+     119,
+     120,
+     121,
+     122,
+     123,
+     124,
+     125,
+     126,
+     127,
+     128,
+     129,
+     132,
+     133,
+     134,
+     136,
+     137,
+     138,
+     139,
+     140,
+     141,
+     142,
+     143,
+     144,
+     145,
+     146,
+     147,
+     148,
+     149
+    ],
+    "agree_pct_min_median_max": [
+     65.7,
+     81.9,
+     85.1
+    ],
+    "best_runner_up_days": 16
+   }
+  },
+  "weather": {
+   "ghcnh_erbil": {
+    "hourly_reports": 48188,
+    "temperature_missing_pct": 0.11,
+    "quality_code_counts": {
+     "1.0": 47618,
+     "4.0": 274,
+     "2.0": 124
+    },
+    "days_with_reports": 1986,
+    "days_in_window": 1995,
+    "days_with_18plus_reports": 1828,
+    "median_reports_per_day": 23.0,
+    "coldest_local_hour": 5,
+    "warmest_local_hour": 14
+   },
+   "model_vs_airport": {
+    "era5_land_tmean": {
+     "days": 1828,
+     "bias_C": -0.75,
+     "mae_C": 1.03,
+     "corr": 0.995
+    },
+    "nasa_power_tmean": {
+     "days": 1828,
+     "bias_C": 0.11,
+     "mae_C": 1.06,
+     "corr": 0.992
+    },
+    "era5_land_tmax": {
+     "days": 1828,
+     "bias_C": -0.58,
+     "mae_C": 0.85
+    }
+   },
+   "embedded_station": {
+    "rows": 2003,
+    "distinct_daily_profiles": 735,
+    "rows_whose_profile_repeats_pct": 99.6,
+    "min_greater_than_max_rows": {
+     "AirTC": 20,
+     "RH": 6,
+     "BP_mbar": 455,
+     "WS_ms_Avg": 10,
+     "ws_gust_Max": 4
+    },
+    "corr_with_airport_by_year": {
+     "2020": 0.914,
+     "2021": 0.965,
+     "2022": 0.917,
+     "2023": 0.925,
+     "2024": 0.909,
+     "2025": 0.898
+    },
+    "corr_of_day_to_day_changes_by_year": {
+     "2020": -0.008,
+     "2021": 0.133,
+     "2022": -0.01,
+     "2023": -0.02,
+     "2024": 0.082,
+     "2025": 0.041
+    }
+   },
+   "nasa_power_window": {
+    "days": 1995,
+    "missing_cells": 0
+   },
+   "era5_land_window": {
+    "days": 1995,
+    "missing_cells": 0
+   }
+  },
+  "equipment": {
+   "ett": {
+    "ETTh1": {
+     "rows": 17420,
+     "start": "2016-07-01 00:00:00",
+     "end": "2018-06-26 19:00:00",
+     "missing_timestamps": 0,
+     "duplicate_timestamps": 0,
+     "missing_cells": 0,
+     "OT_min_C": -4.08,
+     "OT_max_C": 46.01,
+     "OT_below_0C": 154,
+     "OT_abs_z_gt_4": 0,
+     "max_OT_step_C": 9.92,
+     "negative_load_values": 14274
+    },
+    "ETTh2": {
+     "rows": 17420,
+     "start": "2016-07-01 00:00:00",
+     "end": "2018-06-26 19:00:00",
+     "missing_timestamps": 0,
+     "duplicate_timestamps": 0,
+     "missing_cells": 0,
+     "OT_min_C": -2.65,
+     "OT_max_C": 58.88,
+     "OT_below_0C": 17,
+     "OT_abs_z_gt_4": 0,
+     "max_OT_step_C": 23.07,
+     "negative_load_values": 19166
+    },
+    "ETTm1": {
+     "rows": 69680,
+     "start": "2016-07-01 00:00:00",
+     "end": "2018-06-26 19:45:00",
+     "missing_timestamps": 0,
+     "duplicate_timestamps": 0,
+     "missing_cells": 0,
+     "OT_min_C": -4.22,
+     "OT_max_C": 46.01,
+     "OT_below_0C": 623,
+     "OT_abs_z_gt_4": 0,
+     "max_OT_step_C": 9.5,
+     "negative_load_values": 56770
+    },
+    "ETTm2": {
+     "rows": 69680,
+     "start": "2016-07-01 00:00:00",
+     "end": "2018-06-26 19:45:00",
+     "missing_timestamps": 0,
+     "duplicate_timestamps": 0,
+     "missing_cells": 0,
+     "OT_min_C": -2.65,
+     "OT_max_C": 58.88,
+     "OT_below_0C": 68,
+     "OT_abs_z_gt_4": 0,
+     "max_OT_step_C": 22.85,
+     "negative_load_values": 76837
+    }
+   },
+   "transformer_oil_samples": {
+    "samples": 8,
+    "fault_classes": {
+     "Thermal (T3)": 3,
+     "Thermal (T2)": 2,
+     "PD": 1,
+     "Arcing": 1,
+     "Thermal (T1)": 1
+    },
+    "gases_above_c57104_90th": {
+     "1": 4,
+     "2": 3,
+     "3": 1,
+     "4": 3,
+     "5": 2,
+     "6": 1,
+     "7": 1,
+     "8": 4
+    },
+    "closest_pair": [
+     1,
+     8
+    ],
+    "closest_pair_log_distance": 0.947,
+    "median_pair_log_distance": 3.922
+   }
+  },
+  "statistics": [
+   {
+    "file": "governorate_load_supply",
+    "rows": 1413,
+    "columns": 17,
+    "missing_cells_pct": 17.6,
+    "full_row_duplicates": 0,
+    "key": "year+entity_id+metric_1",
+    "duplicate_keys": 0
+   },
+   {
+    "file": "plant_generation",
+    "rows": 1035,
+    "columns": 16,
+    "missing_cells_pct": 12.3,
+    "full_row_duplicates": 0,
+    "key": "year+entity_id+metric_1+metric_2",
+    "duplicate_keys": 0
+   },
+   {
+    "file": "distribution_balances",
+    "rows": 89,
+    "columns": 15,
+    "missing_cells_pct": 0.0,
+    "full_row_duplicates": 0,
+    "key": "year+area_en+row_type",
+    "duplicate_keys": 0
+   },
+   {
+    "file": "official_sector_indicators",
+    "rows": 48,
+    "columns": 7,
+    "missing_cells_pct": 0.0,
+    "full_row_duplicates": 0,
+    "key": "year+indicator_en",
+    "duplicate_keys": 0
+   },
+   {
+    "file": "eia_national_trends",
+    "rows": 275,
+    "columns": 5,
+    "missing_cells_pct": 19.9,
+    "full_row_duplicates": 0,
+    "key": "year+activity",
+    "duplicate_keys": 0
+   },
+   {
+    "file": "location_electricity_survey",
+    "rows": 42313,
+    "columns": 5,
+    "missing_cells_pct": 0.0,
+    "full_row_duplicates": 0,
+    "key": "round+place_id",
+    "duplicate_keys": 0
+   }
+  ],
+  "benchmarks": {
+   "eia930_ercot_daily": {
+    "rows": 4171,
+    "first_day": "2015-07-01",
+    "last_day": "2026-11-30",
+    "missing_by_column": {
+     "Demand forecast": 6,
+     "Demand": 4
+    }
+   },
+   "sewa_sheets": [
+    "2020 Load Distribution",
+    " Load 2020 hourly",
+    "2021 Load Distribution",
+    " Load 2021 hourly"
+   ]
+  }
+ }
+}
