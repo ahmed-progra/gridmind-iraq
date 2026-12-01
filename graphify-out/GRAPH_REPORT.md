@@ -1,16 +1,16 @@
 # Graph Report - F and A  (2026-12-01)
 
 ## Corpus Check
-- 25 files · ~102,124 words
+- 28 files · ~104,068 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 192 nodes · 221 edges · 16 communities
-- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 9 edges (avg confidence: 0.8)
+- 224 nodes · 261 edges · 17 communities
+- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 10 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `93315d3d`
+- Built from commit: `9c320640`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -31,6 +31,7 @@
 - generate_sensor_data.py
 - Phase 06 — Synthetic Sensor Data Documentation
 - Phase 06 — Sensor & Equipment Data Research
+- Phase 07 — Forecasting Data Readiness Report
 
 ## God Nodes (most connected - your core abstractions)
 1. `Phase 01 — Dataset Research Report` - 12 edges
@@ -38,11 +39,11 @@
 3. `Phase 02 — Data Audit Summary` - 10 edges
 4. `Phase 03 — Cleaning & Preprocessing Report` - 9 edges
 5. `Phase 04 — Exploratory Data Analysis Report` - 9 edges
-6. `generate()` - 8 edges
-7. `Phase 05 — Feature Analysis Report` - 8 edges
-8. `Phase 06 — Synthetic Sensor Data Documentation` - 8 edges
-9. `read_csv()` - 7 edges
-10. `simulate_asset()` - 7 edges
+6. `Phase 07 — Forecasting Data Readiness Report` - 9 edges
+7. `generate()` - 8 edges
+8. `Phase 05 — Feature Analysis Report` - 8 edges
+9. `Phase 06 — Synthetic Sensor Data Documentation` - 8 edges
+10. `read_csv()` - 7 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `test_fill_rule_detects_same_weekday_mean()` --calls--> `add_household_flags()`  [INFERRED]
@@ -59,7 +60,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (16 total, 0 thin omitted)
+## Communities (17 total, 0 thin omitted)
 
 ### Community 0 - "snapshot_raw_data.py"
 Cohesion: 0.43
@@ -70,8 +71,8 @@ Cohesion: 0.47
 Nodes (5): Path, Raw data must never change.  1. Every file in data/raw/raw_manifest.csv and down, sha256(), test_matches_prototype_pins(), test_raw_file_unchanged()
 
 ### Community 2 - "2. Raw snapshot — `data/raw/` (61 files, 108.1 MB)"
-Cohesion: 0.29
-Nodes (7): 2. Raw snapshot — `data/raw/` (61 files, 108.1 MB), electricity/ (4 files), equipment/ (1 file), prior_session/ (11 files), source_files/ (5 files, 92.3 MB, kept out of git), statistics/ (16 data files + 18 original workbooks), weather/ (6 files)
+Cohesion: 0.13
+Nodes (16): build(), evaluate(), mae(), mape(), DataFrame, r"""GridMind Iraq - Phase 07 forecasting-ready dataset, split config, schema and, Mean absolute % error. Valid here only because the target never approaches 0 (mi, All metrics; with `reference` forecasts, also skill = 1 - MAE / MAE(reference). (+8 more)
 
 ### Community 3 - "Phase 01 — Dataset Research Report"
 Cohesion: 0.14
@@ -82,8 +83,8 @@ Cohesion: 0.17
 Nodes (17): add_household_flags(), clean_households(), clean_weather(), daily_totals(), household_attributes(), DataFrame, r"""GridMind Iraq - Phase 03 cleaning pipeline: data/raw -> data/processed.  Run, ESHED survey attributes attached to the 38 matching Erbil homes (no double count (+9 more)
 
 ### Community 5 - "Phase 00 — Initial Technical Report"
-Cohesion: 0.10
-Nodes (18): 10. What this phase teaches, 1. Phase status, 2. Work performed, 3. Files created, 4. Real results (measured on 2026-11-30), 5. Data-quality findings (to resolve in Phase 02, before any modelling), 6. Technical decisions and why, 7. Remaining problems (+10 more)
+Cohesion: 0.07
+Nodes (25): 10. What this phase teaches, 1. Phase status, 2. Work performed, 3. Files created, 4. Real results (measured on 2026-11-30), 5. Data-quality findings (to resolve in Phase 02, before any modelling), 6. Technical decisions and why, 7. Remaining problems (+17 more)
 
 ### Community 6 - "Phase 02 — Data Audit Summary"
 Cohesion: 0.18
@@ -125,23 +126,27 @@ Nodes (8): 1. Phase status, 2. How to regenerate, 3. How a reading is made (one 
 Cohesion: 0.33
 Nodes (5): 1. What GridGuard AI needs, 2. Real data found and what it can (and cannot) do, 3. Real inputs used by the synthetic generator, 4. What would make the data real, Phase 06 — Sensor & Equipment Data Research
 
+### Community 16 - "Phase 07 — Forecasting Data Readiness Report"
+Cohesion: 0.20
+Nodes (9): 1. Phase status, 2. The forecasting task (defined from the actual data), 3. The dataset, 4. Temporal split, 5. Baselines, 6. Metrics (all in `forecasting_dataset.py`, tested on a hand-checked example), 7. Integration status, 8. Next phase (+1 more)
+
 ## Knowledge Gaps
-- **88 isolated node(s):** `Layout`, `Rules`, `Setup (Windows PowerShell)`, `Re-create or check the raw snapshot`, `Glossary` (+83 more)
+- **96 isolated node(s):** `Layout`, `Rules`, `Setup (Windows PowerShell)`, `Re-create or check the raw snapshot`, `Glossary` (+91 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Phase 00 — Project Inventory` connect `Phase 00 — Initial Technical Report` to `2. Raw snapshot — `data/raw/` (61 files, 108.1 MB)`?**
-  _High betweenness centrality (0.012) - this node is a cross-community bridge._
-- **Why does `2. Raw snapshot — `data/raw/` (61 files, 108.1 MB)` connect `2. Raw snapshot — `data/raw/` (61 files, 108.1 MB)` to `Phase 00 — Initial Technical Report`?**
-  _High betweenness centrality (0.007) - this node is a cross-community bridge._
+- **Why does `build_features()` connect `build_features` to `2. Raw snapshot — `data/raw/` (61 files, 108.1 MB)`?**
+  _High betweenness centrality (0.006) - this node is a cross-community bridge._
 - **What connects `Layout`, `Rules`, `Setup (Windows PowerShell)` to the rest of the system?**
-  _88 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _96 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `2. Raw snapshot — `data/raw/` (61 files, 108.1 MB)` be split into smaller, more focused modules?**
+  _Cohesion score 0.12554112554112554 - nodes in this community are weakly interconnected._
 - **Should `Phase 01 — Dataset Research Report` be split into smaller, more focused modules?**
   _Cohesion score 0.14285714285714285 - nodes in this community are weakly interconnected._
 - **Should `Phase 00 — Initial Technical Report` be split into smaller, more focused modules?**
-  _Cohesion score 0.1 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.07407407407407407 - nodes in this community are weakly interconnected._
 - **Should `add_household_flags` be split into smaller, more focused modules?**
   _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
 - **Should `generate_sensor_data.py` be split into smaller, more focused modules?**

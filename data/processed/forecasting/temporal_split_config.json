@@ -1,0 +1,47 @@
+{
+ "task": "forecast total_kwh of day t at the end of day t-1 (horizon 1 day)",
+ "unit": "kWh/day",
+ "geography": "130 households, Erbil, Kurdistan Region of Iraq",
+ "method": "chronological split, no shuffling; features use only days <= t-1",
+ "splits": {
+  "train": {
+   "first_day": "2020-04-01",
+   "last_day": "2022-12-31",
+   "days": 1005,
+   "days_scored": 1005,
+   "target_mean_kwh": 3284.3
+  },
+  "validation": {
+   "first_day": "2023-01-01",
+   "last_day": "2023-12-31",
+   "days": 365,
+   "days_scored": 365,
+   "target_mean_kwh": 2820.3
+  },
+  "test": {
+   "first_day": "2024-01-01",
+   "last_day": "2025-06-17",
+   "days": 534,
+   "days_scored": 530,
+   "target_mean_kwh": 2738.9
+  }
+ },
+ "eval_exclude": {
+  "days": [
+   "2025-06-14",
+   "2025-06-17"
+  ],
+  "reason": "108 of 130 homes drop ~32% at once; likely incomplete final readings (Phase 04 section 5.2)"
+ },
+ "warm_up_dropped": {
+  "before": "2020-04-01",
+  "reason": "roll_mean_91 needs 91 days of history"
+ },
+ "recommended_protocol": {
+  "model_selection": "fit on train, compare on validation only",
+  "final_fit": "refit the chosen configuration on train + validation",
+  "test": "score once on test (days_scored rows); for realism also report an expanding-window evaluation that refits monthly using only data before each month",
+  "report": "every model alongside baseline_mean7, with skill_vs_reference_pct"
+ },
+ "household_holdout": "not applicable: the target is the aggregate of all 130 homes, so only future-period evaluation is meaningful"
+}

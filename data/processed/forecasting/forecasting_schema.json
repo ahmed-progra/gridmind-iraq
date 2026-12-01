@@ -1,0 +1,349 @@
+{
+ "path": "data/processed/forecasting/forecasting_ready_dataset.csv",
+ "rows": 1904,
+ "columns": [
+  {
+   "name": "date",
+   "dtype": "datetime64[us]",
+   "role": "key",
+   "unit": "local calendar day",
+   "description": "target day t"
+  },
+  {
+   "name": "total_kwh",
+   "dtype": "float64",
+   "role": "target",
+   "unit": "kWh/day",
+   "description": "total consumption of the 130 homes on the date"
+  },
+  {
+   "name": "lag_1",
+   "dtype": "float64",
+   "role": "feature",
+   "group": "lag",
+   "unit": "kWh/day",
+   "description": "total consumption 1 day(s) before the target day",
+   "available_at_forecast": "yes"
+  },
+  {
+   "name": "lag_2",
+   "dtype": "float64",
+   "role": "feature",
+   "group": "lag",
+   "unit": "kWh/day",
+   "description": "total consumption 2 day(s) before the target day",
+   "available_at_forecast": "yes"
+  },
+  {
+   "name": "lag_3",
+   "dtype": "float64",
+   "role": "feature",
+   "group": "lag",
+   "unit": "kWh/day",
+   "description": "total consumption 3 day(s) before the target day",
+   "available_at_forecast": "yes"
+  },
+  {
+   "name": "lag_7",
+   "dtype": "float64",
+   "role": "feature",
+   "group": "lag",
+   "unit": "kWh/day",
+   "description": "total consumption 7 day(s) before the target day",
+   "available_at_forecast": "yes"
+  },
+  {
+   "name": "lag_14",
+   "dtype": "float64",
+   "role": "feature",
+   "group": "lag",
+   "unit": "kWh/day",
+   "description": "total consumption 14 day(s) before the target day",
+   "available_at_forecast": "yes"
+  },
+  {
+   "name": "roll_mean_3",
+   "dtype": "float64",
+   "role": "feature",
+   "group": "rolling",
+   "unit": "kWh/day",
+   "description": "mean of total consumption over the 3 days ending yesterday",
+   "available_at_forecast": "yes"
+  },
+  {
+   "name": "roll_std_3",
+   "dtype": "float64",
+   "role": "feature",
+   "group": "rolling",
+   "unit": "kWh/day",
+   "description": "std of total consumption over the 3 days ending yesterday",
+   "available_at_forecast": "yes"
+  },
+  {
+   "name": "roll_min_3",
+   "dtype": "float64",
+   "role": "feature",
+   "group": "rolling",
+   "unit": "kWh/day",
+   "description": "min of total consumption over the 3 days ending yesterday",
+   "available_at_forecast": "yes"
+  },
+  {
+   "name": "roll_max_3",
+   "dtype": "float64",
+   "role": "feature",
+   "group": "rolling",
+   "unit": "kWh/day",
+   "description": "max of total consumption over the 3 days ending yesterday",
+   "available_at_forecast": "yes"
+  },
+  {
+   "name": "roll_mean_7",
+   "dtype": "float64",
+   "role": "feature",
+   "group": "rolling",
+   "unit": "kWh/day",
+   "description": "mean of total consumption over the 7 days ending yesterday",
+   "available_at_forecast": "yes"
+  },
+  {
+   "name": "roll_std_7",
+   "dtype": "float64",
+   "role": "feature",
+   "group": "rolling",
+   "unit": "kWh/day",
+   "description": "std of total consumption over the 7 days ending yesterday",
+   "available_at_forecast": "yes"
+  },
+  {
+   "name": "roll_min_7",
+   "dtype": "float64",
+   "role": "feature",
+   "group": "rolling",
+   "unit": "kWh/day",
+   "description": "min of total consumption over the 7 days ending yesterday",
+   "available_at_forecast": "yes"
+  },
+  {
+   "name": "roll_max_7",
+   "dtype": "float64",
+   "role": "feature",
+   "group": "rolling",
+   "unit": "kWh/day",
+   "description": "max of total consumption over the 7 days ending yesterday",
+   "available_at_forecast": "yes"
+  },
+  {
+   "name": "roll_mean_14",
+   "dtype": "float64",
+   "role": "feature",
+   "group": "rolling",
+   "unit": "kWh/day",
+   "description": "mean of total consumption over the 14 days ending yesterday",
+   "available_at_forecast": "yes"
+  },
+  {
+   "name": "roll_std_14",
+   "dtype": "float64",
+   "role": "feature",
+   "group": "rolling",
+   "unit": "kWh/day",
+   "description": "std of total consumption over the 14 days ending yesterday",
+   "available_at_forecast": "yes"
+  },
+  {
+   "name": "roll_min_14",
+   "dtype": "float64",
+   "role": "feature",
+   "group": "rolling",
+   "unit": "kWh/day",
+   "description": "min of total consumption over the 14 days ending yesterday",
+   "available_at_forecast": "yes"
+  },
+  {
+   "name": "roll_max_14",
+   "dtype": "float64",
+   "role": "feature",
+   "group": "rolling",
+   "unit": "kWh/day",
+   "description": "max of total consumption over the 14 days ending yesterday",
+   "available_at_forecast": "yes"
+  },
+  {
+   "name": "roll_mean_28",
+   "dtype": "float64",
+   "role": "feature",
+   "group": "rolling",
+   "unit": "kWh/day",
+   "description": "mean of total consumption over the 28 days ending yesterday",
+   "available_at_forecast": "yes"
+  },
+  {
+   "name": "roll_std_28",
+   "dtype": "float64",
+   "role": "feature",
+   "group": "rolling",
+   "unit": "kWh/day",
+   "description": "std of total consumption over the 28 days ending yesterday",
+   "available_at_forecast": "yes"
+  },
+  {
+   "name": "roll_min_28",
+   "dtype": "float64",
+   "role": "feature",
+   "group": "rolling",
+   "unit": "kWh/day",
+   "description": "min of total consumption over the 28 days ending yesterday",
+   "available_at_forecast": "yes"
+  },
+  {
+   "name": "roll_max_28",
+   "dtype": "float64",
+   "role": "feature",
+   "group": "rolling",
+   "unit": "kWh/day",
+   "description": "max of total consumption over the 28 days ending yesterday",
+   "available_at_forecast": "yes"
+  },
+  {
+   "name": "roll_mean_91",
+   "dtype": "float64",
+   "role": "feature",
+   "group": "rolling",
+   "unit": "kWh/day",
+   "description": "mean over the 91 days ending yesterday (recent level)",
+   "available_at_forecast": "yes"
+  },
+  {
+   "name": "day_of_week",
+   "dtype": "int32",
+   "role": "feature",
+   "group": "calendar",
+   "unit": "0=Mon..6=Sun",
+   "description": "weekday of the target day",
+   "available_at_forecast": "yes"
+  },
+  {
+   "name": "is_friday",
+   "dtype": "int64",
+   "role": "feature",
+   "group": "calendar",
+   "unit": "0/1",
+   "description": "target day is Friday (Iraq's weekend day)",
+   "available_at_forecast": "yes"
+  },
+  {
+   "name": "doy_sin_1",
+   "dtype": "float64",
+   "role": "feature",
+   "group": "calendar",
+   "unit": "-1..1",
+   "description": "sin(2*pi*day_of_year/365.25): annual cycle",
+   "available_at_forecast": "yes"
+  },
+  {
+   "name": "doy_cos_1",
+   "dtype": "float64",
+   "role": "feature",
+   "group": "calendar",
+   "unit": "-1..1",
+   "description": "cos(2*pi*day_of_year/365.25): annual cycle",
+   "available_at_forecast": "yes"
+  },
+  {
+   "name": "doy_sin_2",
+   "dtype": "float64",
+   "role": "feature",
+   "group": "calendar",
+   "unit": "-1..1",
+   "description": "sin(4*pi*day_of_year/365.25): half-year cycle",
+   "available_at_forecast": "yes"
+  },
+  {
+   "name": "doy_cos_2",
+   "dtype": "float64",
+   "role": "feature",
+   "group": "calendar",
+   "unit": "-1..1",
+   "description": "cos(4*pi*day_of_year/365.25): half-year cycle",
+   "available_at_forecast": "yes"
+  },
+  {
+   "name": "wx_tmean_c",
+   "dtype": "float64",
+   "role": "feature",
+   "group": "weather_same_day",
+   "unit": "degC",
+   "description": "ERA5-Land mean temperature of the target day",
+   "available_at_forecast": "only with a weather forecast"
+  },
+  {
+   "name": "wx_rh_mean_pct",
+   "dtype": "int64",
+   "role": "feature",
+   "group": "weather_same_day",
+   "unit": "%",
+   "description": "ERA5-Land mean relative humidity of the target day",
+   "available_at_forecast": "only with a weather forecast"
+  },
+  {
+   "name": "wx_hdd18",
+   "dtype": "float64",
+   "role": "feature",
+   "group": "weather_same_day",
+   "unit": "degC-day",
+   "description": "heating degree-days: max(0, 18 - Tmean) of the target day",
+   "available_at_forecast": "only with a weather forecast"
+  },
+  {
+   "name": "wx_cdd24",
+   "dtype": "float64",
+   "role": "feature",
+   "group": "weather_same_day",
+   "unit": "degC-day",
+   "description": "cooling degree-days: max(0, Tmean - 24) of the target day",
+   "available_at_forecast": "only with a weather forecast"
+  },
+  {
+   "name": "split",
+   "dtype": "str",
+   "role": "split",
+   "values": [
+    "train",
+    "validation",
+    "test"
+   ]
+  },
+  {
+   "name": "eval_exclude",
+   "dtype": "int64",
+   "role": "evaluation mask",
+   "values": [
+    0,
+    1
+   ],
+   "description": "1 = do not score this day"
+  },
+  {
+   "name": "baseline_lag1",
+   "dtype": "float64",
+   "role": "baseline forecast (not a feature to combine blindly)",
+   "unit": "kWh/day",
+   "description": "yesterday's total"
+  },
+  {
+   "name": "baseline_lag7",
+   "dtype": "float64",
+   "role": "baseline forecast (not a feature to combine blindly)",
+   "unit": "kWh/day",
+   "description": "same weekday last week"
+  },
+  {
+   "name": "baseline_mean7",
+   "dtype": "float64",
+   "role": "baseline forecast (not a feature to combine blindly)",
+   "unit": "kWh/day",
+   "description": "mean of the last 7 days (best simple rule on validation)"
+  }
+ ]
+}
