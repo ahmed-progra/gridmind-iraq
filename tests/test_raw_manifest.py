@@ -1,6 +1,7 @@
 """Raw data must never change.
 
-1. Every file in data/raw/raw_manifest.csv still has its recorded SHA-256.
+1. Every file in data/raw/raw_manifest.csv and download_manifest.csv still has
+   its recorded SHA-256.
 2. The Erbil files shared with the team prototype are byte-identical to the
    hashes the prototype pins in its data/manifest.json. Runs when GRIDMIND_DATA
    points at the prototype's data folder (the same variable the prototype uses).
@@ -16,8 +17,11 @@ from pathlib import Path
 import pytest
 
 RAW = Path(__file__).resolve().parents[1] / "data" / "raw"
-with (RAW / "raw_manifest.csv").open(encoding="utf-8", newline="") as f:
-    MANIFEST = list(csv.DictReader(f))
+MANIFEST = []
+for name in ("raw_manifest.csv", "download_manifest.csv"):  # snapshot + external downloads
+    if (RAW / name).exists():
+        with (RAW / name).open(encoding="utf-8", newline="") as f:
+            MANIFEST += list(csv.DictReader(f))
 SHARED_WITH_PROTOTYPE = {"erbil_household_daily.csv", "erbil_sample_daily.csv",
                          "erbil_station_daily.csv", "erbil_station_quality_flags.csv"}
 
@@ -31,7 +35,7 @@ def sha256(path: Path) -> str:
 def test_raw_file_unchanged(row: dict[str, str]) -> None:
     path = RAW / row["path"]
     if row["domain"] == "source_files" and not path.exists():
-        pytest.skip("original downloads are not in git; restore them with scripts/snapshot_raw_data.py")
+        pytest.skip("original downloads are not in git; restore them with scripts/snapshot_raw_data.py or download_external.py")
     assert sha256(path) == row["sha256"], f"{row['path']} changed - raw data must stay byte-identical"
 
 

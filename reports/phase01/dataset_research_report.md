@@ -172,6 +172,27 @@ Each download goes into `data/raw/<domain>/` through the snapshot manifest
 Attribution lines required: Open-Meteo link on any page showing its data; NASA
 POWER project + data reference with access date; dataset DOIs for CC BY data.
 
+### 8.1 Downloads completed (2026-12-01)
+
+You approved all seven. `scripts/download_external.py` fetched 14 files
+(~157 MB) and recorded each in `data/raw/download_manifest.csv`
+(URL, SHA-256, size, licence, access time). The 76 MB EIA workbook and the
+16 MB Ember file sit in `data/raw/source_files/` (out of git, locked by hash).
+
+| File(s) | Checked content |
+|---|---|
+| ERA5-Land Erbil (JSON) | 1,995 days, 2020-01-01 → 2025-06-17, no nulls; grid point 36.20 N 44.00 E, 434 m; Tmean −1.6 … 39.1 °C, highest Tmax 46.8 °C |
+| GHCNh Erbil 2020–2025 (6 PSV) | 2024 file: 8,293 hourly reports, all 366 days, temperature −4 … 46 °C with 0% missing; 329 columns incl. quality codes |
+| ETTh1/h2, ETTm1/m2 | 17,420 hourly / 69,680 15-min rows each, 2016-07-01 → 2018-06-26, no nulls (≈5 days short of the README's "2 years") |
+| SEWA 2020–2021 (xlsx) | SHA-256 equals the publisher's; daily and hourly load sheets per year |
+| EIA-930 ERCOT (xlsx) | hourly *and* daily sheets with demand **and** the operator's demand forecast |
+| Ember yearly (CSV) | 104,169 rows, of which 425 for Iraq, 2000–2024 |
+
+**Not downloaded:** the Katser DGA set — Kaggle requires a signed-in account.
+Download it manually from
+<https://www.kaggle.com/datasets/yuriykatser/power-transformers-fdd-and-rul>
+if wanted; it will then be added to the manifest.
+
 ## 9. Not verified (stated honestly)
 
 Iraq grid voltages / frequency band / grid-code tolerances; the actual contents

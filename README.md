@@ -23,8 +23,9 @@ data/raw/              immutable copies of every source file — never edit
   statistics/          EIA, COSIT (+18 original workbooks), Iraq Energy Monitor, KRSO, IOM, boundaries
   prior_session/       files computed or written by the earlier Codex session (evidence, not inputs)
   source_files/        original downloads (erbil.xlsx, ESHED xlsx, PDFs) — not in git
-  raw_manifest.csv     SHA-256, provenance labels and shape of every file above
-scripts/               snapshot_raw_data.py
+  raw_manifest.csv     SHA-256, provenance labels and shape of every snapshotted file
+  download_manifest.csv  URL, SHA-256, licence and access time of every Phase 01 download
+scripts/               snapshot_raw_data.py, download_external.py
 tests/                 test_raw_manifest.py
 reports/phase00/       project inventory + initial technical report
 reports/phase01/       dataset research report, comparison table, source registry
