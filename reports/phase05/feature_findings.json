@@ -1,0 +1,214 @@
+{
+ "rows": {
+  "train_usable": 1005,
+  "train_first_date": "2020-04-01",
+  "validation": 365
+ },
+ "redundant_pairs": [
+  [
+   "wx_tmean_c",
+   "wx_tmax_c",
+   0.99
+  ],
+  [
+   "wx_tmean_c",
+   "wx_tmin_c",
+   0.982
+  ],
+  [
+   "wx_tmean_c",
+   "wx_tmean_lag1",
+   0.99
+  ],
+  [
+   "wx_tmin_c",
+   "wx_tmean_lag1",
+   0.981
+  ],
+  [
+   "wx_tmean_lag1",
+   "wx_tmean_roll7",
+   0.984
+  ]
+ ],
+ "validation_scores": {
+  "baseline: yesterday (lag_1)": {
+   "MAE": 504.3,
+   "RMSE": 652.3,
+   "MAPE_pct": 18.76,
+   "WAPE_pct": 17.88
+  },
+  "baseline: same weekday last week (lag_7)": {
+   "MAE": 554.0,
+   "RMSE": 707.3,
+   "MAPE_pct": 20.75,
+   "WAPE_pct": 19.64
+  },
+  "baseline: mean of last 7 days": {
+   "MAE": 383.4,
+   "RMSE": 490.7,
+   "MAPE_pct": 14.57,
+   "WAPE_pct": 13.59
+  },
+  "ridge: all features (same-day weather = forecast stand-in)": {
+   "MAE": 357.1,
+   "RMSE": 455.3,
+   "MAPE_pct": 14.07,
+   "WAPE_pct": 12.66
+  },
+  "boosting: all features (same-day weather = forecast stand-in)": {
+   "MAE": 429.2,
+   "RMSE": 532.9,
+   "MAPE_pct": 17.68,
+   "WAPE_pct": 15.22
+  },
+  "ridge: past weather only (honest without a forecast)": {
+   "MAE": 358.0,
+   "RMSE": 456.7,
+   "MAPE_pct": 13.95,
+   "WAPE_pct": 12.69
+  },
+  "boosting: past weather only (honest without a forecast)": {
+   "MAE": 432.5,
+   "RMSE": 534.4,
+   "MAPE_pct": 17.9,
+   "WAPE_pct": 15.34
+  },
+  "ridge: no weather": {
+   "MAE": 357.2,
+   "RMSE": 457.2,
+   "MAPE_pct": 13.92,
+   "WAPE_pct": 12.66
+  },
+  "boosting: no weather": {
+   "MAE": 434.3,
+   "RMSE": 535.2,
+   "MAPE_pct": 18.0,
+   "WAPE_pct": 15.4
+  }
+ },
+ "group_ablation_pct": {
+  "lag": {
+   "ridge_MAE_change_pct": 3.61,
+   "boosting_MAE_change_pct": 4.22
+  },
+  "rolling": {
+   "ridge_MAE_change_pct": 7.78,
+   "boosting_MAE_change_pct": -1.42
+  },
+  "calendar": {
+   "ridge_MAE_change_pct": 3.08,
+   "boosting_MAE_change_pct": 4.99
+  },
+  "weather_same_day": {
+   "ridge_MAE_change_pct": 0.25,
+   "boosting_MAE_change_pct": 0.77
+  },
+  "weather_past": {
+   "ridge_MAE_change_pct": 0.17,
+   "boosting_MAE_change_pct": -1.44
+  }
+ },
+ "lag_365": {
+  "ridge": {
+   "MAE_without": 363.7,
+   "MAE_with": 366.5,
+   "change_pct": 0.77
+  },
+  "boosting": {
+   "MAE_without": 442.3,
+   "MAE_with": 440.2,
+   "change_pct": -0.47
+  }
+ },
+ "retained": [
+  "lag_1",
+  "lag_2",
+  "lag_3",
+  "lag_7",
+  "lag_14",
+  "roll_mean_3",
+  "roll_std_3",
+  "roll_min_3",
+  "roll_max_3",
+  "roll_mean_7",
+  "roll_std_7",
+  "roll_min_7",
+  "roll_max_7",
+  "roll_mean_14",
+  "roll_std_14",
+  "roll_min_14",
+  "roll_max_14",
+  "roll_mean_28",
+  "roll_std_28",
+  "roll_min_28",
+  "roll_max_28",
+  "roll_mean_91",
+  "day_of_week",
+  "is_friday",
+  "doy_sin_1",
+  "doy_cos_1",
+  "doy_sin_2",
+  "doy_cos_2",
+  "wx_tmean_c",
+  "wx_rh_mean_pct",
+  "wx_hdd18",
+  "wx_cdd24"
+ ],
+ "dropped": [
+  [
+   "lag_365",
+   "MAE change with lag_365: ridge 0.77%, boosting -0.47%"
+  ],
+  [
+   "month",
+   "no positive permutation importance in either model"
+  ],
+  [
+   "wx_tmax_c",
+   "near-copy (|r|>0.98) of the more important wx_tmean_c"
+  ],
+  [
+   "wx_tmin_c",
+   "no positive permutation importance in either model"
+  ],
+  [
+   "wx_tmean_lag1",
+   "removing the 'weather_past' group did not raise validation MAE by >0.5%"
+  ],
+  [
+   "wx_hdd18_lag1",
+   "removing the 'weather_past' group did not raise validation MAE by >0.5%"
+  ],
+  [
+   "wx_tmean_roll7",
+   "removing the 'weather_past' group did not raise validation MAE by >0.5%"
+  ]
+ ],
+ "retained_set_scores": {
+  "ridge: retained set": {
+   "MAE": 357.3,
+   "RMSE": 455.5,
+   "MAPE_pct": 14.08,
+   "WAPE_pct": 12.67
+  },
+  "boosting: retained set": {
+   "MAE": 429.8,
+   "RMSE": 531.4,
+   "MAPE_pct": 17.86,
+   "WAPE_pct": 15.24
+  },
+  "ridge: all features (same-day weather = forecast stand-in)": {
+   "MAE": 357.1,
+   "RMSE": 455.3,
+   "MAPE_pct": 14.07,
+   "WAPE_pct": 12.66
+  },
+  "boosting: all features (same-day weather = forecast stand-in)": {
+   "MAE": 429.2,
+   "RMSE": 532.9,
+   "MAPE_pct": 17.68,
+   "WAPE_pct": 15.22
+  }
+ }
+}

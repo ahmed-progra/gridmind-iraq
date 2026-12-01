@@ -9,5 +9,7 @@
   "7": "Phase 03 — Cleaning & Preprocessing Report",
   "8": "add_household_flags",
   "9": "GridMind Iraq — Data Layer (PERSON 01)",
-  "10": "download_external.py"
+  "10": "download_external.py",
+  "11": "Phase 05 — Feature Analysis Report",
+  "12": "build_features"
 }

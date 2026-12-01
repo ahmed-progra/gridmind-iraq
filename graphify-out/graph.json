@@ -185,7 +185,7 @@
       "source_file": "",
       "source_location": "",
       "_origin": "ast",
-      "id": "dataframe",
+      "id": "src_cleaning_pipeline_py_dataframe",
       "community": 4,
       "community_name": "cleaning_pipeline.py",
       "norm_label": "dataframe"
@@ -197,8 +197,8 @@
       "source_location": "L39",
       "_origin": "ast",
       "id": "src_cleaning_pipeline_add_household_flags",
-      "community": 8,
-      "community_name": "add_household_flags",
+      "community": 4,
+      "community_name": "cleaning_pipeline.py",
       "norm_label": "add_household_flags()"
     },
     {
@@ -285,8 +285,8 @@
       "source_location": "L40",
       "_origin": "ast",
       "id": "src_cleaning_pipeline_rationale_40",
-      "community": 8,
-      "community_name": "add_household_flags",
+      "community": 4,
+      "community_name": "cleaning_pipeline.py",
       "norm_label": "add qa_* flags to (date, household_id, energy_kwh) rows. values are not changed."
     },
     {
@@ -323,14 +323,69 @@
       "norm_label": "eshed survey attributes attached to the 38 matching erbil homes (no double count"
     },
     {
+      "label": "feature_engineering.py",
+      "file_type": "code",
+      "source_file": "src/feature_engineering.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "src_feature_engineering",
+      "community": 12,
+      "community_name": "build_features",
+      "norm_label": "feature_engineering.py"
+    },
+    {
+      "label": "build_features()",
+      "file_type": "code",
+      "source_file": "src/feature_engineering.py",
+      "source_location": "L62",
+      "_origin": "ast",
+      "id": "src_feature_engineering_build_features",
+      "community": 12,
+      "community_name": "build_features",
+      "norm_label": "build_features()"
+    },
+    {
+      "label": "DataFrame",
+      "file_type": "code",
+      "source_file": "",
+      "source_location": "",
+      "_origin": "ast",
+      "id": "src_feature_engineering_py_dataframe",
+      "community": 12,
+      "community_name": "build_features",
+      "norm_label": "dataframe"
+    },
+    {
+      "label": "r\"\"\"GridMind Iraq - Phase 05 feature engineering for next-day consumption foreca",
+      "file_type": "rationale",
+      "source_file": "src/feature_engineering.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "src_feature_engineering_rationale_1",
+      "community": 12,
+      "community_name": "build_features",
+      "norm_label": "r\"\"\"gridmind iraq - phase 05 feature engineering for next-day consumption foreca"
+    },
+    {
+      "label": "daily: data/processed/consumption_weather_daily.csv (one row per day).",
+      "file_type": "rationale",
+      "source_file": "src/feature_engineering.py",
+      "source_location": "L63",
+      "_origin": "ast",
+      "id": "src_feature_engineering_rationale_63",
+      "community": 12,
+      "community_name": "build_features",
+      "norm_label": "daily: data/processed/consumption_weather_daily.csv (one row per day)."
+    },
+    {
       "label": "test_cleaning.py",
       "file_type": "code",
       "source_file": "tests/test_cleaning.py",
       "source_location": "L1",
       "_origin": "ast",
       "id": "tests_test_cleaning",
-      "community": 8,
-      "community_name": "add_household_flags",
+      "community": 4,
+      "community_name": "cleaning_pipeline.py",
       "norm_label": "test_cleaning.py"
     },
     {
@@ -340,8 +395,8 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "tests_test_cleaning_test_flags_on_synthetic_home",
-      "community": 8,
-      "community_name": "add_household_flags",
+      "community": 4,
+      "community_name": "cleaning_pipeline.py",
       "norm_label": "test_flags_on_synthetic_home()"
     },
     {
@@ -351,8 +406,8 @@
       "source_location": "L31",
       "_origin": "ast",
       "id": "tests_test_cleaning_test_fill_rule_detects_same_weekday_mean",
-      "community": 8,
-      "community_name": "add_household_flags",
+      "community": 4,
+      "community_name": "cleaning_pipeline.py",
       "norm_label": "test_fill_rule_detects_same_weekday_mean()"
     },
     {
@@ -362,8 +417,8 @@
       "source_location": "L41",
       "_origin": "ast",
       "id": "tests_test_cleaning_test_processed_households_keep_every_raw_value",
-      "community": 8,
-      "community_name": "add_household_flags",
+      "community": 4,
+      "community_name": "cleaning_pipeline.py",
       "norm_label": "test_processed_households_keep_every_raw_value()"
     },
     {
@@ -373,8 +428,8 @@
       "source_location": "L50",
       "_origin": "ast",
       "id": "tests_test_cleaning_test_joined_daily_table",
-      "community": 8,
-      "community_name": "add_household_flags",
+      "community": 4,
+      "community_name": "cleaning_pipeline.py",
       "norm_label": "test_joined_daily_table()"
     },
     {
@@ -384,9 +439,86 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "tests_test_cleaning_rationale_1",
-      "community": 8,
-      "community_name": "add_household_flags",
+      "community": 4,
+      "community_name": "cleaning_pipeline.py",
       "norm_label": "phase 03 cleaning: flags behave as documented, and cleaning removes or changes n"
+    },
+    {
+      "label": "test_features.py",
+      "file_type": "code",
+      "source_file": "tests/test_features.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "tests_test_features",
+      "community": 12,
+      "community_name": "build_features",
+      "norm_label": "test_features.py"
+    },
+    {
+      "label": "test_truncation_does_not_change_past_features()",
+      "file_type": "code",
+      "source_file": "tests/test_features.py",
+      "source_location": "L17",
+      "_origin": "ast",
+      "id": "tests_test_features_test_truncation_does_not_change_past_features",
+      "community": 12,
+      "community_name": "build_features",
+      "norm_label": "test_truncation_does_not_change_past_features()"
+    },
+    {
+      "label": "test_target_derived_features_ignore_the_target_day()",
+      "file_type": "code",
+      "source_file": "tests/test_features.py",
+      "source_location": "L26",
+      "_origin": "ast",
+      "id": "tests_test_features_test_target_derived_features_ignore_the_target_day",
+      "community": 12,
+      "community_name": "build_features",
+      "norm_label": "test_target_derived_features_ignore_the_target_day()"
+    },
+    {
+      "label": "test_no_quality_flags_and_known_splits()",
+      "file_type": "code",
+      "source_file": "tests/test_features.py",
+      "source_location": "L36",
+      "_origin": "ast",
+      "id": "tests_test_features_test_no_quality_flags_and_known_splits",
+      "community": 12,
+      "community_name": "build_features",
+      "norm_label": "test_no_quality_flags_and_known_splits()"
+    },
+    {
+      "label": "Phase 05: features use no future information.",
+      "file_type": "rationale",
+      "source_file": "tests/test_features.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "tests_test_features_rationale_1",
+      "community": 12,
+      "community_name": "build_features",
+      "norm_label": "phase 05: features use no future information."
+    },
+    {
+      "label": "A feature that peeks at the future would change when later days are removed.",
+      "file_type": "rationale",
+      "source_file": "tests/test_features.py",
+      "source_location": "L18",
+      "_origin": "ast",
+      "id": "tests_test_features_rationale_18",
+      "community": 12,
+      "community_name": "build_features",
+      "norm_label": "a feature that peeks at the future would change when later days are removed."
+    },
+    {
+      "label": "Changing today's target must not change any of today's features.",
+      "file_type": "rationale",
+      "source_file": "tests/test_features.py",
+      "source_location": "L27",
+      "_origin": "ast",
+      "id": "tests_test_features_rationale_27",
+      "community": 12,
+      "community_name": "build_features",
+      "norm_label": "changing today's target must not change any of today's features."
     },
     {
       "label": "test_raw_manifest.py",
@@ -681,8 +813,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "reports_phase00_project_inventory_phase_00_project_inventory",
-      "community": 2,
-      "community_name": "2. Raw snapshot \u2014 `data/raw/` (61 files, 108.1 MB)",
+      "community": 5,
+      "community_name": "Phase 00 \u2014 Initial Technical Report",
       "norm_label": "phase 00 \u2014 project inventory"
     },
     {
@@ -692,8 +824,8 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "reports_phase00_project_inventory_1_where_things_are",
-      "community": 2,
-      "community_name": "2. Raw snapshot \u2014 `data/raw/` (61 files, 108.1 MB)",
+      "community": 5,
+      "community_name": "Phase 00 \u2014 Initial Technical Report",
       "norm_label": "1. where things are"
     },
     {
@@ -703,8 +835,8 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "reports_phase00_project_inventory_1_1_the_earlier_data_package_i_x20",
-      "community": 2,
-      "community_name": "2. Raw snapshot \u2014 `data/raw/` (61 files, 108.1 MB)",
+      "community": 5,
+      "community_name": "Phase 00 \u2014 Initial Technical Report",
       "norm_label": "1.1 the earlier data package (i-x20)"
     },
     {
@@ -714,8 +846,8 @@
       "source_location": "L29",
       "_origin": "ast",
       "id": "reports_phase00_project_inventory_1_2_the_team_prototype_gridmind_iraq",
-      "community": 2,
-      "community_name": "2. Raw snapshot \u2014 `data/raw/` (61 files, 108.1 MB)",
+      "community": 5,
+      "community_name": "Phase 00 \u2014 Initial Technical Report",
       "norm_label": "1.2 the team prototype (gridmind-iraq)"
     },
     {
@@ -802,8 +934,8 @@
       "source_location": "L122",
       "_origin": "ast",
       "id": "reports_phase00_project_inventory_3_deliberately_not_copied",
-      "community": 2,
-      "community_name": "2. Raw snapshot \u2014 `data/raw/` (61 files, 108.1 MB)",
+      "community": 5,
+      "community_name": "Phase 00 \u2014 Initial Technical Report",
       "norm_label": "3. deliberately not copied"
     },
     {
@@ -813,8 +945,8 @@
       "source_location": "L133",
       "_origin": "ast",
       "id": "reports_phase00_project_inventory_4_environment",
-      "community": 2,
-      "community_name": "2. Raw snapshot \u2014 `data/raw/` (61 files, 108.1 MB)",
+      "community": 5,
+      "community_name": "Phase 00 \u2014 Initial Technical Report",
       "norm_label": "4. environment"
     },
     {
@@ -824,8 +956,8 @@
       "source_location": "L144",
       "_origin": "ast",
       "id": "reports_phase00_project_inventory_5_gaps_found",
-      "community": 2,
-      "community_name": "2. Raw snapshot \u2014 `data/raw/` (61 files, 108.1 MB)",
+      "community": 5,
+      "community_name": "Phase 00 \u2014 Initial Technical Report",
       "norm_label": "5. gaps found"
     },
     {
@@ -1212,6 +1344,347 @@
       "community": 7,
       "community_name": "Phase 03 \u2014 Cleaning & Preprocessing Report",
       "norm_label": "8. next phase"
+    },
+    {
+      "label": "eda_report.md",
+      "file_type": "document",
+      "source_file": "reports/phase04/eda_report.md",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "reports_phase04_eda_report",
+      "community": 8,
+      "community_name": "add_household_flags",
+      "norm_label": "eda_report.md"
+    },
+    {
+      "label": "Phase 04 \u2014 Exploratory Data Analysis Report",
+      "file_type": "document",
+      "source_file": "reports/phase04/eda_report.md",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "reports_phase04_eda_report_phase_04_exploratory_data_analysis_report",
+      "community": 8,
+      "community_name": "add_household_flags",
+      "norm_label": "phase 04 \u2014 exploratory data analysis report"
+    },
+    {
+      "label": "1. Phase status",
+      "file_type": "document",
+      "source_file": "reports/phase04/eda_report.md",
+      "source_location": "L14",
+      "_origin": "ast",
+      "id": "reports_phase04_eda_report_1_phase_status",
+      "community": 8,
+      "community_name": "add_household_flags",
+      "norm_label": "1. phase status"
+    },
+    {
+      "label": "2. Key findings at a glance",
+      "file_type": "document",
+      "source_file": "reports/phase04/eda_report.md",
+      "source_location": "L20",
+      "_origin": "ast",
+      "id": "reports_phase04_eda_report_2_key_findings_at_a_glance",
+      "community": 8,
+      "community_name": "add_household_flags",
+      "norm_label": "2. key findings at a glance"
+    },
+    {
+      "label": "3. Findings in detail",
+      "file_type": "document",
+      "source_file": "reports/phase04/eda_report.md",
+      "source_location": "L31",
+      "_origin": "ast",
+      "id": "reports_phase04_eda_report_3_findings_in_detail",
+      "community": 8,
+      "community_name": "add_household_flags",
+      "norm_label": "3. findings in detail"
+    },
+    {
+      "label": "3.1 Long-term change (charts 01, 02)",
+      "file_type": "document",
+      "source_file": "reports/phase04/eda_report.md",
+      "source_location": "L33",
+      "_origin": "ast",
+      "id": "reports_phase04_eda_report_3_1_long_term_change_charts_01_02",
+      "community": 8,
+      "community_name": "add_household_flags",
+      "norm_label": "3.1 long-term change (charts 01, 02)"
+    },
+    {
+      "label": "3.2 Seasons (chart 03)",
+      "file_type": "document",
+      "source_file": "reports/phase04/eda_report.md",
+      "source_location": "L51",
+      "_origin": "ast",
+      "id": "reports_phase04_eda_report_3_2_seasons_chart_03",
+      "community": 8,
+      "community_name": "add_household_flags",
+      "norm_label": "3.2 seasons (chart 03)"
+    },
+    {
+      "label": "3.3 Weekdays (chart 04)",
+      "file_type": "document",
+      "source_file": "reports/phase04/eda_report.md",
+      "source_location": "L62",
+      "_origin": "ast",
+      "id": "reports_phase04_eda_report_3_3_weekdays_chart_04",
+      "community": 8,
+      "community_name": "add_household_flags",
+      "norm_label": "3.3 weekdays (chart 04)"
+    },
+    {
+      "label": "3.4 Temperature (charts 05, 11)",
+      "file_type": "document",
+      "source_file": "reports/phase04/eda_report.md",
+      "source_location": "L70",
+      "_origin": "ast",
+      "id": "reports_phase04_eda_report_3_4_temperature_charts_05_11",
+      "community": 8,
+      "community_name": "add_household_flags",
+      "norm_label": "3.4 temperature (charts 05, 11)"
+    },
+    {
+      "label": "3.5 Distributions (chart 06)",
+      "file_type": "document",
+      "source_file": "reports/phase04/eda_report.md",
+      "source_location": "L83",
+      "_origin": "ast",
+      "id": "reports_phase04_eda_report_3_5_distributions_chart_06",
+      "community": 8,
+      "community_name": "add_household_flags",
+      "norm_label": "3.5 distributions (chart 06)"
+    },
+    {
+      "label": "3.6 Household characteristics (38 ESHED homes, descriptive only)",
+      "file_type": "document",
+      "source_file": "reports/phase04/eda_report.md",
+      "source_location": "L89",
+      "_origin": "ast",
+      "id": "reports_phase04_eda_report_3_6_household_characteristics_38_eshed_homes_descriptive_only",
+      "community": 8,
+      "community_name": "add_household_flags",
+      "norm_label": "3.6 household characteristics (38 eshed homes, descriptive only)"
+    },
+    {
+      "label": "4. Implications for forecasting (input to Phase 05)",
+      "file_type": "document",
+      "source_file": "reports/phase04/eda_report.md",
+      "source_location": "L95",
+      "_origin": "ast",
+      "id": "reports_phase04_eda_report_4_implications_for_forecasting_input_to_phase_05",
+      "community": 8,
+      "community_name": "add_household_flags",
+      "norm_label": "4. implications for forecasting (input to phase 05)"
+    },
+    {
+      "label": "5. New data-quality findings",
+      "file_type": "document",
+      "source_file": "reports/phase04/eda_report.md",
+      "source_location": "L110",
+      "_origin": "ast",
+      "id": "reports_phase04_eda_report_5_new_data_quality_findings",
+      "community": 8,
+      "community_name": "add_household_flags",
+      "norm_label": "5. new data-quality findings"
+    },
+    {
+      "label": "5.1 A 3-day meter-reading cycle (2020\u20132023)",
+      "file_type": "document",
+      "source_file": "reports/phase04/eda_report.md",
+      "source_location": "L112",
+      "_origin": "ast",
+      "id": "reports_phase04_eda_report_5_1_a_3_day_meter_reading_cycle_2020_2023",
+      "community": 8,
+      "community_name": "add_household_flags",
+      "norm_label": "5.1 a 3-day meter-reading cycle (2020\u20132023)"
+    },
+    {
+      "label": "5.2 The last four days are anomalous",
+      "file_type": "document",
+      "source_file": "reports/phase04/eda_report.md",
+      "source_location": "L122",
+      "_origin": "ast",
+      "id": "reports_phase04_eda_report_5_2_the_last_four_days_are_anomalous",
+      "community": 8,
+      "community_name": "add_household_flags",
+      "norm_label": "5.2 the last four days are anomalous"
+    },
+    {
+      "label": "5.3 Outlier flags revisited (chart 08)",
+      "file_type": "document",
+      "source_file": "reports/phase04/eda_report.md",
+      "source_location": "L129",
+      "_origin": "ast",
+      "id": "reports_phase04_eda_report_5_3_outlier_flags_revisited_chart_08",
+      "community": 8,
+      "community_name": "add_household_flags",
+      "norm_label": "5.3 outlier flags revisited (chart 08)"
+    },
+    {
+      "label": "6. Statistical summary",
+      "file_type": "document",
+      "source_file": "reports/phase04/eda_report.md",
+      "source_location": "L137",
+      "_origin": "ast",
+      "id": "reports_phase04_eda_report_6_statistical_summary",
+      "community": 8,
+      "community_name": "add_household_flags",
+      "norm_label": "6. statistical summary"
+    },
+    {
+      "label": "7. Integration status",
+      "file_type": "document",
+      "source_file": "reports/phase04/eda_report.md",
+      "source_location": "L145",
+      "_origin": "ast",
+      "id": "reports_phase04_eda_report_7_integration_status",
+      "community": 8,
+      "community_name": "add_household_flags",
+      "norm_label": "7. integration status"
+    },
+    {
+      "label": "8. Next phase",
+      "file_type": "document",
+      "source_file": "reports/phase04/eda_report.md",
+      "source_location": "L153",
+      "_origin": "ast",
+      "id": "reports_phase04_eda_report_8_next_phase",
+      "community": 8,
+      "community_name": "add_household_flags",
+      "norm_label": "8. next phase"
+    },
+    {
+      "label": "feature_analysis_report.md",
+      "file_type": "document",
+      "source_file": "reports/phase05/feature_analysis_report.md",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "reports_phase05_feature_analysis_report",
+      "community": 11,
+      "community_name": "Phase 05 \u2014 Feature Analysis Report",
+      "norm_label": "feature_analysis_report.md"
+    },
+    {
+      "label": "Phase 05 \u2014 Feature Analysis Report",
+      "file_type": "document",
+      "source_file": "reports/phase05/feature_analysis_report.md",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "reports_phase05_feature_analysis_report_phase_05_feature_analysis_report",
+      "community": 11,
+      "community_name": "Phase 05 \u2014 Feature Analysis Report",
+      "norm_label": "phase 05 \u2014 feature analysis report"
+    },
+    {
+      "label": "1. Phase status",
+      "file_type": "document",
+      "source_file": "reports/phase05/feature_analysis_report.md",
+      "source_location": "L10",
+      "_origin": "ast",
+      "id": "reports_phase05_feature_analysis_report_1_phase_status",
+      "community": 11,
+      "community_name": "Phase 05 \u2014 Feature Analysis Report",
+      "norm_label": "1. phase status"
+    },
+    {
+      "label": "2. The forecasting task",
+      "file_type": "document",
+      "source_file": "reports/phase05/feature_analysis_report.md",
+      "source_location": "L16",
+      "_origin": "ast",
+      "id": "reports_phase05_feature_analysis_report_2_the_forecasting_task",
+      "community": 11,
+      "community_name": "Phase 05 \u2014 Feature Analysis Report",
+      "norm_label": "2. the forecasting task"
+    },
+    {
+      "label": "3. The features",
+      "file_type": "document",
+      "source_file": "reports/phase05/feature_analysis_report.md",
+      "source_location": "L30",
+      "_origin": "ast",
+      "id": "reports_phase05_feature_analysis_report_3_the_features",
+      "community": 11,
+      "community_name": "Phase 05 \u2014 Feature Analysis Report",
+      "norm_label": "3. the features"
+    },
+    {
+      "label": "How leakage is prevented and tested",
+      "file_type": "document",
+      "source_file": "reports/phase05/feature_analysis_report.md",
+      "source_location": "L46",
+      "_origin": "ast",
+      "id": "reports_phase05_feature_analysis_report_how_leakage_is_prevented_and_tested",
+      "community": 11,
+      "community_name": "Phase 05 \u2014 Feature Analysis Report",
+      "norm_label": "how leakage is prevented and tested"
+    },
+    {
+      "label": "4. Results (validation year 2023)",
+      "file_type": "document",
+      "source_file": "reports/phase05/feature_analysis_report.md",
+      "source_location": "L58",
+      "_origin": "ast",
+      "id": "reports_phase05_feature_analysis_report_4_results_validation_year_2023",
+      "community": 11,
+      "community_name": "Phase 05 \u2014 Feature Analysis Report",
+      "norm_label": "4. results (validation year 2023)"
+    },
+    {
+      "label": "Group ablation \u2014 retrain without one group (validation MAE change)",
+      "file_type": "document",
+      "source_file": "reports/phase05/feature_analysis_report.md",
+      "source_location": "L91",
+      "_origin": "ast",
+      "id": "reports_phase05_feature_analysis_report_group_ablation_retrain_without_one_group_validation_mae_change",
+      "community": 11,
+      "community_name": "Phase 05 \u2014 Feature Analysis Report",
+      "norm_label": "group ablation \u2014 retrain without one group (validation mae change)"
+    },
+    {
+      "label": "`lag_365`",
+      "file_type": "document",
+      "source_file": "reports/phase05/feature_analysis_report.md",
+      "source_location": "L104",
+      "_origin": "ast",
+      "id": "reports_phase05_feature_analysis_report_lag_365",
+      "community": 11,
+      "community_name": "Phase 05 \u2014 Feature Analysis Report",
+      "norm_label": "`lag_365`"
+    },
+    {
+      "label": "5. Selection rule and outcome",
+      "file_type": "document",
+      "source_file": "reports/phase05/feature_analysis_report.md",
+      "source_location": "L108",
+      "_origin": "ast",
+      "id": "reports_phase05_feature_analysis_report_5_selection_rule_and_outcome",
+      "community": 11,
+      "community_name": "Phase 05 \u2014 Feature Analysis Report",
+      "norm_label": "5. selection rule and outcome"
+    },
+    {
+      "label": "6. Integration status",
+      "file_type": "document",
+      "source_file": "reports/phase05/feature_analysis_report.md",
+      "source_location": "L138",
+      "_origin": "ast",
+      "id": "reports_phase05_feature_analysis_report_6_integration_status",
+      "community": 11,
+      "community_name": "Phase 05 \u2014 Feature Analysis Report",
+      "norm_label": "6. integration status"
+    },
+    {
+      "label": "7. Next phase",
+      "file_type": "document",
+      "source_file": "reports/phase05/feature_analysis_report.md",
+      "source_location": "L147",
+      "_origin": "ast",
+      "id": "reports_phase05_feature_analysis_report_7_next_phase",
+      "community": 11,
+      "community_name": "Phase 05 \u2014 Feature Analysis Report",
+      "norm_label": "7. next phase"
     }
   ],
   "links": [
@@ -1613,7 +2086,7 @@
       "weight": 1.0,
       "_origin": "ast",
       "source": "src_cleaning_pipeline_read_csv",
-      "target": "dataframe",
+      "target": "src_cleaning_pipeline_py_dataframe",
       "confidence_score": 1.0
     },
     {
@@ -1625,7 +2098,7 @@
       "weight": 1.0,
       "_origin": "ast",
       "source": "src_cleaning_pipeline_add_household_flags",
-      "target": "dataframe",
+      "target": "src_cleaning_pipeline_py_dataframe",
       "confidence_score": 1.0
     },
     {
@@ -1637,7 +2110,7 @@
       "weight": 1.0,
       "_origin": "ast",
       "source": "src_cleaning_pipeline_clean_households",
-      "target": "dataframe",
+      "target": "src_cleaning_pipeline_py_dataframe",
       "confidence_score": 1.0
     },
     {
@@ -1649,7 +2122,7 @@
       "weight": 1.0,
       "_origin": "ast",
       "source": "src_cleaning_pipeline_clean_weather",
-      "target": "dataframe",
+      "target": "src_cleaning_pipeline_py_dataframe",
       "confidence_score": 1.0
     },
     {
@@ -1661,7 +2134,7 @@
       "weight": 1.0,
       "_origin": "ast",
       "source": "src_cleaning_pipeline_daily_totals",
-      "target": "dataframe",
+      "target": "src_cleaning_pipeline_py_dataframe",
       "confidence_score": 1.0
     },
     {
@@ -1673,7 +2146,7 @@
       "weight": 1.0,
       "_origin": "ast",
       "source": "src_cleaning_pipeline_household_attributes",
-      "target": "dataframe",
+      "target": "src_cleaning_pipeline_py_dataframe",
       "confidence_score": 1.0
     },
     {
@@ -1807,6 +2280,99 @@
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
+      "source_file": "src/feature_engineering.py",
+      "source_location": "L62",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_feature_engineering",
+      "target": "src_feature_engineering_build_features",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "src/feature_engineering.py",
+      "source_location": "L1",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_feature_engineering_rationale_1",
+      "target": "src_feature_engineering",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_features.py",
+      "source_location": "L12",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_test_features",
+      "target": "src_feature_engineering",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "return_type",
+      "confidence": "EXTRACTED",
+      "source_file": "src/feature_engineering.py",
+      "source_location": "L62",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_feature_engineering_build_features",
+      "target": "src_feature_engineering_py_dataframe",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "src/feature_engineering.py",
+      "source_location": "L63",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_feature_engineering_rationale_63",
+      "target": "src_feature_engineering_build_features",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "tests/test_features.py",
+      "source_location": "L37",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_test_features_test_no_quality_flags_and_known_splits",
+      "target": "src_feature_engineering_build_features"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "tests/test_features.py",
+      "source_location": "L31",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_test_features_test_target_derived_features_ignore_the_target_day",
+      "target": "src_feature_engineering_build_features"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "tests/test_features.py",
+      "source_location": "L19",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_test_features_test_truncation_does_not_change_past_features",
+      "target": "src_feature_engineering_build_features"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
       "source_file": "tests/test_cleaning.py",
       "source_location": "L31",
       "weight": 1.0,
@@ -1857,6 +2423,72 @@
       "_origin": "ast",
       "source": "tests_test_cleaning_rationale_1",
       "target": "tests_test_cleaning",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_features.py",
+      "source_location": "L36",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_test_features",
+      "target": "tests_test_features_test_no_quality_flags_and_known_splits",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_features.py",
+      "source_location": "L26",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_test_features",
+      "target": "tests_test_features_test_target_derived_features_ignore_the_target_day",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_features.py",
+      "source_location": "L17",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_test_features",
+      "target": "tests_test_features_test_truncation_does_not_change_past_features",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_features.py",
+      "source_location": "L1",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_test_features_rationale_1",
+      "target": "tests_test_features",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_features.py",
+      "source_location": "L18",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_test_features_rationale_18",
+      "target": "tests_test_features_test_truncation_does_not_change_past_features",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_features.py",
+      "source_location": "L27",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_test_features_rationale_27",
+      "target": "tests_test_features_test_target_derived_features_ignore_the_target_day",
       "confidence_score": 1.0
     },
     {
@@ -2642,8 +3274,327 @@
       "source": "reports_phase03_cleaning_report_phase_03_cleaning_preprocessing_report",
       "target": "reports_phase03_cleaning_report_8_next_phase",
       "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "reports/phase04/eda_report.md",
+      "source_location": "L1",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "reports_phase04_eda_report",
+      "target": "reports_phase04_eda_report_phase_04_exploratory_data_analysis_report",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "reports/phase04/eda_report.md",
+      "source_location": "L14",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "reports_phase04_eda_report_phase_04_exploratory_data_analysis_report",
+      "target": "reports_phase04_eda_report_1_phase_status",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "reports/phase04/eda_report.md",
+      "source_location": "L20",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "reports_phase04_eda_report_phase_04_exploratory_data_analysis_report",
+      "target": "reports_phase04_eda_report_2_key_findings_at_a_glance",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "reports/phase04/eda_report.md",
+      "source_location": "L31",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "reports_phase04_eda_report_phase_04_exploratory_data_analysis_report",
+      "target": "reports_phase04_eda_report_3_findings_in_detail",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "reports/phase04/eda_report.md",
+      "source_location": "L95",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "reports_phase04_eda_report_phase_04_exploratory_data_analysis_report",
+      "target": "reports_phase04_eda_report_4_implications_for_forecasting_input_to_phase_05",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "reports/phase04/eda_report.md",
+      "source_location": "L110",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "reports_phase04_eda_report_phase_04_exploratory_data_analysis_report",
+      "target": "reports_phase04_eda_report_5_new_data_quality_findings",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "reports/phase04/eda_report.md",
+      "source_location": "L137",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "reports_phase04_eda_report_phase_04_exploratory_data_analysis_report",
+      "target": "reports_phase04_eda_report_6_statistical_summary",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "reports/phase04/eda_report.md",
+      "source_location": "L145",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "reports_phase04_eda_report_phase_04_exploratory_data_analysis_report",
+      "target": "reports_phase04_eda_report_7_integration_status",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "reports/phase04/eda_report.md",
+      "source_location": "L153",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "reports_phase04_eda_report_phase_04_exploratory_data_analysis_report",
+      "target": "reports_phase04_eda_report_8_next_phase",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "reports/phase04/eda_report.md",
+      "source_location": "L33",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "reports_phase04_eda_report_3_findings_in_detail",
+      "target": "reports_phase04_eda_report_3_1_long_term_change_charts_01_02",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "reports/phase04/eda_report.md",
+      "source_location": "L51",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "reports_phase04_eda_report_3_findings_in_detail",
+      "target": "reports_phase04_eda_report_3_2_seasons_chart_03",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "reports/phase04/eda_report.md",
+      "source_location": "L62",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "reports_phase04_eda_report_3_findings_in_detail",
+      "target": "reports_phase04_eda_report_3_3_weekdays_chart_04",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "reports/phase04/eda_report.md",
+      "source_location": "L70",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "reports_phase04_eda_report_3_findings_in_detail",
+      "target": "reports_phase04_eda_report_3_4_temperature_charts_05_11",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "reports/phase04/eda_report.md",
+      "source_location": "L83",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "reports_phase04_eda_report_3_findings_in_detail",
+      "target": "reports_phase04_eda_report_3_5_distributions_chart_06",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "reports/phase04/eda_report.md",
+      "source_location": "L89",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "reports_phase04_eda_report_3_findings_in_detail",
+      "target": "reports_phase04_eda_report_3_6_household_characteristics_38_eshed_homes_descriptive_only",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "reports/phase04/eda_report.md",
+      "source_location": "L112",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "reports_phase04_eda_report_5_new_data_quality_findings",
+      "target": "reports_phase04_eda_report_5_1_a_3_day_meter_reading_cycle_2020_2023",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "reports/phase04/eda_report.md",
+      "source_location": "L122",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "reports_phase04_eda_report_5_new_data_quality_findings",
+      "target": "reports_phase04_eda_report_5_2_the_last_four_days_are_anomalous",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "reports/phase04/eda_report.md",
+      "source_location": "L129",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "reports_phase04_eda_report_5_new_data_quality_findings",
+      "target": "reports_phase04_eda_report_5_3_outlier_flags_revisited_chart_08",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "reports/phase05/feature_analysis_report.md",
+      "source_location": "L1",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "reports_phase05_feature_analysis_report",
+      "target": "reports_phase05_feature_analysis_report_phase_05_feature_analysis_report",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "reports/phase05/feature_analysis_report.md",
+      "source_location": "L10",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "reports_phase05_feature_analysis_report_phase_05_feature_analysis_report",
+      "target": "reports_phase05_feature_analysis_report_1_phase_status",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "reports/phase05/feature_analysis_report.md",
+      "source_location": "L16",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "reports_phase05_feature_analysis_report_phase_05_feature_analysis_report",
+      "target": "reports_phase05_feature_analysis_report_2_the_forecasting_task",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "reports/phase05/feature_analysis_report.md",
+      "source_location": "L30",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "reports_phase05_feature_analysis_report_phase_05_feature_analysis_report",
+      "target": "reports_phase05_feature_analysis_report_3_the_features",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "reports/phase05/feature_analysis_report.md",
+      "source_location": "L58",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "reports_phase05_feature_analysis_report_phase_05_feature_analysis_report",
+      "target": "reports_phase05_feature_analysis_report_4_results_validation_year_2023",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "reports/phase05/feature_analysis_report.md",
+      "source_location": "L108",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "reports_phase05_feature_analysis_report_phase_05_feature_analysis_report",
+      "target": "reports_phase05_feature_analysis_report_5_selection_rule_and_outcome",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "reports/phase05/feature_analysis_report.md",
+      "source_location": "L138",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "reports_phase05_feature_analysis_report_phase_05_feature_analysis_report",
+      "target": "reports_phase05_feature_analysis_report_6_integration_status",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "reports/phase05/feature_analysis_report.md",
+      "source_location": "L147",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "reports_phase05_feature_analysis_report_phase_05_feature_analysis_report",
+      "target": "reports_phase05_feature_analysis_report_7_next_phase",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "reports/phase05/feature_analysis_report.md",
+      "source_location": "L46",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "reports_phase05_feature_analysis_report_3_the_features",
+      "target": "reports_phase05_feature_analysis_report_how_leakage_is_prevented_and_tested",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "reports/phase05/feature_analysis_report.md",
+      "source_location": "L91",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "reports_phase05_feature_analysis_report_4_results_validation_year_2023",
+      "target": "reports_phase05_feature_analysis_report_group_ablation_retrain_without_one_group_validation_mae_change",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "reports/phase05/feature_analysis_report.md",
+      "source_location": "L104",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "reports_phase05_feature_analysis_report_4_results_validation_year_2023",
+      "target": "reports_phase05_feature_analysis_report_lag_365",
+      "confidence_score": 1.0
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "02e5478cbbb6576e3c1b74a3f6f77c712db2c029"
+  "built_at_commit": "54105c5fa1629dc06d73ed54a3b5644200c185d6"
 }

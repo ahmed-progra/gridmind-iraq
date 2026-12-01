@@ -40,8 +40,8 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796103201.3355277,
-    "ast_hash": "c52971dd2cb3165ac5c847accfe70028",
+    "mtime": 1796103946.6795156,
+    "ast_hash": "a1ecefbcb3ec295bdab91ac0acf1044e",
     "semantic_hash": ""
   },
   "reports/phase00/initial_technical_report.md": {
@@ -82,6 +82,91 @@
   "reports/phase02/figures/weather_sources_2023.png": {
     "mtime": 1796102881.173424,
     "ast_hash": "914039171f68b622fe71c0548c47e9f2",
+    "semantic_hash": ""
+  },
+  "reports/phase04/eda_findings.json": {
+    "mtime": 1796103608.889326,
+    "ast_hash": "7e8053d315650dd976fdff178b52cee1",
+    "semantic_hash": ""
+  },
+  "reports/phase05/feature_findings.json": {
+    "mtime": 1796103895.951723,
+    "ast_hash": "c9cf4a321df5bee07b9f6e5aa7b0aa44",
+    "semantic_hash": ""
+  },
+  "src/feature_engineering.py": {
+    "mtime": 1796103798.7995412,
+    "ast_hash": "9ef91327d4ee3f5bff43c7b786da9834",
+    "semantic_hash": ""
+  },
+  "tests/test_features.py": {
+    "mtime": 1796103799.1228616,
+    "ast_hash": "827181189a3616e7dd585f73c37b6632",
+    "semantic_hash": ""
+  },
+  "reports/phase04/eda_report.md": {
+    "mtime": 1796103651.601359,
+    "ast_hash": "1e1c6f4fa70aeaa9287647d81b4fad21",
+    "semantic_hash": ""
+  },
+  "reports/phase05/feature_analysis_report.md": {
+    "mtime": 1796103946.4304314,
+    "ast_hash": "bb3ec4831e9d7c5cc1c4379db15c3ec1",
+    "semantic_hash": ""
+  },
+  "reports/phase04/eda_charts/01_consumption_over_time.png": {
+    "mtime": 1796103602.8072207,
+    "ast_hash": "9246ef3eaf75884ee0dba293bfd1a912",
+    "semantic_hash": ""
+  },
+  "reports/phase04/eda_charts/02_household_change_2020_2024.png": {
+    "mtime": 1796103603.3133667,
+    "ast_hash": "6d1f2173f87665060a74370038578af6",
+    "semantic_hash": ""
+  },
+  "reports/phase04/eda_charts/03_monthly_profile_by_year.png": {
+    "mtime": 1796103603.7588682,
+    "ast_hash": "8e98a72ebbfc734fcf5c89d324dd18d7",
+    "semantic_hash": ""
+  },
+  "reports/phase04/eda_charts/04_day_of_week.png": {
+    "mtime": 1796103604.154013,
+    "ast_hash": "eb80a205b0edc087248518e0e0782ecf",
+    "semantic_hash": ""
+  },
+  "reports/phase04/eda_charts/05_temperature_vs_consumption.png": {
+    "mtime": 1796103604.7317054,
+    "ast_hash": "94648b48bc92b63c425f1c95de67f922",
+    "semantic_hash": ""
+  },
+  "reports/phase04/eda_charts/06_distributions.png": {
+    "mtime": 1796103605.5311656,
+    "ast_hash": "be43ce184e180cfe65c11d81338db447",
+    "semantic_hash": ""
+  },
+  "reports/phase04/eda_charts/07_autocorrelation.png": {
+    "mtime": 1796103606.220569,
+    "ast_hash": "f544d211e8c7966abec79a47df44318c",
+    "semantic_hash": ""
+  },
+  "reports/phase04/eda_charts/08_rolling_outliers.png": {
+    "mtime": 1796103606.7831142,
+    "ast_hash": "c00f08f2a24e31b18e8959eb32fd452c",
+    "semantic_hash": ""
+  },
+  "reports/phase04/eda_charts/10_quality_flags_over_time.png": {
+    "mtime": 1796103607.5997064,
+    "ast_hash": "73996550926dbf15084cc09e2199f269",
+    "semantic_hash": ""
+  },
+  "reports/phase04/eda_charts/11_correlation_heatmap.png": {
+    "mtime": 1796103608.1259668,
+    "ast_hash": "ca44ca5f1dac85ef3f3b1bec6ed2392c",
+    "semantic_hash": ""
+  },
+  "reports/phase05/figures/permutation_importance.png": {
+    "mtime": 1796103888.5528145,
+    "ast_hash": "4fb3f762188ad3f0dd62ea7c8c4162ae",
     "semantic_hash": ""
   }
 }

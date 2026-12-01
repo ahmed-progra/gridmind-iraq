@@ -1,0 +1,40 @@
+feature,group,unit,description,available_at_forecast,leakage_check,corr_with_target_train,perm_importance_ridge_kwh,perm_importance_boosting_kwh,retained,reason
+lag_1,lag,kWh/day,total consumption 1 day(s) before the target day,yes,uses days <= t-1 only (truncation test),0.577,-0.7,23.4,True,"group needed; importance ridge -0.7, boosting 23.4 kWh"
+lag_2,lag,kWh/day,total consumption 2 day(s) before the target day,yes,uses days <= t-1 only (truncation test),0.552,5.3,-24.5,True,"group needed; importance ridge 5.3, boosting -24.5 kWh"
+lag_3,lag,kWh/day,total consumption 3 day(s) before the target day,yes,uses days <= t-1 only (truncation test),0.708,55.2,100.5,True,"group needed; importance ridge 55.2, boosting 100.5 kWh"
+lag_7,lag,kWh/day,total consumption 7 day(s) before the target day,yes,uses days <= t-1 only (truncation test),0.525,18.8,3.1,True,"group needed; importance ridge 18.8, boosting 3.1 kWh"
+lag_14,lag,kWh/day,total consumption 14 day(s) before the target day,yes,uses days <= t-1 only (truncation test),0.514,2.5,-4.1,True,"group needed; importance ridge 2.5, boosting -4.1 kWh"
+roll_mean_3,rolling,kWh/day,mean of total consumption over the 3 days ending yesterday,yes,uses days <= t-1 only (truncation test),0.725,4.3,13.0,True,"group needed; importance ridge 4.3, boosting 13.0 kWh"
+roll_std_3,rolling,kWh/day,std of total consumption over the 3 days ending yesterday,yes,uses days <= t-1 only (truncation test),0.079,0.1,-4.0,True,"group needed; importance ridge 0.1, boosting -4.0 kWh"
+roll_min_3,rolling,kWh/day,min of total consumption over the 3 days ending yesterday,yes,uses days <= t-1 only (truncation test),0.659,5.5,-1.6,True,"group needed; importance ridge 5.5, boosting -1.6 kWh"
+roll_max_3,rolling,kWh/day,max of total consumption over the 3 days ending yesterday,yes,uses days <= t-1 only (truncation test),0.691,2.0,9.9,True,"group needed; importance ridge 2.0, boosting 9.9 kWh"
+roll_mean_7,rolling,kWh/day,mean of total consumption over the 7 days ending yesterday,yes,uses days <= t-1 only (truncation test),0.73,17.8,44.6,True,"group needed; importance ridge 17.8, boosting 44.6 kWh"
+roll_std_7,rolling,kWh/day,std of total consumption over the 7 days ending yesterday,yes,uses days <= t-1 only (truncation test),0.171,-0.1,5.5,True,"group needed; importance ridge -0.1, boosting 5.5 kWh"
+roll_min_7,rolling,kWh/day,min of total consumption over the 7 days ending yesterday,yes,uses days <= t-1 only (truncation test),0.613,0.9,0.4,True,"group needed; importance ridge 0.9, boosting 0.4 kWh"
+roll_max_7,rolling,kWh/day,max of total consumption over the 7 days ending yesterday,yes,uses days <= t-1 only (truncation test),0.693,3.6,3.5,True,"group needed; importance ridge 3.6, boosting 3.5 kWh"
+roll_mean_14,rolling,kWh/day,mean of total consumption over the 14 days ending yesterday,yes,uses days <= t-1 only (truncation test),0.726,20.2,25.6,True,"group needed; importance ridge 20.2, boosting 25.6 kWh"
+roll_std_14,rolling,kWh/day,std of total consumption over the 14 days ending yesterday,yes,uses days <= t-1 only (truncation test),0.209,-1.6,3.1,True,"group needed; importance ridge -1.6, boosting 3.1 kWh"
+roll_min_14,rolling,kWh/day,min of total consumption over the 14 days ending yesterday,yes,uses days <= t-1 only (truncation test),0.572,3.8,4.8,True,"group needed; importance ridge 3.8, boosting 4.8 kWh"
+roll_max_14,rolling,kWh/day,max of total consumption over the 14 days ending yesterday,yes,uses days <= t-1 only (truncation test),0.676,2.9,0.4,True,"group needed; importance ridge 2.9, boosting 0.4 kWh"
+roll_mean_28,rolling,kWh/day,mean of total consumption over the 28 days ending yesterday,yes,uses days <= t-1 only (truncation test),0.704,15.2,-6.9,True,"group needed; importance ridge 15.2, boosting -6.9 kWh"
+roll_std_28,rolling,kWh/day,std of total consumption over the 28 days ending yesterday,yes,uses days <= t-1 only (truncation test),0.291,0.2,1.3,True,"group needed; importance ridge 0.2, boosting 1.3 kWh"
+roll_min_28,rolling,kWh/day,min of total consumption over the 28 days ending yesterday,yes,uses days <= t-1 only (truncation test),0.49,-0.1,0.8,True,"group needed; importance ridge -0.1, boosting 0.8 kWh"
+roll_max_28,rolling,kWh/day,max of total consumption over the 28 days ending yesterday,yes,uses days <= t-1 only (truncation test),0.667,7.5,75.4,True,"group needed; importance ridge 7.5, boosting 75.4 kWh"
+roll_mean_91,rolling,kWh/day,mean over the 91 days ending yesterday (recent level),yes,uses days <= t-1 only (truncation test),0.55,26.7,-9.9,True,"group needed; importance ridge 26.7, boosting -9.9 kWh"
+lag_365,lag,kWh/day,total consumption 365 days before (optional; costs a year of history),yes,uses days <= t-1 only (truncation test),,,,False,"MAE change with lag_365: ridge 0.77%, boosting -0.47%"
+day_of_week,calendar,0=Mon..6=Sun,weekday of the target day,yes,known in advance,0.02,-0.3,4.3,True,"group needed; importance ridge -0.3, boosting 4.3 kWh"
+is_friday,calendar,0/1,target day is Friday (Iraq's weekend day),yes,known in advance,0.108,12.2,16.4,True,"group needed; importance ridge 12.2, boosting 16.4 kWh"
+month,calendar,1-12,month of the target day,yes,known in advance,-0.307,-0.1,-2.1,False,no positive permutation importance in either model
+doy_sin_1,calendar,-1..1,sin(2*pi*day_of_year/365.25): annual cycle,yes,known in advance,0.344,2.1,-0.3,True,"group needed; importance ridge 2.1, boosting -0.3 kWh"
+doy_cos_1,calendar,-1..1,cos(2*pi*day_of_year/365.25): annual cycle,yes,known in advance,0.341,0.2,2.6,True,"group needed; importance ridge 0.2, boosting 2.6 kWh"
+doy_sin_2,calendar,-1..1,sin(4*pi*day_of_year/365.25): half-year cycle,yes,known in advance,0.084,0.1,-0.6,True,"group needed; importance ridge 0.1, boosting -0.6 kWh"
+doy_cos_2,calendar,-1..1,cos(4*pi*day_of_year/365.25): half-year cycle,yes,known in advance,0.095,-0.7,1.8,True,"group needed; importance ridge -0.7, boosting 1.8 kWh"
+wx_tmean_c,weather_same_day,degC,ERA5-Land mean temperature of the target day,only with a weather forecast,"day-t weather: exogenous, needs a forecast at deployment",-0.473,4.2,2.4,True,"group needed; importance ridge 4.2, boosting 2.4 kWh"
+wx_tmax_c,weather_same_day,degC,ERA5-Land max temperature of the target day,only with a weather forecast,"day-t weather: exogenous, needs a forecast at deployment",-0.469,3.5,2.0,False,near-copy (|r|>0.98) of the more important wx_tmean_c
+wx_tmin_c,weather_same_day,degC,ERA5-Land min temperature of the target day,only with a weather forecast,"day-t weather: exogenous, needs a forecast at deployment",-0.465,-0.0,-1.7,False,no positive permutation importance in either model
+wx_rh_mean_pct,weather_same_day,%,ERA5-Land mean relative humidity of the target day,only with a weather forecast,"day-t weather: exogenous, needs a forecast at deployment",0.482,6.8,21.4,True,"group needed; importance ridge 6.8, boosting 21.4 kWh"
+wx_hdd18,weather_same_day,degC-day,"heating degree-days: max(0, 18 - Tmean) of the target day",only with a weather forecast,"day-t weather: exogenous, needs a forecast at deployment",0.466,0.4,1.3,True,"group needed; importance ridge 0.4, boosting 1.3 kWh"
+wx_cdd24,weather_same_day,degC-day,"cooling degree-days: max(0, Tmean - 24) of the target day",only with a weather forecast,"day-t weather: exogenous, needs a forecast at deployment",-0.367,10.3,-0.2,True,"group needed; importance ridge 10.3, boosting -0.2 kWh"
+wx_tmean_lag1,weather_past,degC,ERA5-Land mean temperature of the day before,yes (observed),uses days <= t-1 only (truncation test),-0.469,0.4,2.6,False,removing the 'weather_past' group did not raise validation MAE by >0.5%
+wx_hdd18_lag1,weather_past,degC-day,heating degree-days of the day before,yes (observed),uses days <= t-1 only (truncation test),0.467,2.1,2.5,False,removing the 'weather_past' group did not raise validation MAE by >0.5%
+wx_tmean_roll7,weather_past,degC,mean temperature over the 7 days ending yesterday,yes (observed),uses days <= t-1 only (truncation test),-0.472,13.7,-4.6,False,removing the 'weather_past' group did not raise validation MAE by >0.5%
