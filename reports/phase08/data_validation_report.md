@@ -3,7 +3,8 @@
 **Project:** GridMind Iraq · **Role:** PERSON 01 · **Date:** 2026-12-01
 **Code:** [`src/data_validation.py`](../../src/data_validation.py) ·
 **Tests:** [`tests/test_data_validation.py`](../../tests/test_data_validation.py) ·
-**Results:** [`validation_results.csv`](validation_results.csv) (one row per check)
+**Results:** [`validation_results.csv`](validation_results.csv) (one row per check) ·
+[`data_quality_report.json`](data_quality_report.json) (summary and QA-flag counts per dataset)
 
 ```powershell
 .venv\Scripts\python src\data_validation.py   # exit code 0 = all pass, 1 = something failed
@@ -12,7 +13,7 @@
 ## 1. Phase status
 
 **Completed.** Every dataset this project outputs is now checked by one reusable
-rule set: **438 checks over 9 datasets plus 5 cross-dataset checks, all passing**.
+rule set: **441 checks over 9 datasets plus 8 cross-dataset checks, all passing**.
 The validator found **two real defects**, both now fixed (§4). The test suite
 (104 passed, 1 skipped) also shows that the validator *fails* on 13 kinds of
 injected faults. This matters: a validator that never fails proves nothing.
@@ -30,7 +31,7 @@ injected faults. This matters: a validator that never fails proves nothing.
 | `forecasting_ready` | 1,904 | 90 | real, derived | pass *(after fix)* |
 | `synthetic_sensor_data` | 87,840 | 43 | **synthetic** | pass |
 | `ett_hourly` | 34,840 | 30 | real (China, CC BY-ND, local only) | pass |
-| cross-dataset | — | 5 | — | pass |
+| cross-dataset | — | 8 | — | pass |
 
 `ett_hourly` is git-ignored because of its licence. On a machine that does not
 have it, the validator reports it as **skipped**, not as passed.
@@ -50,7 +51,8 @@ have it, the validator reports it as **skipped**, not as passed.
 | `leakage` (2) | no `qa_*` column in a model-input table | QA flags leaking into features |
 | `relation` (21) | consistency inside a row or series, e.g. `tmin ≤ tmean ≤ tmax`, hot spot ≥ top oil, `anomaly_label = 1 ⇔ anomaly_type ≠ none`, `lag_1` = previous day's total, splits in time order, `eval_exclude` exactly on the 4 anomalous days | impossible combinations, look-ahead features |
 | `rows` (1) | household attributes = 38 homes | a bad join |
-| `cross` (5) | household sum = daily total (±0.01 kWh); the joined table = its two inputs; forecasting rows = engineered rows; forecasting dtypes = `forecasting_schema.json`; split boundaries and counts = `temporal_split_config.json` | outputs drifting apart, or out of step with their documented contract |
+| `cross` (8) | household sum = daily total (±0.01 kWh); the joined table = its two inputs; forecasting rows = engineered rows; forecasting dtypes = `forecasting_schema.json`; split boundaries and counts = `temporal_split_config.json` | outputs drifting apart, or out of step with their documented contract |
+| geography (3 of the 8 cross checks) | the ERA5 grid cell, NASA POWER point and GHCNh station are each within 25 km of Erbil (36.19 N 44.01 E): 1.4 / 0.0 / 6.8 km | weather pulled for the wrong place |
 
 **Every numeric column must match a unit rule, or the check `rule` fails.** A new
 column cannot slip through without someone deciding its valid range.
@@ -126,3 +128,6 @@ hot summer; physical limits only fail on data that cannot be right.
 - a data dictionary for every output;
 - a handoff guide for PERSON 02 and PERSON 03 (what to load, which columns, which caveats);
 - a limitations page that the competition demo can cite.
+
+*Updated in Phase 09: geographic consistency checks (the master prompt's Phase 08 list)
+and `data_quality_report.json` added; total now 441 checks.*

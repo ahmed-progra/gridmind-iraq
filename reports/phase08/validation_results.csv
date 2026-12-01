@@ -437,3 +437,6 @@ cross,cross,consumption_weather_daily = clean_consumption + clean_weather,True,0
 cross,cross,forecasting_ready rows = engineered_dataset rows,True,0,35 shared columns
 cross,cross,forecasting_ready dtypes = forecasting_schema.json,True,0,
 cross,cross,splits = temporal_split_config.json,True,0,
+cross,cross,"ERA5-Land grid cell within 25 km of Erbil (36.19, 44.01)",True,0,max 1.4 km
+cross,cross,"NASA POWER point within 25 km of Erbil (36.19, 44.01)",True,0,max 0.0 km
+cross,cross,"GHCNh station within 25 km of Erbil (36.19, 44.01)",True,0,max 6.8 km

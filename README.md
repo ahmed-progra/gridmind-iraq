@@ -10,9 +10,19 @@ PERSON 03 (AI, backend, integration).
 GridMind Iraq is a decision-support system: it does not control the grid, and
 its outputs are observations and predictions, never confirmed faults.
 
-**Status (2026-12-01):** Phases 00–08 done — raw snapshot, research, audit,
-cleaning, EDA, features, synthetic sensor data, forecasting-ready dataset, and
-data validation (438 checks, all passing). Each phase has a report in `reports/phaseNN/`.
+**Status (2026-12-01):** Phases 00–09 done — raw snapshot, research, audit,
+cleaning, EDA, features, synthetic sensor data, forecasting-ready dataset, data
+validation (441 checks, all passing) and handoff documentation. Each phase has a
+report in `reports/phaseNN/`.
+
+## Start here
+
+| Document | For |
+|---|---|
+| [`DATA_HANDOFF.md`](DATA_HANDOFF.md) | PERSON 02 and 03: what to load, KPIs, agent-tool data, **known limitations** |
+| [`DATA_SCHEMA.md`](DATA_SCHEMA.md) | stable paths, keys, time conventions, target, proposed output contracts |
+| [`DATA_DICTIONARY.md`](DATA_DICTIONARY.md) | every column of every output (generated; CSV copy in `data/data_dictionary.csv`) |
+| [`DATA_SOURCES.md`](DATA_SOURCES.md) | origin, URLs, download dates, licences, transformation history |
 
 ## Layout
 
@@ -29,13 +39,13 @@ data/raw/              immutable copies of every source file — never edit
 data/processed/        cleaned outputs of src/cleaning_pipeline.py (rebuildable from raw)
 data/synthetic/        SYNTHETIC transformer sensor data (is_synthetic=1) + generation metadata
 src/                   cleaning_pipeline.py, feature_engineering.py, generate_sensor_data.py,
-                       forecasting_dataset.py (+ shared metrics), data_validation.py
+                       forecasting_dataset.py (+ shared metrics), data_validation.py, data_dictionary.py
 notebooks/             01_data_audit, 02_data_cleaning, 03_eda, 04_feature_engineering (executed)
 scripts/               snapshot_raw_data.py, download_external.py
 tests/                 one test file per pipeline step (pytest)
 reports/phase00/       project inventory + initial technical report
 reports/phase01/       dataset research report, comparison table, source registry
-reports/phase02..08/   audit, cleaning, EDA, features, sensors, forecasting data, validation
+reports/phase02..09/   audit, cleaning, EDA, features, sensors, forecasting data, validation, handoff
 ```
 
 ## Rules
@@ -100,10 +110,12 @@ $env:GRIDMIND_DATA = "C:\path\to\gridmind-iraq\data"
 .venv\Scripts\python src\generate_sensor_data.py
 .venv\Scripts\python src\forecasting_dataset.py
 .venv\Scripts\python src\data_validation.py
+.venv\Scripts\python src\data_dictionary.py
 ```
 
 `data_validation.py` exits with code 1 if any rule fails and writes
-`reports/phase08/validation_results.csv`. Run it after every rebuild.
+`reports/phase08/validation_results.csv` and `data_quality_report.json`. Run it
+after every rebuild, then regenerate the dictionary (a test fails if it is stale).
 
 ## Glossary
 

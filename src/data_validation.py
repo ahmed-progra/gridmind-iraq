@@ -3,7 +3,8 @@ r"""GridMind Iraq - Phase 08 data validation: one reusable rule set for every ou
 Run from the workspace root (no -I: it imports src/feature_engineering.py next to it):
     .venv\Scripts\python src\data_validation.py
 Exit code 0 = every check passed, 1 = at least one failed (usable as a CI gate).
-Writes reports/phase08/validation_results.csv (one row per check).
+Writes reports/phase08/validation_results.csv (one row per check) and
+reports/phase08/data_quality_report.json (summary and QA-flag counts per dataset).
 
 Reuse on new data (e.g. PERSON 03's backend before scoring):
     from data_validation import validate, failures
@@ -32,6 +33,9 @@ from feature_engineering import EVAL_EXCLUDE, FEATURES, SPLITS, TARGET
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "reports" / "phase08" / "validation_results.csv"
+QUALITY = REPORT.with_name("data_quality_report.json")
+STUDY_AREA = (36.19, 44.01)  # Erbil, the point used for every weather request
+MAX_KM = 25
 log = logging.getLogger("validation")
 
 # pattern ("|" = or), low, high, unit. First match wins, so specific patterns come first.
@@ -233,24 +237,54 @@ def cross(data: dict[str, pd.DataFrame]) -> list[dict]:
     check("splits = temporal_split_config.json", [
         (g.date.min(), g.date.max(), len(g), int(g.eval_exclude.eq(0).sum())) != (c["first_day"], c["last_day"], c["days"], c["days_scored"])
         for s, c in cfg.items() for g in [f[f.split == s]]])
+    # geography: every weather series must describe the study area, not another place
+    om = json.loads((ROOT / "data/raw/weather/open_meteo_era5_land_erbil_daily_2020-01-01_2025-06-17.json").read_text(encoding="utf-8"))
+    nasa = pd.read_csv(ROOT / "data/raw/weather/weather_Erbil.csv", encoding="utf-8-sig", usecols=["latitude", "longitude"])
+    gh = pd.concat(pd.read_csv(p, sep="|", usecols=["LATITUDE", "LONGITUDE"]) for p in sorted((ROOT / "data/raw/weather").glob("ghcnh_*.psv")))
+    points = {"ERA5-Land grid cell": [(om["latitude"], om["longitude"])],
+              "NASA POWER point": list(nasa.drop_duplicates().itertuples(index=False)),
+              "GHCNh station": list(gh.drop_duplicates().itertuples(index=False))}
+    for src, pts in points.items():
+        km = [_km(STUDY_AREA, p) for p in pts]
+        check(f"{src} within {MAX_KM} km of Erbil {STUDY_AREA}", [k > MAX_KM for k in km], f"max {max(km):.1f} km")
     return out
+
+
+def _km(a, b) -> float:
+    """Great-circle distance in km (haversine)."""
+    la1, lo1, la2, lo2 = map(np.radians, (*a, *b))
+    h = np.sin((la2 - la1) / 2) ** 2 + np.cos(la1) * np.cos(la2) * np.sin((lo2 - lo1) / 2) ** 2
+    return float(6371 * 2 * np.arcsin(np.sqrt(h)))
 
 
 def failures(results: list[dict]) -> list[dict]:
     return [r for r in results if r["passed"] is False]
 
 
-def run() -> list[dict]:
-    data = {n: load(n) for n in DATASETS}
+def run(data: dict | None = None) -> list[dict]:
+    data = data or {n: load(n) for n in DATASETS}
     results = [r for n in DATASETS for r in validate(n, data[n])]
     return results + cross(data)
 
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO, format="%(levelname)-5s %(message)s")
-    res = pd.DataFrame(run())
+    data = {n: load(n) for n in DATASETS}
+    res = pd.DataFrame(run(data))
     REPORT.parent.mkdir(parents=True, exist_ok=True)
     res.to_csv(REPORT, index=False)
+    summary = {"overall_pass": bool(not res.passed.eq(False).any()), "checks": len(res),
+               "failed": int(res.passed.eq(False).sum()), "skipped": int(res.passed.isna().sum()), "datasets": {}}
+    for name, g in res.groupby("dataset", sort=False):
+        d, spec = data.get(name), DATASETS.get(name, {})
+        summary["datasets"][name] = {
+            "path": spec.get("path"), "provenance": "synthetic" if spec.get("synthetic") else ("real" if spec else None),
+            "rows": None if d is None else len(d), "columns": None if d is None else d.shape[1],
+            "missing_cells": None if d is None else int(d.isna().sum().sum()),
+            "qa_flag_counts": {} if d is None else {c: int(d[c].sum()) for c in d if c.startswith("qa_") or c == "eval_exclude" or c == "anomaly_label"},
+            "checks": len(g), "failed": int(g.passed.eq(False).sum()), "skipped": int(g.passed.isna().sum()),
+            "failed_checks": g[g.passed.eq(False)][["check", "column", "n_bad"]].to_dict("records")}
+    QUALITY.write_text(json.dumps(summary, indent=1), encoding="utf-8")
     for name, g in res.groupby("dataset", sort=False):
         log.info("%-26s %3d checks  %3d failed  %d skipped", name, len(g), int(g.passed.eq(False).sum()), int(g.passed.isna().sum()))
     for r in failures(res.to_dict("records")):

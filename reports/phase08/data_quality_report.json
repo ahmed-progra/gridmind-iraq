@@ -1,0 +1,152 @@
+{
+ "overall_pass": true,
+ "checks": 441,
+ "failed": 0,
+ "skipped": 0,
+ "datasets": {
+  "clean_household_daily": {
+   "path": "data/processed/electricity/clean_household_daily.csv",
+   "provenance": "real",
+   "rows": 259350,
+   "columns": 10,
+   "missing_cells": 183540,
+   "qa_flag_counts": {
+    "qa_zero": 471,
+    "qa_zero_run_7plus": 293,
+    "qa_fill_rule_match": 240,
+    "qa_off_0p002_grid": 2975,
+    "qa_possibly_filled": 3212,
+    "qa_iqr3_high": 497
+   },
+   "checks": 28,
+   "failed": 0,
+   "skipped": 0,
+   "failed_checks": []
+  },
+  "clean_consumption": {
+   "path": "data/processed/electricity/clean_consumption.csv",
+   "provenance": "real",
+   "rows": 1995,
+   "columns": 6,
+   "missing_cells": 0,
+   "qa_flag_counts": {
+    "qa_homes_zero": 471,
+    "qa_homes_possibly_filled": 3212,
+    "qa_homes_iqr3_high": 497
+   },
+   "checks": 19,
+   "failed": 0,
+   "skipped": 0,
+   "failed_checks": []
+  },
+  "household_attributes": {
+   "path": "data/processed/electricity/household_attributes.csv",
+   "provenance": "real",
+   "rows": 38,
+   "columns": 13,
+   "missing_cells": 0,
+   "qa_flag_counts": {},
+   "checks": 32,
+   "failed": 0,
+   "skipped": 0,
+   "failed_checks": []
+  },
+  "clean_weather": {
+   "path": "data/processed/weather/clean_weather.csv",
+   "provenance": "real",
+   "rows": 1995,
+   "columns": 17,
+   "missing_cells": 36,
+   "qa_flag_counts": {
+    "qa_ghcnh_full_day": 1828
+   },
+   "checks": 42,
+   "failed": 0,
+   "skipped": 0,
+   "failed_checks": []
+  },
+  "consumption_weather_daily": {
+   "path": "data/processed/consumption_weather_daily.csv",
+   "provenance": "real",
+   "rows": 1995,
+   "columns": 22,
+   "missing_cells": 36,
+   "qa_flag_counts": {
+    "qa_homes_zero": 471,
+    "qa_homes_possibly_filled": 3212,
+    "qa_homes_iqr3_high": 497,
+    "qa_ghcnh_full_day": 1828
+   },
+   "checks": 52,
+   "failed": 0,
+   "skipped": 0,
+   "failed_checks": []
+  },
+  "engineered_dataset": {
+   "path": "data/processed/features/engineered_dataset.csv",
+   "provenance": "real",
+   "rows": 1995,
+   "columns": 43,
+   "missing_cells": 700,
+   "qa_flag_counts": {
+    "eval_exclude": 4
+   },
+   "checks": 97,
+   "failed": 0,
+   "skipped": 0,
+   "failed_checks": []
+  },
+  "forecasting_ready": {
+   "path": "data/processed/forecasting/forecasting_ready_dataset.csv",
+   "provenance": "real",
+   "rows": 1904,
+   "columns": 39,
+   "missing_cells": 0,
+   "qa_flag_counts": {
+    "eval_exclude": 4
+   },
+   "checks": 90,
+   "failed": 0,
+   "skipped": 0,
+   "failed_checks": []
+  },
+  "synthetic_sensor_data": {
+   "path": "data/synthetic/sensors/synthetic_sensor_data.csv",
+   "provenance": "synthetic",
+   "rows": 87840,
+   "columns": 16,
+   "missing_cells": 0,
+   "qa_flag_counts": {
+    "anomaly_label": 4145
+   },
+   "checks": 43,
+   "failed": 0,
+   "skipped": 0,
+   "failed_checks": []
+  },
+  "ett_hourly": {
+   "path": "data/processed/equipment/ett_hourly.csv",
+   "provenance": "real",
+   "rows": 34840,
+   "columns": 11,
+   "missing_cells": 0,
+   "qa_flag_counts": {},
+   "checks": 30,
+   "failed": 0,
+   "skipped": 0,
+   "failed_checks": []
+  },
+  "cross": {
+   "path": null,
+   "provenance": null,
+   "rows": null,
+   "columns": null,
+   "missing_cells": null,
+   "qa_flag_counts": {},
+   "checks": 8,
+   "failed": 0,
+   "skipped": 0,
+   "failed_checks": []
+  }
+ }
+}
