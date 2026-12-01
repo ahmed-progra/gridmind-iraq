@@ -1,1 +1,13 @@
-{"0": "snapshot_raw_data.py", "1": "test_raw_manifest.py"}
+{
+  "0": "snapshot_raw_data.py",
+  "1": "test_raw_manifest.py",
+  "2": "2. Raw snapshot — `data/raw/` (61 files, 108.1 MB)",
+  "3": "Phase 01 — Dataset Research Report",
+  "4": "cleaning_pipeline.py",
+  "5": "Phase 00 — Initial Technical Report",
+  "6": "Phase 02 — Data Audit Summary",
+  "7": "Phase 03 — Cleaning & Preprocessing Report",
+  "8": "add_household_flags",
+  "9": "GridMind Iraq — Data Layer (PERSON 01)",
+  "10": "download_external.py"
+}

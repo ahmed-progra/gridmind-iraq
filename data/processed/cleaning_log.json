@@ -1,0 +1,112 @@
+{
+ "outputs": {
+  "electricity/clean_household_daily.csv": {
+   "rows": 259350,
+   "columns": [
+    "date",
+    "household_id",
+    "energy_kwh",
+    "qa_zero",
+    "qa_zero_run_7plus",
+    "qa_fill_rule_match",
+    "qa_off_0p002_grid",
+    "qa_possibly_filled",
+    "qa_iqr3_high",
+    "eshed_house"
+   ]
+  },
+  "electricity/clean_consumption.csv": {
+   "rows": 1995,
+   "columns": [
+    "date",
+    "total_kwh",
+    "homes",
+    "qa_homes_zero",
+    "qa_homes_possibly_filled",
+    "qa_homes_iqr3_high"
+   ]
+  },
+  "electricity/household_attributes.csv": {
+   "rows": 38,
+   "columns": [
+    "household_id",
+    "eshed_house",
+    "agree_pct",
+    "occupancy",
+    "floors",
+    "rooms",
+    "windows",
+    "window_type",
+    "washing_machine_response",
+    "ac_response",
+    "fan_response",
+    "microwave_response",
+    "tv_response"
+   ]
+  },
+  "weather/clean_weather.csv": {
+   "rows": 1995,
+   "columns": [
+    "date",
+    "era5_tmax_c",
+    "era5_tmin_c",
+    "era5_tmean_c",
+    "era5_rh_mean_pct",
+    "era5_rh_max_pct",
+    "era5_rh_min_pct",
+    "era5_dewpoint_c",
+    "nasa_tmean_c",
+    "nasa_rh_pct",
+    "nasa_solar_kwh_m2_day",
+    "ghcnh_tmean_c",
+    "ghcnh_tmax_c",
+    "ghcnh_tmin_c",
+    "ghcnh_rh_mean_pct",
+    "ghcnh_reports",
+    "qa_ghcnh_full_day"
+   ]
+  },
+  "consumption_weather_daily.csv": {
+   "rows": 1995,
+   "columns": [
+    "date",
+    "total_kwh",
+    "homes",
+    "qa_homes_zero",
+    "qa_homes_possibly_filled",
+    "qa_homes_iqr3_high",
+    "era5_tmax_c",
+    "era5_tmin_c",
+    "era5_tmean_c",
+    "era5_rh_mean_pct",
+    "era5_rh_max_pct",
+    "era5_rh_min_pct",
+    "era5_dewpoint_c",
+    "nasa_tmean_c",
+    "nasa_rh_pct",
+    "nasa_solar_kwh_m2_day",
+    "ghcnh_tmean_c",
+    "ghcnh_tmax_c",
+    "ghcnh_tmin_c",
+    "ghcnh_rh_mean_pct",
+    "ghcnh_reports",
+    "qa_ghcnh_full_day"
+   ]
+  }
+ },
+ "household_flag_counts": {
+  "qa_zero": 471,
+  "qa_zero_run_7plus": 293,
+  "qa_fill_rule_match": 240,
+  "qa_off_0p002_grid": 2975,
+  "qa_possibly_filled": 3212,
+  "qa_iqr3_high": 497
+ },
+ "rows_removed": 0,
+ "values_changed": 0,
+ "join_rows_before_after": [
+  1995,
+  1995
+ ],
+ "ghcnh_full_days": 1828
+}

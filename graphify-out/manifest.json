@@ -5,8 +5,83 @@
     "semantic_hash": "8fe55a6b431a07939b8d4e5b95151b7b"
   },
   "tests/test_raw_manifest.py": {
-    "mtime": 1796067959.880881,
-    "ast_hash": "e7c6c9c909009012b9dbab5b0fbc97fa",
-    "semantic_hash": "e7c6c9c909009012b9dbab5b0fbc97fa"
+    "mtime": 1796102232.7037535,
+    "ast_hash": "f48b86944ff5cccb8e78f62943006017",
+    "semantic_hash": ""
+  },
+  "reports/phase01/dataset_sources.json": {
+    "mtime": 1796101622.2068539,
+    "ast_hash": "1b51ca66dbc829d2e7f1e2a8af2c558a",
+    "semantic_hash": ""
+  },
+  "reports/phase02/data_quality_report.json": {
+    "mtime": 1796102889.753753,
+    "ast_hash": "ab485fa207809c8fa3bb6b1ae2a82ffb",
+    "semantic_hash": ""
+  },
+  "reports/phase02/dataset_schema.json": {
+    "mtime": 1796102889.8961682,
+    "ast_hash": "5413b6ffbb33e32a3f352cd17235147c",
+    "semantic_hash": ""
+  },
+  "scripts/download_external.py": {
+    "mtime": 1796102218.4304318,
+    "ast_hash": "a3b27e098fd77e0617dab1b9d1ceff3e",
+    "semantic_hash": ""
+  },
+  "src/cleaning_pipeline.py": {
+    "mtime": 1796103064.3818052,
+    "ast_hash": "c1c40e5ca9aa54a01abd4bf49f7408ac",
+    "semantic_hash": ""
+  },
+  "tests/test_cleaning.py": {
+    "mtime": 1796103125.3049006,
+    "ast_hash": "8787bd6bbbf1d68e01671acc72bcdc81",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1796103201.3355277,
+    "ast_hash": "c52971dd2cb3165ac5c847accfe70028",
+    "semantic_hash": ""
+  },
+  "reports/phase00/initial_technical_report.md": {
+    "mtime": 1796068791.52397,
+    "ast_hash": "5572fad2b8dca08a81c122a536478996",
+    "semantic_hash": ""
+  },
+  "reports/phase00/project_inventory.md": {
+    "mtime": 1796068694.0406916,
+    "ast_hash": "bf2df2c199f043a1eaf206c61197aa34",
+    "semantic_hash": ""
+  },
+  "reports/phase01/dataset_research_report.md": {
+    "mtime": 1796102330.3600507,
+    "ast_hash": "80e80c002548838d918697f7430ecaaa",
+    "semantic_hash": ""
+  },
+  "reports/phase02/data_audit_summary.md": {
+    "mtime": 1796102937.8467033,
+    "ast_hash": "022cd8b9dbe2fe7b9fc74e476df5d8de",
+    "semantic_hash": ""
+  },
+  "reports/phase03/cleaning_report.md": {
+    "mtime": 1796103200.871349,
+    "ast_hash": "3439a0ce794297740f1936220931d3e7",
+    "semantic_hash": ""
+  },
+  "requirements.txt": {
+    "mtime": 1796068692.3751912,
+    "ast_hash": "227984317387818f61b7d459be03a56f",
+    "semantic_hash": ""
+  },
+  "reports/phase02/figures/erbil_daily_total.png": {
+    "mtime": 1796102877.5769095,
+    "ast_hash": "f87b3c39e6dc3dabfd36d9dae0a8949b",
+    "semantic_hash": ""
+  },
+  "reports/phase02/figures/weather_sources_2023.png": {
+    "mtime": 1796102881.173424,
+    "ast_hash": "914039171f68b622fe71c0548c47e9f2",
+    "semantic_hash": ""
   }
 }
