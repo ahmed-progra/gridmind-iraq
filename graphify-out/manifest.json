@@ -1,0 +1,12 @@
+{
+  "scripts/snapshot_raw_data.py": {
+    "mtime": 1796067959.2760801,
+    "ast_hash": "8fe55a6b431a07939b8d4e5b95151b7b",
+    "semantic_hash": "8fe55a6b431a07939b8d4e5b95151b7b"
+  },
+  "tests/test_raw_manifest.py": {
+    "mtime": 1796067959.880881,
+    "ast_hash": "e7c6c9c909009012b9dbab5b0fbc97fa",
+    "semantic_hash": "e7c6c9c909009012b9dbab5b0fbc97fa"
+  }
+}

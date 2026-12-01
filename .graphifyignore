@@ -1,0 +1,4 @@
+# Map code and reports only; raw data is large and described by data/raw/raw_manifest.csv
+data/
+.venv/
+graphify-out/

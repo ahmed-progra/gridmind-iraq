@@ -1,0 +1,86 @@
+{
+  "communities": {
+    "0": [
+      "scripts_snapshot_raw_data",
+      "scripts_snapshot_raw_data_csv_shape",
+      "scripts_snapshot_raw_data_main",
+      "scripts_snapshot_raw_data_py_path",
+      "scripts_snapshot_raw_data_rationale_1",
+      "scripts_snapshot_raw_data_rationale_105",
+      "scripts_snapshot_raw_data_sha256",
+      "scripts_snapshot_raw_data_snapshot"
+    ],
+    "1": [
+      "tests_test_raw_manifest",
+      "tests_test_raw_manifest_py_path",
+      "tests_test_raw_manifest_rationale_1",
+      "tests_test_raw_manifest_sha256",
+      "tests_test_raw_manifest_test_matches_prototype_pins",
+      "tests_test_raw_manifest_test_raw_file_unchanged"
+    ]
+  },
+  "cohesion": {
+    "0": 0.42857142857142855,
+    "1": 0.4666666666666667
+  },
+  "gods": [
+    {
+      "id": "scripts_snapshot_raw_data_snapshot",
+      "label": "snapshot()",
+      "degree": 5
+    },
+    {
+      "id": "scripts_snapshot_raw_data_csv_shape",
+      "label": "csv_shape()",
+      "degree": 4
+    },
+    {
+      "id": "scripts_snapshot_raw_data_sha256",
+      "label": "sha256()",
+      "degree": 3
+    },
+    {
+      "id": "tests_test_raw_manifest_sha256",
+      "label": "sha256()",
+      "degree": 3
+    },
+    {
+      "id": "scripts_snapshot_raw_data_main",
+      "label": "main()",
+      "degree": 2
+    },
+    {
+      "id": "tests_test_raw_manifest_test_raw_file_unchanged",
+      "label": "test_raw_file_unchanged()",
+      "degree": 2
+    },
+    {
+      "id": "tests_test_raw_manifest_test_matches_prototype_pins",
+      "label": "test_matches_prototype_pins()",
+      "degree": 2
+    },
+    {
+      "id": "scripts_snapshot_raw_data_rationale_1",
+      "label": "r\"\"\"Snapshot GridMind Iraq raw data into data/raw/ and write a SHA-256 manifest.",
+      "degree": 1
+    },
+    {
+      "id": "scripts_snapshot_raw_data_rationale_105",
+      "label": "(data rows, columns) for a CSV file; blanks for any other file type.",
+      "degree": 1
+    },
+    {
+      "id": "tests_test_raw_manifest_rationale_1",
+      "label": "Raw data must never change.  1. Every file in data/raw/raw_manifest.csv still ha",
+      "degree": 1
+    }
+  ],
+  "surprises": [],
+  "questions": [
+    {
+      "type": "no_signal",
+      "question": null,
+      "why": "Not enough signal to generate questions. This usually means the corpus has no AMBIGUOUS edges, no bridge nodes, no INFERRED relationships, and all communities are tightly cohesive. Add more files or run with --mode deep to extract richer edges."
+    }
+  ]
+}

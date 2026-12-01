@@ -3,6 +3,8 @@
 __pycache__/
 .pytest_cache/
 .ipynb_checkpoints/
+graphify-out/cache/
+graphify-out/cost.json
 
 # Original source downloads (up to 62 MB each). Kept out of git: they are
 # fingerprinted in data/raw/raw_manifest.csv and restored with
