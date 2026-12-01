@@ -93,7 +93,8 @@ A model is only useful if it beats simple rules on the same days and horizon.
 | **mean of the last 7 days (`baseline_mean7`)** | **383.4** | **490.7** | **14.57%** | **13.59%** | 0% |
 
 `baseline_mean7` is the reference every model must beat. For context, the
-Phase 05 ridge model reached MAE 357.1 on the same days (skill +6.9%).
+Phase 05 ridge model on this table's 32 features reaches MAE 357.3 on the same days
+(skill +6.8%; 357.1 with all 39 features, re-checked in Phase 11).
 A historical-average baseline was rejected: with a 27% decline, the all-time
 average is biased high.
 

@@ -10,10 +10,10 @@ PERSON 03 (AI, backend, integration).
 GridMind Iraq is a decision-support system: it does not control the grid, and
 its outputs are observations and predictions, never confirmed faults.
 
-**Status (2026-12-01):** Phases 00–10 done — raw snapshot, research, audit,
+**Status (2026-12-01):** Phases 00–11 done — raw snapshot, research, audit,
 cleaning, EDA, features, synthetic sensor data, forecasting-ready dataset, data
-validation (441 checks, all passing), handoff documentation and the one-command
-pipeline. Each phase has a report in `reports/phaseNN/`.
+validation (441 checks, all passing), handoff documentation, the one-command
+pipeline and the final review. Each phase has a report in `reports/phaseNN/`.
 
 ```powershell
 .venv\Scripts\python src\data_pipeline.py     # rebuild, validate, document and version every output (~5 s)
@@ -27,6 +27,7 @@ pipeline. Each phase has a report in `reports/phaseNN/`.
 | [`DATA_SCHEMA.md`](DATA_SCHEMA.md) | stable paths, keys, time conventions, target, proposed output contracts |
 | [`DATA_DICTIONARY.md`](DATA_DICTIONARY.md) | every column of every output (generated; CSV copy in `data/data_dictionary.csv`) |
 | [`DATA_SOURCES.md`](DATA_SOURCES.md) | origin, URLs, download dates, licences, transformation history |
+| [`reports/phase11/`](reports/phase11/) | final data report, competition presentation, judges' Q&A, project checklist |
 | [`pipeline_documentation.md`](pipeline_documentation.md) | how the pipeline runs, its steps, errors, reproducibility, how to change it |
 
 ## Layout
@@ -54,7 +55,8 @@ scripts/               snapshot_raw_data.py, download_external.py
 tests/                 one test file per pipeline step (pytest)
 reports/phase00/       project inventory + initial technical report
 reports/phase01/       dataset research report, comparison table, source registry
-reports/phase02..09/   audit, cleaning, EDA, features, sensors, forecasting data, validation, handoff
+reports/phase02..11/   audit, cleaning, EDA, features, sensors, forecasting data, validation, handoff,
+                       pipeline, final review
 ```
 
 ## Rules

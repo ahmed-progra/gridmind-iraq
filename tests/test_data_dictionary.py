@@ -21,5 +21,5 @@ def test_every_column_documented() -> None:
 
 def test_committed_dictionary_is_current() -> None:
     if dd.load("ett_hourly") is None:
-        pytest.skip("ett_hourly is local only; its row count differs on this machine")
+        pytest.skip("ett_hourly.csv is local only and not built yet: run src/data_pipeline.py first")
     assert dd.MD.read_text(encoding="utf-8") == TEXT, "run: python src/data_dictionary.py"

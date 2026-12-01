@@ -47,7 +47,9 @@ print(evaluate(val[TARGET], val.baseline_mean7))   # MAE 383.4 kWh, WAPE 13.59 %
   1. select on validation;
   2. refit on train + validation;
   3. score test once;
-  4. also report a monthly expanding-window test.
+  4. also report a monthly expanding-window test;
+  5. also report the test score without the 9 days that
+     `forecasting_dataset.sensitivity_mask(df)` flags (§3, item 3).
   Always report `skill_vs_reference_pct` against `baseline_mean7`.
 - **Level shift:** the train mean (3,284 kWh) is 14% above validation
   (2,820 kWh). Models must follow the recent level.
@@ -162,10 +164,24 @@ plot `actual_kwh`, `forecast_kwh`, the interval (if present) **and
 2. **Metered ≠ needed.** Summer use is low because cooling partly runs on
    private generators and supply is rationed. The data show grid consumption,
    not true demand.
-3. **Possible publisher smoothing.** 3,212 household-days (1.2%) look computed
-   rather than metered. Meters followed a 3-day reading cycle in 2020–2023, so
-   some day-to-day noise is reading artefact. The authors' "~2% filled" claim
-   could not be reproduced.
+3. **Publisher-computed readings, with a small residual leak.** 3,212
+   household-days (1.2%) look computed rather than metered. The authors' "~2%
+   filled" claim could not be reproduced. Meters followed a 3-day reading cycle
+   in 2020–2023, so some day-to-day noise is reading artefact.
+   - The Phase 11 review found that 14% of the computed values equal the mean
+     of the day before and the day after. They use the *next* day, so the
+     following target day's `lag_1` carries a little future information.
+   - **Measured size:** next-day interpolations make up 0.05% of yesterday's
+     total in train, 0.40% in validation and 0.63% in test, on average. That is
+     at most ~9 kWh/day of forward information on average, against an MAE near
+     380 kWh. On single days, though, up to 22.5% of yesterday's total is
+     interpolated.
+   - **Handling:** our own features add no leakage (verified by perturbation;
+     see `reports/phase11/final_data_report.md`). This inherited effect cannot
+     be undone without the raw meter logs, so report test scores with and
+     without the 9 test days `sensitivity_mask` flags. They were not removed
+     from the test set: dropping test days after looking at them would be
+     cherry-picking.
 4. **Structural decline.** Consumption fell ~27% from 2020 to 2025, in 117 of
    130 homes. The test period differs from training. Long-horizon extrapolation
    is unsafe.

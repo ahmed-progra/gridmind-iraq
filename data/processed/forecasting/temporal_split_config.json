@@ -9,21 +9,24 @@
    "last_day": "2022-12-31",
    "days": 1005,
    "days_scored": 1005,
-   "target_mean_kwh": 3284.3
+   "target_mean_kwh": 3284.3,
+   "sensitivity_days": 20
   },
   "validation": {
    "first_day": "2023-01-01",
    "last_day": "2023-12-31",
    "days": 365,
    "days_scored": 365,
-   "target_mean_kwh": 2820.3
+   "target_mean_kwh": 2820.3,
+   "sensitivity_days": 0
   },
   "test": {
    "first_day": "2024-01-01",
    "last_day": "2025-06-17",
    "days": 534,
    "days_scored": 530,
-   "target_mean_kwh": 2738.9
+   "target_mean_kwh": 2738.9,
+   "sensitivity_days": 9
   }
  },
  "eval_exclude": {
@@ -41,7 +44,8 @@
   "model_selection": "fit on train, compare on validation only",
   "final_fit": "refit the chosen configuration on train + validation",
   "test": "score once on test (days_scored rows); for realism also report an expanding-window evaluation that refits monthly using only data before each month",
-  "report": "every model alongside baseline_mean7, with skill_vs_reference_pct"
+  "report": "every model alongside baseline_mean7, with skill_vs_reference_pct",
+  "sensitivity": "also report test scores without the sensitivity_days, where forecasting_dataset.sensitivity_mask() is True: the target day or the day before has >= 5 homes with publisher-computed readings, some of which interpolate the next day and so leak a little future information into lag features (Phase 11 review)"
  },
  "household_holdout": "not applicable: the target is the aggregate of all 130 homes, so only future-period evaluation is meaningful"
 }

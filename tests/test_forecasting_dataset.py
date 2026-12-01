@@ -42,3 +42,11 @@ def test_metrics_on_a_hand_checked_example() -> None:
     assert m["MAPE_pct"] == 10 and m["WAPE_pct"] == 10 and m["skill_vs_reference_pct"] == 70
     with pytest.raises(AssertionError):
         fd.mape([0, 1], [1, 1])
+
+
+def test_sensitivity_mask_marks_publisher_computed_days() -> None:
+    m = pd.Series(fd.sensitivity_mask(READY).to_numpy(), index=READY.date)
+    assert m.dtype == bool and len(m) == len(READY)
+    assert m.groupby(READY.split.to_numpy()).sum().to_dict() == {"test": 9, "train": 20, "validation": 0}
+    # 2024-11-30: 36.7% of the total is publisher-computed; it taints that day and the next day's lag_1
+    assert m["2024-11-30"] and m["2024-12-01"] and not m["2024-12-02"]

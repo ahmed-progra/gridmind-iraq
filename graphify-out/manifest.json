@@ -15,12 +15,12 @@
     "semantic_hash": ""
   },
   "reports/phase02/data_quality_report.json": {
-    "mtime": 1796102889.753753,
+    "mtime": 1796111408.1250558,
     "ast_hash": "ab485fa207809c8fa3bb6b1ae2a82ffb",
     "semantic_hash": ""
   },
   "reports/phase02/dataset_schema.json": {
-    "mtime": 1796102889.8961682,
+    "mtime": 1796111408.163006,
     "ast_hash": "5413b6ffbb33e32a3f352cd17235147c",
     "semantic_hash": ""
   },
@@ -35,8 +35,8 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796110713.3906963,
-    "ast_hash": "269ce80f696b5890bebbbfc80acdf51a",
+    "mtime": 1796129801.6755724,
+    "ast_hash": "b3e53a1a6d7958be3be658966de2ed67",
     "semantic_hash": ""
   },
   "reports/phase00/initial_technical_report.md": {
@@ -70,22 +70,22 @@
     "semantic_hash": ""
   },
   "reports/phase02/figures/erbil_daily_total.png": {
-    "mtime": 1796102877.5769095,
+    "mtime": 1796111405.4249425,
     "ast_hash": "f87b3c39e6dc3dabfd36d9dae0a8949b",
     "semantic_hash": ""
   },
   "reports/phase02/figures/weather_sources_2023.png": {
-    "mtime": 1796102881.173424,
+    "mtime": 1796111406.3199782,
     "ast_hash": "914039171f68b622fe71c0548c47e9f2",
     "semantic_hash": ""
   },
   "reports/phase04/eda_findings.json": {
-    "mtime": 1796103608.889326,
+    "mtime": 1796111421.2672093,
     "ast_hash": "7e8053d315650dd976fdff178b52cee1",
     "semantic_hash": ""
   },
   "reports/phase05/feature_findings.json": {
-    "mtime": 1796103895.951723,
+    "mtime": 1796111308.9938433,
     "ast_hash": "c9cf4a321df5bee07b9f6e5aa7b0aa44",
     "semantic_hash": ""
   },
@@ -110,57 +110,57 @@
     "semantic_hash": ""
   },
   "reports/phase04/eda_charts/01_consumption_over_time.png": {
-    "mtime": 1796103602.8072207,
+    "mtime": 1796111416.6696835,
     "ast_hash": "9246ef3eaf75884ee0dba293bfd1a912",
     "semantic_hash": ""
   },
   "reports/phase04/eda_charts/02_household_change_2020_2024.png": {
-    "mtime": 1796103603.3133667,
+    "mtime": 1796111417.058992,
     "ast_hash": "6d1f2173f87665060a74370038578af6",
     "semantic_hash": ""
   },
   "reports/phase04/eda_charts/03_monthly_profile_by_year.png": {
-    "mtime": 1796103603.7588682,
+    "mtime": 1796111417.3850508,
     "ast_hash": "8e98a72ebbfc734fcf5c89d324dd18d7",
     "semantic_hash": ""
   },
   "reports/phase04/eda_charts/04_day_of_week.png": {
-    "mtime": 1796103604.154013,
+    "mtime": 1796111417.685588,
     "ast_hash": "eb80a205b0edc087248518e0e0782ecf",
     "semantic_hash": ""
   },
   "reports/phase04/eda_charts/05_temperature_vs_consumption.png": {
-    "mtime": 1796103604.7317054,
+    "mtime": 1796111418.1079464,
     "ast_hash": "94648b48bc92b63c425f1c95de67f922",
     "semantic_hash": ""
   },
   "reports/phase04/eda_charts/06_distributions.png": {
-    "mtime": 1796103605.5311656,
+    "mtime": 1796111418.6862812,
     "ast_hash": "be43ce184e180cfe65c11d81338db447",
     "semantic_hash": ""
   },
   "reports/phase04/eda_charts/07_autocorrelation.png": {
-    "mtime": 1796103606.220569,
+    "mtime": 1796111419.1814308,
     "ast_hash": "f544d211e8c7966abec79a47df44318c",
     "semantic_hash": ""
   },
   "reports/phase04/eda_charts/08_rolling_outliers.png": {
-    "mtime": 1796103606.7831142,
+    "mtime": 1796111419.5862262,
     "ast_hash": "c00f08f2a24e31b18e8959eb32fd452c",
     "semantic_hash": ""
   },
   "reports/phase04/eda_charts/10_quality_flags_over_time.png": {
-    "mtime": 1796103607.5997064,
+    "mtime": 1796111420.3389845,
     "ast_hash": "73996550926dbf15084cc09e2199f269",
     "semantic_hash": ""
   },
   "reports/phase04/eda_charts/11_correlation_heatmap.png": {
-    "mtime": 1796103608.1259668,
+    "mtime": 1796111420.6975257,
     "ast_hash": "ca44ca5f1dac85ef3f3b1bec6ed2392c",
     "semantic_hash": ""
   },
   "reports/phase05/figures/permutation_importance.png": {
-    "mtime": 1796103888.5528145,
+    "mtime": 1796111303.4877808,
     "ast_hash": "4fb3f762188ad3f0dd62ea7c8c4162ae",
     "semantic_hash": ""
   },
@@ -195,18 +195,18 @@
     "semantic_hash": ""
   },
   "src/forecasting_dataset.py": {
-    "mtime": 1796110312.7133472,
-    "ast_hash": "2c89284fd3829f9f60502bbd7213df7b",
+    "mtime": 1796111489.5609846,
+    "ast_hash": "54c0cdb02a65384844008fd2b27bc131",
     "semantic_hash": ""
   },
   "tests/test_forecasting_dataset.py": {
-    "mtime": 1796104416.5592985,
-    "ast_hash": "50ba019c5e53a578b767fb8375c4140c",
+    "mtime": 1796111501.4279108,
+    "ast_hash": "c4a409362cfbe43b55dcbde78be29050",
     "semantic_hash": ""
   },
   "reports/phase07/forecasting_data_report.md": {
-    "mtime": 1796104454.5534031,
-    "ast_hash": "5c209e43ca66319e086ebae39a1693c4",
+    "mtime": 1796111508.7283378,
+    "ast_hash": "a502319da227ecca93660b3bb39012a4",
     "semantic_hash": ""
   },
   "src/data_validation.py": {
@@ -219,13 +219,8 @@
     "ast_hash": "ada19ed1e2513a92ae8fa7400d8dfaa2",
     "semantic_hash": ""
   },
-  "reports/phase08/data_validation_report.md": {
-    "mtime": 1796110322.1879354,
-    "ast_hash": "9869895311a70d66df381a52486d225a",
-    "semantic_hash": ""
-  },
   "reports/phase08/data_quality_report.json": {
-    "mtime": 1796110762.8831642,
+    "mtime": 1796129811.4806254,
     "ast_hash": "d0b4f9171dfe9a93ba77338694b90af7",
     "semantic_hash": ""
   },
@@ -235,23 +230,23 @@
     "semantic_hash": ""
   },
   "tests/test_data_dictionary.py": {
-    "mtime": 1796109046.0682125,
-    "ast_hash": "ae0efe62476bb349e2c97af120ba3cdf",
+    "mtime": 1796111508.6161363,
+    "ast_hash": "0a61718c0c055149ee10310aa2296ad9",
     "semantic_hash": ""
   },
   "DATA_DICTIONARY.md": {
-    "mtime": 1796110763.0827093,
+    "mtime": 1796129811.7870395,
     "ast_hash": "1b1e127cb2285ddfdd369bc9d1c14be7",
     "semantic_hash": ""
   },
   "DATA_HANDOFF.md": {
-    "mtime": 1796110713.3969545,
-    "ast_hash": "cc62125920b0f28a71b0ed7b67e2cc60",
+    "mtime": 1796111540.533875,
+    "ast_hash": "fca31df0b1eb64b44b66a3a8d7ec7880",
     "semantic_hash": ""
   },
   "DATA_SCHEMA.md": {
-    "mtime": 1796110713.3979924,
-    "ast_hash": "0dc87358de0d5d3998f42f7938194fa8",
+    "mtime": 1796111532.163791,
+    "ast_hash": "111737fc91ebe2000c0536d5e4ae77da",
     "semantic_hash": ""
   },
   "DATA_SOURCES.md": {
@@ -274,19 +269,44 @@
     "ast_hash": "982fb4e3c5db7a1496d87007ef3b4a45",
     "semantic_hash": ""
   },
-  "tests/test_pipeline.py": {
-    "mtime": 1796110600.375172,
-    "ast_hash": "12b612fea1dbf9bea30ba9ab41686ecf",
-    "semantic_hash": ""
-  },
   "pipeline_documentation.md": {
     "mtime": 1796110676.5231159,
     "ast_hash": "5a65f6412a5b188836960024df689f82",
     "semantic_hash": ""
   },
   "reports/phase10/pipeline_report.md": {
-    "mtime": 1796110751.0000994,
-    "ast_hash": "29e889de83cf627b0a95b1b4878ad573",
+    "mtime": 1796111508.4911585,
+    "ast_hash": "750f7ee82e521b5c705a25e8b214bb75",
+    "semantic_hash": ""
+  },
+  "tests/test_data_pipeline.py": {
+    "mtime": 1796110600.375172,
+    "ast_hash": "12b612fea1dbf9bea30ba9ab41686ecf",
+    "semantic_hash": ""
+  },
+  "reports/phase08/validation_report.md": {
+    "mtime": 1796110322.1879354,
+    "ast_hash": "9869895311a70d66df381a52486d225a",
+    "semantic_hash": ""
+  },
+  "reports/phase11/competition_data_presentation.md": {
+    "mtime": 1796129742.3945231,
+    "ast_hash": "4edc07d0bf9aa59b11c0ae758b77347d",
+    "semantic_hash": ""
+  },
+  "reports/phase11/final_data_report.md": {
+    "mtime": 1796111670.7336342,
+    "ast_hash": "e991afc5fae2e4abfd20467087dd1b82",
+    "semantic_hash": ""
+  },
+  "reports/phase11/final_project_data_checklist.md": {
+    "mtime": 1796129790.877267,
+    "ast_hash": "10cbcc68e78851ac342a171d6d6d742a",
+    "semantic_hash": ""
+  },
+  "reports/phase11/technical_qa.md": {
+    "mtime": 1796129709.502478,
+    "ast_hash": "37aebe1c019a042d64ec24f4aca8f7c4",
     "semantic_hash": ""
   }
 }

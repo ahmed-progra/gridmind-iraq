@@ -2,7 +2,7 @@
 
 **Project:** GridMind Iraq · **Role:** PERSON 01 · **Date:** 2026-12-01
 **Code:** [`src/data_pipeline.py`](../../src/data_pipeline.py) ·
-**Tests:** [`tests/test_pipeline.py`](../../tests/test_pipeline.py) ·
+**Tests:** [`tests/test_data_pipeline.py`](../../tests/test_data_pipeline.py) ·
 **Docs:** [`pipeline_documentation.md`](../../pipeline_documentation.md)
 
 ```powershell
@@ -35,7 +35,7 @@ and a readable message at the first problem. A full run takes **4.4 s**.
    - `manifest` step: writes `data/output_manifest.csv` and logs what changed
      since the previous version;
    - library use: `run_pipeline(start)` and `load(name)` (dates parsed).
-4. **Tests** (`tests/test_pipeline.py`, 5 tests). Failures are injected without
+4. **Tests** (`tests/test_data_pipeline.py`, 5 tests). Failures are injected without
    touching any raw file:
    - a wrong recorded hash and an unrecorded input are both caught;
    - a crashing step stops the run, naming the step;

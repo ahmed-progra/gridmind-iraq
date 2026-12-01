@@ -23,6 +23,7 @@ from feature_engineering import EVAL_EXCLUDE, FEATURES, SPLITS, TARGET, build_fe
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "data" / "processed" / "forecasting"
 DICTIONARY = ROOT / "reports" / "phase05" / "feature_dictionary.csv"
+COMPUTED_HOMES = 5  # >= 5 homes with computed readings ~ >5% of the day's total (r = 0.88, Phase 11 review)
 BASELINES = {"baseline_lag1": "yesterday's total", "baseline_lag7": "same weekday last week",
              "baseline_mean7": "mean of the last 7 days (best simple rule on validation)"}
 log = logging.getLogger("forecasting")
@@ -62,6 +63,18 @@ def scoring_rows(df: pd.DataFrame, split: str) -> pd.DataFrame:
     return df[(df.split == split) & (df.eval_exclude == 0)]
 
 
+def sensitivity_mask(df: pd.DataFrame, min_homes: int = COMPUTED_HOMES) -> pd.Series:
+    """True where the target day or the day before has >= min_homes homes with publisher-computed readings.
+
+    About 14% of those readings equal the mean of the day before and the day after, so the next
+    target day's lag features carry a little future information (Phase 11 review). Report test
+    scores with and without these days; never use the mask as a feature.
+    """
+    qa = pd.read_csv(ROOT / "data/processed/electricity/clean_consumption.csv", parse_dates=["date"]).set_index("date").qa_homes_possibly_filled
+    risky = qa.ge(min_homes) | qa.shift(1).ge(min_homes)
+    return pd.to_datetime(df["date"]).map(risky).eq(True)
+
+
 # ---- dataset ----
 def retained_features() -> list[str]:
     d = pd.read_csv(DICTIONARY)
@@ -81,11 +94,12 @@ def build() -> pd.DataFrame:
 
 
 def split_config(ready: pd.DataFrame) -> dict:
-    sp = {}
+    sp, risky = {}, sensitivity_mask(ready)
     for name in SPLITS:
         rows = ready[ready.split == name]
         sp[name] = {"first_day": str(rows.date.min().date()), "last_day": str(rows.date.max().date()), "days": len(rows),
-                    "days_scored": int((rows.eval_exclude == 0).sum()), "target_mean_kwh": round(rows[TARGET].mean(), 1)}
+                    "days_scored": int((rows.eval_exclude == 0).sum()), "target_mean_kwh": round(rows[TARGET].mean(), 1),
+                    "sensitivity_days": int(risky[rows.index].sum())}
     return {
         "task": "forecast total_kwh of day t at the end of day t-1 (horizon 1 day)",
         "unit": "kWh/day", "geography": "130 households, Erbil, Kurdistan Region of Iraq",
@@ -98,6 +112,9 @@ def split_config(ready: pd.DataFrame) -> dict:
             "final_fit": "refit the chosen configuration on train + validation",
             "test": "score once on test (days_scored rows); for realism also report an expanding-window evaluation that refits monthly using only data before each month",
             "report": "every model alongside baseline_mean7, with skill_vs_reference_pct",
+            "sensitivity": (f"also report test scores without the sensitivity_days, where forecasting_dataset.sensitivity_mask() is True: "
+                            f"the target day or the day before has >= {COMPUTED_HOMES} homes with publisher-computed readings, some of which "
+                            "interpolate the next day and so leak a little future information into lag features (Phase 11 review)"),
         },
         "household_holdout": "not applicable: the target is the aggregate of all 130 homes, so only future-period evaluation is meaningful",
     }
