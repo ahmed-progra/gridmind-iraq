@@ -118,7 +118,7 @@ Day-to-day noise from the reading cycle limits how far any model can go.
 | Phase 07 report quoted the all-features ridge score (357.1, +6.9%) for the 32-feature table | corrected to 357.3, +6.8% |
 | Two notebooks used a pandas accessor deprecated in pandas 3, and their warning output stored a local user path | code fixed; notebooks re-executed; outputs identical; no personal path remains |
 | Two deliverable names differed from the master prompt | renamed to `tests/test_data_pipeline.py` and `reports/phase08/validation_report.md` |
-| Raw files from sources that forbid or do not grant redistribution are tracked in git | **team decision needed** before any public push (file list in the checklist §4) |
+| Raw files from sources that forbid or do not grant redistribution were tracked in git | before the public push, the 30 files were removed from every commit and kept local only (checklist §4) |
 
 ## 6. Known limitations (summary)
 
@@ -162,7 +162,6 @@ The full list is in [`DATA_HANDOFF.md`](../../DATA_HANDOFF.md) §3.
   `data_validation_report.md` → `reports/phase08/validation_report.md`.
 - **Real results:** as in §4–5. Pipeline 441/441 rules; 112 tests pass.
 - **Remaining problems:**
-  - the licence decision before any public release;
   - PERSON 03 to confirm the output contracts;
   - three sources (Erbi-Red 2, ESHED-38, NASA POWER) without recorded download dates.
 - **Next:** hand over to PERSON 02 and PERSON 03 and rehearse the presentation

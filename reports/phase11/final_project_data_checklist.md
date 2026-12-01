@@ -94,10 +94,10 @@ caveat; `[ ]` = open. Every line names its evidence.
 Total: 112 passed, 1 skipped (the prototype contract test, which passed when
 its data folder was given in Phase 11).
 
-## 4. Before any public release (team decision)
+## 4. Public release
 
-- [ ] **Remove or exclude files whose licence forbids or does not grant
-  redistribution.** None of them feeds a delivered output.
+- [x] **Files whose licence forbids or does not grant redistribution are not
+  published.** None of them feeds a delivered output.
 
   | Source | Licence | Files in `data/raw/statistics/` |
   |---|---|---|
@@ -106,9 +106,12 @@ its data folder was given in Phase 11).
   | COSIT | terms not stated | `official_sector_indicators.csv`, `official_table_index.csv`, `distribution_balances.csv`, `gridmap_2022.csv`, `quarterly_generation_imports.csv`, `official_workbooks/` (18 workbooks) |
   | KRSO | terms not stated | `private_generators_2021.csv` |
 
-  They are already in the local git history. Publishing a clean public copy
-  means rewriting that history, or starting a fresh repository from the current
-  tree without them, and updating `raw_manifest.csv` and its test accordingly.
+  Done before the first push: these 30 files were removed from every commit
+  (the original history is kept locally in the branch
+  `backup/before-public-history`, which is never pushed), listed in
+  `.gitignore`, and kept on disk. `raw_manifest.csv` still documents them, and
+  `tests/test_raw_manifest.py` checks their hashes when present and skips them
+  in a fresh clone.
 - [x] The reshaped ETT file (CC BY-ND) is git-ignored. The unmodified ETTh/ETTm
   files may be shared with attribution.
 - [x] No personal paths, emails or credentials in tracked files (scanned in
@@ -125,4 +128,4 @@ its data folder was given in Phase 11).
 - [ ] PERSON 02 adds the SYNTHETIC badge and the data-health badge.
 - [ ] Rehearse the live demo (`competition_data_presentation.md`) on the demo
   machine. Run the pipeline once there first.
-- [ ] Decide repository visibility and where to push (section 4 first).
+- [x] Repository: `github.com/ahmed-progra/gridmind-iraq` (public), branch `main`.

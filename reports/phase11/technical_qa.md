@@ -198,9 +198,9 @@ The pipeline refuses to run if any raw file's fingerprint changed.
 
 **B12. What about licences? Can this be public?**
 - The core data are open (CC BY / CC0).
-- Three context sources forbid or do not grant redistribution: Iraq Energy
-  Monitor, IOM and COSIT. They feed no delivered output, and must be removed
-  before any public release.
+- Four context sources forbid or do not grant redistribution: Iraq Energy
+  Monitor, IOM, COSIT and KRSO. They feed no delivered output and are not in the
+  public repository or its history; they stay local.
 - The reshaped ETT file is never shared (CC BY-ND).
 
 See `final_project_data_checklist.md` §4.

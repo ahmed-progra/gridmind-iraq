@@ -55,13 +55,14 @@ their SHA-256. Every processed file can be rebuilt with the commands in `README.
 ## 3. Snapshotted but not used in the delivered datasets
 
 Kept in `data/raw/` as evidence or for context. Check the licence before any use.
+The COSIT, Iraq Energy Monitor, IOM and KRSO files are **local only**: listed in `.gitignore`, absent from the public repository and its history, still hash-checked when present. To obtain them, use the source links in `data/raw/raw_manifest.csv`.
 
 | Source | Nature | Status | Licence caution |
 |---|---|---|---|
 | Erbil "station" weather embedded in `erbil.xlsx` | unknown origin | **rejected** (Phase 02): repeated yearly profiles, min > max rows | — |
 | EIA annual electricity (Iraq) | official + EIA estimates | national context only | U.S. public domain |
 | COSIT statistics + 18 workbooks | official | context; **excludes the Kurdistan Region**, so says nothing about Erbil | terms not stated |
-| Iraq Energy Monitor (governorate load, plants) | compilation | context | **redistribution forbidden**: keep the repo private or remove before publishing |
+| Iraq Energy Monitor (governorate load, plants) | compilation | context | **redistribution forbidden**: local only, not published |
 | IOM DTM survey rounds | survey (categorical) | context | "all rights reserved"; terms unclear |
 | KRSO private generators 2021 | official (hand-typed table) | context | not stated |
 | Transformer oil DGA samples (8 rows), IJIES 2026 | measured (published table) | too small to train on | CC BY-SA 4.0 |

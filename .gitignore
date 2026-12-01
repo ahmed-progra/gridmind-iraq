@@ -18,3 +18,22 @@ data/processed/equipment/
 
 # Pipeline run logs (timings differ on every run)
 logs/
+
+# Context statistics whose licence forbids or does not grant redistribution.
+# Kept on disk for local use (hash-checked when present), never published.
+# Iraq Energy Monitor (redistribution forbidden):
+data/raw/statistics/governorate_load_supply.csv
+data/raw/statistics/plant_generation.csv
+# IOM DTM ("all rights reserved"):
+data/raw/statistics/location_electricity_survey.csv
+data/raw/statistics/survey_by_governorate.csv
+data/raw/statistics/survey_codebooks.csv
+data/raw/statistics/survey_rounds.csv
+# COSIT and KRSO (terms not stated):
+data/raw/statistics/distribution_balances.csv
+data/raw/statistics/gridmap_2022.csv
+data/raw/statistics/official_sector_indicators.csv
+data/raw/statistics/official_table_index.csv
+data/raw/statistics/quarterly_generation_imports.csv
+data/raw/statistics/official_workbooks/
+data/raw/statistics/private_generators_2021.csv

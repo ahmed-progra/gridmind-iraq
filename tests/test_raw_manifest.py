@@ -16,7 +16,11 @@ from pathlib import Path
 
 import pytest
 
-RAW = Path(__file__).resolve().parents[1] / "data" / "raw"
+ROOT = Path(__file__).resolve().parents[1]
+RAW = ROOT / "data" / "raw"
+# raw paths that .gitignore keeps out of git (large originals, licence-restricted statistics)
+LOCAL_ONLY = [line.strip().removeprefix("data/raw/") for line in (ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()
+              if line.strip().startswith("data/raw/")]
 MANIFEST = []
 for name in ("raw_manifest.csv", "download_manifest.csv"):  # snapshot + external downloads
     if (RAW / name).exists():
@@ -34,8 +38,8 @@ def sha256(path: Path) -> str:
 @pytest.mark.parametrize("row", MANIFEST, ids=[row["path"] for row in MANIFEST])
 def test_raw_file_unchanged(row: dict[str, str]) -> None:
     path = RAW / row["path"]
-    if row["domain"] == "source_files" and not path.exists():
-        pytest.skip("original downloads are not in git; restore them with scripts/snapshot_raw_data.py or download_external.py")
+    if not path.exists() and any(row["path"].startswith(p) for p in LOCAL_ONLY):
+        pytest.skip("kept out of git (size or licence); restore it with scripts/snapshot_raw_data.py or download_external.py")
     assert sha256(path) == row["sha256"], f"{row['path']} changed - raw data must stay byte-identical"
 
 

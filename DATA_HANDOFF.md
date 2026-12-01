@@ -199,9 +199,11 @@ plot `actual_kwh`, `forecast_kwh`, the interval (if present) **and
    units and a no-derivatives licence. Use it for method checks only.
 10. **Survey attributes cover 38 homes** (ESHED). The meaning of the `*_response`
     0/1 coding is not documented by the publisher.
-11. **Licences constrain publishing.** Iraq Energy Monitor files forbid
-    redistribution and ETT forbids sharing modified copies. Keep the repository
-    private, or remove those files before any public release.
+11. **Licences constrain publishing.** Iraq Energy Monitor forbids
+    redistribution, IOM reserves all rights, COSIT and KRSO state no terms, and
+    ETT forbids sharing modified copies. The public repository contains none of
+    these files: they are git-ignored, removed from its history, and kept only on
+    the machine that snapshotted them. None feeds a delivered output.
 12. **Test period not analyst-blind.** EDA looked at all years, including
     2024–2025. No model choice used the test period.
 
@@ -213,4 +215,4 @@ plot `actual_kwh`, `forecast_kwh`, the interval (if present) **and
 | Stable paths | PERSON 03 | `DATA_SCHEMA.md` §1; changes only by agreement |
 | Prototype weather input | PERSON 03 | replace `erbil-station` with `clean_weather.csv` |
 | SYNTHETIC badge and data-health badge | PERSON 02 | §2.1, §2.5 |
-| Repository visibility | team | private until the licence items in §3.11 are resolved |
+| Repository visibility | team | done: public, with the licence-restricted files kept out (§3, item 11) |
