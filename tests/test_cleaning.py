@@ -17,7 +17,7 @@ PROC = ROOT / "data" / "processed"
 def test_flags_on_synthetic_home() -> None:
     days = pd.date_range("2024-01-01", periods=30)
     kwh = [10.0] * 30
-    kwh[3:11] = [0.0] * 8           # 8-day zero run -> vacancy flag
+    kwh[3:11] = [0.0] * 8           # 8-day zero run -> long-zero-run flag (no cause assigned)
     kwh[20] = 11.111                # off the 0.002 kWh grid
     kwh[14] = (kwh[7] + kwh[21]) / 2 + 0.5   # not a fill-rule match
     kwh[25] = 500.0                 # far above this home's IQR

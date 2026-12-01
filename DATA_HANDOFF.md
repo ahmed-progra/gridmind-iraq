@@ -141,13 +141,34 @@ Expected output, exactly:
 
 ### 1.7 Prototype notes (read-only review of `ahmed-progra/gridmind-iraq`)
 
-- Its weather model uses the `erbil-station` columns embedded in `erbil.xlsx`.
-  The Phase 02 audit rejected these: their origin is unknown, 726 of 735 daily
-  profiles repeat across years, and minimum exceeds maximum on 455 pressure rows.
-  **Recommendation:** switch to `clean_weather.csv` (ERA5-Land), or drop weather.
-- Its holdout (2024 → mid-2025) scores the 4 anomalous final days
-  (2025-06-14 → 06-17). Our primary test score now includes them too, so the
-  two are directly comparable; the secondary score drops them.
+- **Weather.** Its released models (`selected` and `learned` in
+  `data/forecast_config.json`) are ridge regressions **without weather**. Its
+  code can add weather, but only from the `erbil-station` columns of
+  `erbil.xlsx`. The Phase 02 audit rejected these: their origin is unknown, 726
+  of 735 daily profiles repeat across years, and minimum exceeds maximum on 455
+  pressure rows. **If weather is ever enabled,** use `clean_weather.csv`
+  (ERA5-Land) instead.
+- **Same test dates, different training cutoff.** Its holdout scores the same
+  534 days as our primary score (2024-01-01 → 2025-06-17, including the 4
+  anomalous final days). But the two models learn from different information:
+
+  | | Prototype (`monthly_refit`, its production arm) | Prototype (`frozen_2022`) | Our protocol |
+  |---|---|---|---|
+  | Training labels end | 8 days before the 1st of the target's month (a label counts only once it is 8 days old) | 2022-12-31 | 2023-12-31 (fit once on train + validation) |
+  | Example: target 2024-01-01 | 2023-12-24 | 2022-12-31 | 2023-12-31 |
+  | Example: target 2025-06-17 | 2025-05-24 | 2022-12-31 | 2023-12-31 |
+  | Training starts | 2020-02-05 | 2020-02-05 | 2020-04-01 |
+
+  **Matching dates alone does not make the comparison fair.** By mid-2025 the
+  monthly refit has seen about 17 more months of data than a model fitted once
+  at the end of 2023. That alone can decide which one scores better.
+
+  For a fair comparison, give both models the same information cutoff for
+  every target day. Either run our model with the prototype's rule (refit each
+  month on labels up to 8 days before the month starts, as in our
+  expanding-window test), or freeze both at the same date. Report the training
+  cutoff next to every score. The reference forecast (§1.6) uses yet another
+  rule: every day up to *t−1*, with no 8-day wait.
 - Its 5 shared CSVs were never modified by this work (hash-checked).
 
 ## 2. For PERSON 02 — dashboard
@@ -220,7 +241,7 @@ The actual and baseline must also match `forecasting_ready_dataset.csv`
 |---|---|---|
 | Homes reporting | `clean_consumption.homes` | always 130; anything else means incomplete data |
 | Possibly filled readings | `qa_homes_possibly_filled` (0–33 homes per day) | homes whose reading is **flagged** as a possible fill (off the 0.002 kWh meter grid, or matching the publisher's fill rule); suspected, not confirmed |
-| Zero readings | `qa_homes_zero` | vacant or offline homes that day |
+| Zero readings | `qa_homes_zero` | homes reading exactly 0 kWh that day; cause unknown (vacancy, disconnection and meter faults look the same in the data) |
 | Unusually high homes | `qa_homes_iqr3_high` | outlier readings in the day's total |
 | Anomalous final days | `eval_exclude = 1` (2025-06-14 → 06-17) | likely incomplete final readings; mark them on charts (they count in the primary test score) |
 | Weather station coverage | `ghcnh_reports`, `qa_ghcnh_full_day` | < 18 reports: station max/min unreliable |
@@ -293,7 +314,7 @@ The actual and baseline must also match `forecasting_ready_dataset.csv`
 |---|---|---|
 | Forecast and anomaly record fields | PERSON 03 | `DATA_SCHEMA.md` §5 |
 | Stable paths | PERSON 03 | `DATA_SCHEMA.md` §1; changes only by agreement |
-| Prototype weather input | PERSON 03 | replace `erbil-station` with `clean_weather.csv` |
+| Prototype comparison | PERSON 03 | same information cutoff per target day for both models (§1.7); if the prototype ever enables weather, `clean_weather.csv` instead of `erbil-station` |
 | SYNTHETIC badge and data-health badge | PERSON 02 | §2.1, §2.5 |
 | Dashboard check with the reference record | PERSON 02 | §1.6, §2.4 (target 2024-01-01) |
 | Primary test score on all 534 days | PERSON 03 | §1.2 protocol |

@@ -17,6 +17,12 @@ r"""GridMind Iraq - Phase 06 equipment data for GridGuard AI.
 Run from the workspace root:
     .venv\Scripts\python -I src\generate_sensor_data.py [--assets 10] [--start 2024-01-01]
         [--end 2024-12-31] [--seed 42] [--events-per-asset 15]
+        [--anomaly-types temp_spike,voltage_abnormal] [--target-anomalous-pct 5] [--out FOLDER]
+--anomaly-types limits which anomaly types are injected (default: all 7).
+--target-anomalous-pct replaces --events-per-asset: events are added per asset until that share
+of its hours is anomalous (the last event is shortened to fit, never below its type's minimum
+length). The share actually generated is logged and stored as anomalous_share_pct in
+generation_metadata.json. Without these options the output is identical to earlier versions.
 """
 from __future__ import annotations
 
@@ -108,29 +114,42 @@ def top_oil(ambient: np.ndarray, k: np.ndarray, extra_rise: np.ndarray | float =
     return oil
 
 
-def schedule(n_hours: int, n_events: int, rng: np.random.Generator) -> list[tuple[str, int, int, int]]:
-    """Non-overlapping (type, start, length, severity) events."""
-    taken, events = np.zeros(n_hours, bool), []
-    types = list(ANOMALIES)
-    for _ in range(n_events * 20):
-        if len(events) == n_events:
+def schedule(n_hours: int, n_events: int, rng: np.random.Generator, types: list[str] | None = None,
+             target_hours: int | None = None) -> list[tuple[str, int, int, int]]:
+    """Non-overlapping (type, start, length, severity) events drawn from `types` (default: all).
+
+    Default: n_events events. With target_hours: events until that many hours are labelled; the last
+    event is shortened to fit, but never below its type's minimum length, so types with long minimums
+    (temp_gradual: 72 h) can end slightly below the target. A target that does not fit stops early.
+    """
+    taken, events, used = np.zeros(n_hours, bool), [], 0
+    types = list(ANOMALIES) if types is None else list(types)
+    shortest = min(ANOMALIES[k][0] for k in types)
+    for _ in range(n_events * 20 if target_hours is None else 20_000):  # ponytail: rejection sampling, fine below ~40%
+        if (len(events) == n_events) if target_hours is None else target_hours - used < shortest:
             break
         kind = types[rng.integers(len(types))]
         lo, hi, _ = ANOMALIES[kind]
         length = int(rng.integers(lo, hi + 1))
+        if target_hours is not None:
+            if target_hours - used < lo:
+                continue
+            length = min(length, target_hours - used)
         start = int(rng.integers(24, n_hours - length - 1))
         if not taken[start - 12:start + length + 12].any():
             taken[start:start + length] = True
             events.append((kind, start, length, int(rng.integers(1, 4))))
+            used += length
     return events
 
 
-def simulate_asset(asset: str, amb: pd.Series, factor: pd.Series, rng: np.random.Generator, n_events: int) -> pd.DataFrame:
+def simulate_asset(asset: str, amb: pd.Series, factor: pd.Series, rng: np.random.Generator, n_events: int,
+                   types: list[str] | None = None, target_hours: int | None = None) -> pd.DataFrame:
     n = len(amb)
     rated_kw = P["rated_kva"] * P["power_factor"]
     mean_k = rng.uniform(*P["mean_loading_pu"])
     load = rated_kw * mean_k * factor.values * hourly_shape(amb.index.hour.values) * rng.lognormal(0, 0.08, n)
-    events = schedule(n, n_events, rng)
+    events = schedule(n, n_events, rng, types, target_hours)
     label, kind_col, sev_col = np.zeros(n, int), np.full(n, "none", object), np.full(n, "none", object)
     temp_add, cooling_loss = np.zeros(n), np.zeros(n)  # direct jump vs heat through the thermal model
     v_mult, i_mult, f_add = np.ones(n), np.ones(n), np.zeros(n)
@@ -179,14 +198,24 @@ def simulate_asset(asset: str, amb: pd.Series, factor: pd.Series, rng: np.random
 
 
 def generate(assets: int = 10, start: str = "2024-01-01", end: str = "2024-12-31", seed: int = 42,
-             events_per_asset: int = 15) -> tuple[pd.DataFrame, dict]:
+             events_per_asset: int = 15, anomaly_types: list[str] | None = None,
+             target_anomalous_pct: float | None = None) -> tuple[pd.DataFrame, dict]:
+    """Synthetic sensor data. anomaly_types: subset of ANOMALIES (default all). target_anomalous_pct:
+    share of each asset's hours to label anomalous; replaces events_per_asset when given."""
+    if anomaly_types is not None and (not anomaly_types or set(anomaly_types) - set(ANOMALIES)):
+        raise ValueError(f"anomaly_types must be a non-empty subset of {list(ANOMALIES)}, got {anomaly_types}")
+    if target_anomalous_pct is not None and not 0 < target_anomalous_pct < 100:
+        raise ValueError(f"target_anomalous_pct must be between 0 and 100, got {target_anomalous_pct}")
     rng = np.random.default_rng(seed)
     amb = erbil_ambient(start, end)
     factor = daily_load_factor(amb.index)
-    data = pd.concat([simulate_asset(f"TX-SYN-{i + 1:02d}", amb, factor, rng, events_per_asset) for i in range(assets)],
-                     ignore_index=True)
+    target_hours = None if target_anomalous_pct is None else round(len(amb) * target_anomalous_pct / 100)
+    data = pd.concat([simulate_asset(f"TX-SYN-{i + 1:02d}", amb, factor, rng, events_per_asset, anomaly_types, target_hours)
+                      for i in range(assets)], ignore_index=True)
     meta = {"generator": "src/generate_sensor_data.py", "version": VERSION, "seed": seed, "assets": assets,
-            "start": start, "end": end, "events_per_asset": events_per_asset, "rows": len(data),
+            "start": start, "end": end, "events_per_asset": events_per_asset if target_hours is None else None,
+            "anomaly_types_requested": list(anomaly_types or ANOMALIES), "target_anomalous_pct": target_anomalous_pct,
+            "rows": len(data),
             "anomalous_rows": int(data.anomaly_label.sum()), "anomalous_share_pct": round(data.anomaly_label.mean() * 100, 2),
             "rows_by_anomaly_type": data.anomaly_type.value_counts().to_dict(),
             "events_by_type": data[data.anomaly_label == 1].groupby(["asset_id", "anomaly_type"])
@@ -209,13 +238,16 @@ def prepare_real_ett() -> pd.DataFrame:
     return ett[["timestamp", "asset_id", "oil_temp_c"] + [c for c in ett if c.startswith("load_")] + ["is_synthetic", "source"]]
 
 
-def run(assets=10, start="2024-01-01", end="2024-12-31", seed=42, events_per_asset=15) -> None:
-    """Write the synthetic sensor file + metadata, and the local-only real ETT file."""
-    data, meta = generate(assets, start, end, seed, events_per_asset)
-    OUT.mkdir(parents=True, exist_ok=True)
-    data.to_csv(OUT / "synthetic_sensor_data.csv", index=False)
-    (OUT / "generation_metadata.json").write_text(json.dumps(meta, indent=1, default=str), encoding="utf-8")
-    log.info("synthetic: %d rows, %.2f%% anomalous -> %s", len(data), meta["anomalous_share_pct"], OUT.relative_to(ROOT).as_posix())
+def run(assets=10, start="2024-01-01", end="2024-12-31", seed=42, events_per_asset=15, anomaly_types=None,
+        target_anomalous_pct=None, out=OUT) -> None:
+    """Write the synthetic sensor file + metadata (to `out`), and the local-only real ETT file."""
+    data, meta = generate(assets, start, end, seed, events_per_asset, anomaly_types, target_anomalous_pct)
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    data.to_csv(out / "synthetic_sensor_data.csv", index=False)
+    (out / "generation_metadata.json").write_text(json.dumps(meta, indent=1, default=str), encoding="utf-8")
+    log.info("synthetic: %d rows, %.2f%% anomalous (target: %s) -> %s", len(data), meta["anomalous_share_pct"],
+             "none" if target_anomalous_pct is None else f"{target_anomalous_pct}%", out.as_posix())
     ett = prepare_real_ett()
     (PROC / "equipment").mkdir(parents=True, exist_ok=True)
     ett.to_csv(PROC / "equipment/ett_hourly.csv", index=False)
@@ -230,4 +262,9 @@ if __name__ == "__main__":
     ap.add_argument("--end", default="2024-12-31")
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--events-per-asset", type=int, default=15)
+    ap.add_argument("--anomaly-types", type=lambda s: s.split(","), default=None,
+                    help=f"comma-separated subset of: {','.join(ANOMALIES)} (default: all)")
+    ap.add_argument("--target-anomalous-pct", type=float, default=None,
+                    help="share of hours to make anomalous, e.g. 5; replaces --events-per-asset")
+    ap.add_argument("--out", default=OUT, help="folder for the synthetic files (default: the delivered data/synthetic/sensors)")
     run(**vars(ap.parse_args()))

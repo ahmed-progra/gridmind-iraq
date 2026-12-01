@@ -124,8 +124,10 @@ its data folder was given in Phase 11).
 
 - [ ] PERSON 03 confirms the output contracts and stable paths
   (`DATA_SCHEMA.md` §1, §5).
-- [ ] PERSON 03 decides on the prototype's weather input (replace the rejected
-  `erbil-station` columns).
+- [ ] PERSON 03 compares with the prototype only under the same information
+  cutoff per target day (`DATA_HANDOFF.md` §1.7). The released prototype models
+  use no weather; if weather is enabled, use `clean_weather.csv`, not the
+  rejected `erbil-station` columns.
 - [ ] PERSON 02 adds the SYNTHETIC badge and the data-health badge.
 - [ ] Rehearse the live demo (`competition_data_presentation.md`) on the demo
   machine. Run the pipeline once there first.

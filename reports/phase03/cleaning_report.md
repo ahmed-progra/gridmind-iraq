@@ -38,7 +38,7 @@ Master-prompt names map as: `clean_consumption.csv` → `electricity/clean_consu
 |---|---|---|---|
 | Missing values | 0 in households, ERA5-Land, NASA POWER; 0.5% of days absent in GHCNh | nothing filled | Nothing is missing in the inputs we model with. Filling the airport series would invent "measurements". |
 | Duplicates | 0 duplicate (date, home) keys, 0 duplicate rows | none removed; asserted on every run | The pipeline stops if a duplicate ever appears. |
-| Zero readings | 471, household-specific absences | kept; `qa_zero`, `qa_zero_run_7plus` (293 rows) | A zero is real consumption (the home used nothing). Long runs mark likely vacancy. |
+| Zero readings | 471, specific to single homes (longest: home 38, 186 days in 2023) | kept; `qa_zero`, `qa_zero_run_7plus` (293 rows) | A zero is kept as recorded. Whether the home used nothing, was disconnected, or had a meter or processing fault cannot be told from the readings, so the flags assign no cause (corrected after Phase 11; this row first said "likely vacancy"). |
 | Author-filled values | 240 rule matches + 2,975 off-grid values | kept; `qa_fill_rule_match`, `qa_off_0p002_grid`, `qa_possibly_filled` (3,212 rows) | We cannot know the true values, so we keep them and mark them for sensitivity checks. |
 | High values | 497 above the home's Q3 + 3·IQR | kept; `qa_iqr3_high` | A high day can be real. |
 | Embedded weather | not real daily weather | `weather_variant` dropped; station file not used | Phase 02 §3. |

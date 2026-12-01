@@ -22,11 +22,31 @@ assumptions turned out to be wrong and are corrected here.
 | Absent IDs | 19 of 1–149: 27, 36, 39, 49, 50, 55, 62, 64, 70, 80, 81, 99, 100, 102, 104, 105, 106, 131, 135 |
 | Daily total file | equals the sum of the 130 homes on every date (max difference 3 × 10⁻¹² kWh — floating-point noise) |
 
-**Zero readings — household absences, not grid outages.** 471 zeros in 32 homes,
-forming 103 runs: 56 single days, and long runs of 12, 14, 14, 20, 33 and **186
-days** (a vacant home). On no day were more than 2 homes at zero, so zeros do not
-mark area-wide outages. *Decision for Phase 03:* keep zeros; mark runs of 7+
-days as likely vacancy.
+**Zero readings — home-specific, cause unknown.** 471 zeros in 32 homes, forming
+103 runs: 56 single days, and long runs of 12, 14, 14, 20, 33 and **186 days**. On
+no day were more than 2 homes at zero, so the zeros are specific to single homes,
+not area-wide outages.
+
+*The 186-day run.*
+- Home 38 (not one of the 38 ESHED survey homes) reads exactly 0 kWh on every
+  day from **2023-05-22 to 2023-11-23**: 186 consecutive days.
+- Outside the run it averages 19.5 kWh/day. On the three days before the run it
+  reads 7.1, 0.0 and 0.2 kWh. Afterwards it resumes at 2.4 kWh, then 6–18
+  kWh/day the following week.
+- The run lies in the 2023 validation year. On those days the home adds nothing
+  to the daily total, instead of roughly 19.5 kWh (≈0.7% of the 2023 mean of
+  2,820 kWh/day).
+
+**The cause is unknown.** An unoccupied house, a disconnected supply, a faulty or
+replaced meter, or a gap in the publisher's processing would all produce the
+same run of zeros. The publisher documents nothing about it, and **the readings
+alone cannot establish that the house was vacant**, so this audit does not
+claim it. *Decision for Phase 03:* keep the zeros unchanged; flag every zero
+(`qa_zero`) and every run of 7+ zero days (`qa_zero_run_7plus`) without
+assigning a cause.
+
+*Corrected after Phase 11:* this paragraph first called these runs vacancies.
+That was an assumption, not a finding.
 
 **"Odd decimals" — CORRECTED: a meter-resolution effect, not smoothing.**
 Phase 00 suspected that the 25.2% of readings that are not whole multiples of
@@ -126,7 +146,7 @@ score 100 and still cannot train a model.
 
 ## 7. Decisions carried into Phase 03 (cleaning)
 
-1. Keep all household rows; add flags `zero_run_7plus`, `possibly_filled`
+1. Keep all household rows; add flags `zero_run_7plus` (cause not assigned), `possibly_filled`
    (rule match or off-grid), `iqr3_high`. Remove nothing.
 2. Drop the embedded station columns and `weather_variant` from processed data.
 3. Weather inputs: ERA5-Land (primary), NASA POWER (fallback), GHCNh (validation only).

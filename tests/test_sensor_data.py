@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 
 import pandas as pd
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -41,3 +42,26 @@ def test_normal_rows_are_physically_plausible() -> None:
 def test_real_ett_layout() -> None:
     e = prepare_real_ett()
     assert len(e) == 2 * 17_420 and set(e.asset_id) == {"ETT-1", "ETT-2"} and e.is_synthetic.eq(0).all()
+
+
+def test_chosen_types_and_target_share_are_respected() -> None:
+    d, meta = generate(seed=5, assets=2, start="2024-01-01", end="2024-02-29",
+                       anomaly_types=["temp_spike", "voltage_abnormal"], target_anomalous_pct=4)
+    assert set(d.anomaly_type) - {"none"} == {"temp_spike", "voltage_abnormal"}
+    assert d.groupby("asset_id").anomaly_label.sum().eq(round(60 * 24 * 0.04)).all()  # 58 of 1,440 hours, exactly
+    assert meta["anomalous_share_pct"] == round(d.anomaly_label.mean() * 100, 2) == 4.03
+    assert meta["target_anomalous_pct"] == 4 and meta["events_per_asset"] is None
+
+
+def test_long_minimum_type_ends_at_or_just_below_target() -> None:
+    d, _ = generate(seed=5, assets=2, start="2024-01-01", end="2024-03-31", anomaly_types=["temp_gradual"],
+                    target_anomalous_pct=10)
+    target = round(91 * 24 * 0.10)  # 218 hours; temp_gradual events last at least 72 h
+    assert d.groupby("asset_id").anomaly_label.sum().between(target - 71, target).all()
+
+
+@pytest.mark.parametrize("bad", [dict(anomaly_types=["no_such_type"]), dict(anomaly_types=[]),
+                                 dict(target_anomalous_pct=0), dict(target_anomalous_pct=100)])
+def test_bad_settings_are_rejected(bad) -> None:
+    with pytest.raises(ValueError):
+        generate(seed=1, **{**SMALL, **bad})

@@ -53,11 +53,15 @@ act on ("tomorrow will be ~12% above this week's average").
 
 ## 4. Temporal split
 
-| Split | Days | Scored days | Mean target | Use |
-|---|---|---:|---:|---|
-| train | 2020-04-01 → 2022-12-31 | 1,005 | 3,284 kWh | fitting |
-| validation | 2023-01-01 → 2023-12-31 | 365 | 2,820 kWh | model comparison and tuning |
-| test | 2024-01-01 → 2025-06-17 | 530 | 2,739 kWh | **one final score** |
+| Split | Dates | Days in primary score | Days in secondary check | Mean target | Use |
+|---|---|---:|---:|---:|---|
+| train | 2020-04-01 → 2022-12-31 | 1,005 | 1,005 | 3,284 kWh | fitting |
+| validation | 2023-01-01 → 2023-12-31 | 365 | 365 | 2,820 kWh | model comparison and tuning |
+| test | 2024-01-01 → 2025-06-17 | **534** (all days) | 530 (without the 4 anomalous final days) | 2,739 kWh | **one final score** on all 534 days, plus the 530-day check |
+
+*Corrected after Phase 11:* this table first listed 530 test days as the only
+scored days. The primary test score covers all 534 days; the 530-day figure is
+the secondary check.
 
 - **Chronological, never shuffled.** A random split would let the model learn from
   days *after* the ones it predicts.
@@ -68,8 +72,12 @@ act on ("tomorrow will be ~12% above this week's average").
   *Changed after Phase 07:* they are now flagged only. The primary test score
   covers all 534 days, and a secondary score drops these 4 (`DATA_HANDOFF.md` §1.2).
 - **Same years as the team prototype** (tune ≤ 2022, calibrate 2023, hold out
-  2024 → mid-2025), so results are comparable. The prototype's holdout still
-  includes the four anomalous days.
+  2024 → mid-2025). The prototype's holdout includes the four anomalous days, as
+  our primary score now does. *Corrected after Phase 11:* the same dates do
+  **not** by themselves make results comparable. The prototype's production
+  model refits every month on labels up to 8 days before the month starts,
+  while our protocol fits once through 2023-12-31. A fair comparison needs the
+  same information cutoff for each target day (`DATA_HANDOFF.md` §1.7).
 - **Households:** the target is the aggregate of all homes, so only future-period
   evaluation applies; an "unseen household" test is not meaningful here.
 

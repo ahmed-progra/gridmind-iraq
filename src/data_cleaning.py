@@ -44,7 +44,7 @@ def add_household_flags(hh: pd.DataFrame) -> pd.DataFrame:
     zero = hh.energy_kwh.eq(0)
     run_id = (zero != zero.groupby(hh.household_id).shift()).cumsum()
     hh["qa_zero"] = zero
-    hh["qa_zero_run_7plus"] = zero & run_id.map(run_id.value_counts()).ge(7)  # likely vacancy
+    hh["qa_zero_run_7plus"] = zero & run_id.map(run_id.value_counts()).ge(7)  # cause unknown: vacancy, disconnection or meter fault look alike
     prev_wk, next_wk = g.shift(7), g.shift(-7)
     flat = prev_wk.eq(next_wk) & prev_wk.eq(hh.energy_kwh)  # trivially matches the rule
     hh["qa_fill_rule_match"] = (hh.energy_kwh - (prev_wk + next_wk) / 2).abs().lt(0.0051) & ~flat

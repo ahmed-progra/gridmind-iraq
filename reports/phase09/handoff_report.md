@@ -43,9 +43,10 @@ code and for GridCopilot's explanations.
 
 ## 3. Findings worth acting on
 
-- **The prototype's weather model uses the rejected `erbil-station` columns**
-  (unknown origin, repeated profiles). Recommended to PERSON 03: use
-  `clean_weather.csv`, or drop weather, which adds ~0.1 kWh of accuracy.
+- **The prototype's code reads weather only from the rejected `erbil-station`
+  columns** (unknown origin, repeated profiles). Its released models do not use
+  weather (corrected later; `DATA_HANDOFF.md` §1.7). If weather is enabled, use
+  `clean_weather.csv`.
 - **The prototype's holdout still scores the 4 anomalous final days.**
 - **Sensors and consumption overlap only in 2024.** Any correlation-engine demo
   must stay inside that year.

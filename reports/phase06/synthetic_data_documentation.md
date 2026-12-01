@@ -27,6 +27,45 @@ All options are configurable (number of assets, period, seed, number of anomaly
 events). The same seed always gives byte-identical data (tested). The period must
 fall inside 2020–2025, where real Erbil weather and consumption exist.
 
+### 2.1 Choosing anomaly types and the anomalous share (added after Phase 11)
+
+```powershell
+.venv\Scripts\python -I src\generate_sensor_data.py --anomaly-types temp_spike,voltage_abnormal --target-anomalous-pct 5
+```
+
+- `--anomaly-types`: a comma-separated subset of the 7 types in §4 (default:
+  all). Unknown names are refused.
+- `--target-anomalous-pct`: the share of each transformer's hours to label
+  anomalous. It replaces `--events-per-asset`. Events are added until the
+  target is reached, and the last event is shortened to fit, but never below
+  its type's minimum length (§4).
+- **The share actually generated** is logged and stored as
+  `anomalous_share_pct` in `generation_metadata.json`, next to
+  `target_anomalous_pct` and `anomaly_types_requested`.
+- **Without these options the output is byte-identical** to the delivered
+  default run (4.72% anomalous, all 7 types).
+
+Shares actually generated for the default year (10 transformers × 8,784 hours, seed 42):
+
+| Types | Target | Generated (all assets) | Per transformer |
+|---|---:|---:|---:|
+| all 7 | 5% | 5.00% | 5.00% each |
+| all 7 | 10% | 10.00% | 10.00% each |
+| all 7 | 20% | 20.00% | 20.00% each |
+| `temp_spike`, `voltage_abnormal` | 5% | 5.00% | 5.00% each |
+| `current_abnormal` | 1% | 1.00% | 1.00% each |
+| `temp_gradual` only | 2% | **1.83%** | 1.20–2.00% |
+
+`temp_gradual` events last at least 72 hours, so a gap of less than 72 hours
+left before the target cannot be filled. Such runs end at or slightly below the
+target; the shortfall per transformer is under 72 hours. A target too high to
+fit between the 12-hour gaps around events stops early. Always read the
+generated share, not the target.
+
+The validator and the pipeline expect the documented default run. For
+experiments, add `--out <folder>` so the delivered files in
+`data/synthetic/sensors/` are not overwritten.
+
 ## 3. How a reading is made (one asset, one hour)
 
 1. **Ambient temperature** — the real Erbil airport reading for that hour

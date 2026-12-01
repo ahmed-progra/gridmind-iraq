@@ -27,7 +27,7 @@ COLUMNS = {  # cleaning outputs: column -> (unit, description)
     "household_id": ("id", "anonymous Erbil home id from Erbi-Red 2 (130 homes, ids 1-149 with gaps)"),
     "energy_kwh": ("kWh/day", "electricity used by the home that day (meter reading resolution 0.002 kWh)"),
     "qa_zero": ("flag", "reading is exactly 0"),
-    "qa_zero_run_7plus": ("flag", "part of a run of >= 7 zero days (likely vacancy)"),
+    "qa_zero_run_7plus": ("flag", "part of a run of >= 7 zero days; cause unknown (the readings cannot show whether the home was vacant, disconnected or had a meter fault)"),
     "qa_fill_rule_match": ("flag", "value equals the mean of the same weekday one week before and after (the authors' undisclosed fill rule)"),
     "qa_off_0p002_grid": ("flag", "value is not a multiple of the 0.002 kWh meter resolution, so it was computed, not read"),
     "qa_possibly_filled": ("flag", "qa_fill_rule_match OR qa_off_0p002_grid"),

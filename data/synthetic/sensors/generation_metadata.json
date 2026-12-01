@@ -6,6 +6,16 @@
  "start": "2024-01-01",
  "end": "2024-12-31",
  "events_per_asset": 15,
+ "anomaly_types_requested": [
+  "temp_gradual",
+  "temp_spike",
+  "voltage_abnormal",
+  "current_abnormal",
+  "load_change",
+  "frequency_deviation",
+  "multi"
+ ],
+ "target_anomalous_pct": null,
  "rows": 87840,
  "anomalous_rows": 4145,
  "anomalous_share_pct": 4.72,
