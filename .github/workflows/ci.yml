@@ -1,0 +1,32 @@
+name: CI
+
+# Rebuild every dataset from the committed raw files, run the tests, and check
+# that the rebuilt dataset version matches the committed one.
+on:
+  push:
+  pull_request:
+
+jobs:
+  rebuild-and-test:
+    # Windows: the README guarantees exact reproduction on the owner's setup.
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.10"
+          cache: pip
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Rebuild and validate every output
+        run: python src/data_pipeline.py
+
+      - name: Run tests
+        run: python -m pytest -q
+
+      - name: Dataset version matches the committed one
+        run: git diff --exit-code -- data/output_manifest.csv

@@ -139,3 +139,11 @@ the data dictionary and records the new dataset version in
   grid (e.g. NASA POWER), not read from one thermometer.
 - **Data leakage** — letting future or test-period information influence
   training; it makes a model look better than it really is.
+
+## Licence
+
+The code (`src/`, `scripts/`, `tests/`, notebooks) is released under the
+[MIT licence](LICENSE). The datasets are **not** covered by it: each keeps its
+own licence, listed per source in [`DATA_SOURCES.md`](DATA_SOURCES.md). Some
+of them forbid sharing modified copies or any redistribution, which is why
+those files are kept out of git (see `.gitignore`).
