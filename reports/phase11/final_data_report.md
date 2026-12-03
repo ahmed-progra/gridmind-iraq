@@ -67,7 +67,7 @@ repeat across years. Full provenance: [`DATA_SOURCES.md`](../../DATA_SOURCES.md)
 | Validation | 441 rules (units, ranges, categories, keys, continuity, provenance, leakage, cross-file and geographic consistency), all passing |
 | Pipeline | `python src/data_pipeline.py`: 8 steps, ~15 s, stops at the first problem, records a SHA-256 version of all 17 outputs |
 | Documentation | data dictionary of 177 columns (generated and tested), sources, schema and contracts, handoff guides, pipeline guide |
-| Tests | 114 passing (+1 that runs when the prototype's data folder is given) |
+| Tests | 120 passing (+1 that runs when the prototype's data folder is given) |
 
 Reference scores on the 2023 validation year:
 - best simple rule (mean of the last 7 days): **MAE 383.4 kWh, WAPE 13.6%**;
