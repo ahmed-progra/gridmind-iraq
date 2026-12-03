@@ -16,7 +16,7 @@ validation (441 checks, all passing), handoff documentation, the one-command
 pipeline and the final review. Each phase has a report in `reports/phaseNN/`.
 
 ```powershell
-.venv\Scripts\python src\data_pipeline.py     # rebuild, validate, document and version every output (~5 s)
+.venv\Scripts\python src\data_pipeline.py     # rebuild, validate, document and version every output (~15 s)
 ```
 
 ## Start here

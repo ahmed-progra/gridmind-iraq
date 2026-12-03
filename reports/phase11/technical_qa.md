@@ -190,7 +190,7 @@ fallback, and the airport station as ground truth.
 **B10. Can someone else reproduce your results?**
 Yes, demonstrated:
 - a fresh clone with a fresh environment from `requirements.txt`;
-- one command rebuilds all 17 outputs byte-identically, in about 4 seconds;
+- one command rebuilds all 17 outputs byte-identically, in about 15 seconds;
 - the analysis result (ridge MAE 357.3) reproduces exactly from the delivered
   table.
 

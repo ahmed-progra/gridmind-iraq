@@ -92,7 +92,7 @@ caveat; `[ ]` = open. Every line names its evidence.
 | Data export | `test_data_pipeline.py::test_outputs_on_disk_are_the_recorded_version` |
 | Reproducibility | `test_sensor_data.py::test_same_seed_same_data…`, `test_data_dictionary.py::test_committed_dictionary_is_current`, the fresh-clone run (Phase 11) |
 
-Total: 114 passed, 1 skipped (the prototype contract test, which passed when
+Total: 120 passed, 1 skipped (the prototype contract test, which passed when
 its data folder was given in Phase 11).
 
 ## 4. Public release

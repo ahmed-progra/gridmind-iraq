@@ -7,7 +7,7 @@ documents it and records its version:
 .venv\Scripts\python src\data_pipeline.py
 ```
 
-It takes about 5 seconds on a laptop. Exit code `0` means every step ran and all
+It takes about 15 seconds on a laptop. Exit code `0` means every step ran and all
 441 validation rules passed. `1` means it stopped, and the log says where and why.
 
 ## 1. Flow
@@ -152,7 +152,7 @@ exactly what it is for.
 
 - **One machine, in memory.** The largest file has 260k rows. pandas is the right
   tool; Spark or a database would add complexity without a need.
-- **Always a full rebuild.** At ~5 s, incremental runs are not worth their bugs.
+- **Always a full rebuild.** At ~15 s, incremental runs are not worth their bugs.
   `--from` covers the edit-and-rerun case.
 - **No scheduler.** New raw data arrives by hand (the snapshot or download
   scripts). When live feeds exist, run this command from cron or a task scheduler.

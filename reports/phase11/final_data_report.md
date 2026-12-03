@@ -8,7 +8,7 @@
 PERSON 01 built the data layer of GridMind Iraq. Twelve phases (00–11) took the
 work from scattered files of unknown reliability to a **hash-locked, audited,
 cleaned, leakage-checked, validated and documented data foundation**, rebuilt
-by one command in about 4 seconds. It feeds:
+by one command in about 15 seconds. It feeds:
 - **WattWise AI:** next-day forecast of the daily electricity consumption of
   130 Erbil homes;
 - **GridGuard AI:** transformer anomaly detection on clearly labelled
@@ -65,7 +65,7 @@ repeat across years. Full provenance: [`DATA_SOURCES.md`](../../DATA_SOURCES.md)
 | Forecasting-ready table | 1,904 days × 39 columns: 32 leakage-safe features, 3 baselines, chronological split (train 1,005 / validation 365 / test 534 days), evaluation mask |
 | Synthetic sensors | 87,840 hourly rows, 10 transformers, 150 injected anomaly events (4.72% of hours), every row `is_synthetic = 1`; fixed thresholds miss 93% of anomalous hours |
 | Validation | 441 rules (units, ranges, categories, keys, continuity, provenance, leakage, cross-file and geographic consistency), all passing |
-| Pipeline | `python src/data_pipeline.py`: 8 steps, ~4 s, stops at the first problem, records a SHA-256 version of all 17 outputs |
+| Pipeline | `python src/data_pipeline.py`: 8 steps, ~15 s, stops at the first problem, records a SHA-256 version of all 17 outputs |
 | Documentation | data dictionary of 177 columns (generated and tested), sources, schema and contracts, handoff guides, pipeline guide |
 | Tests | 114 passing (+1 that runs when the prototype's data folder is given) |
 
@@ -167,7 +167,7 @@ The full list is in [`DATA_HANDOFF.md`](../../DATA_HANDOFF.md) §3.
   - `temporal_split_config.json` and `output_manifest.csv` (rebuilt by the pipeline).
 - **Files renamed:** `test_pipeline.py` → `tests/test_data_pipeline.py`;
   `data_validation_report.md` → `reports/phase08/validation_report.md`.
-- **Real results:** as in §4–5. Pipeline 441/441 rules; 114 tests pass.
+- **Real results:** as in §4–5. Pipeline 441/441 rules; 120 tests pass.
 - **Remaining problems:**
   - PERSON 03 to confirm the output contracts;
   - three sources (Erbi-Red 2, ESHED-38, NASA POWER) without recorded download dates.

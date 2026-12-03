@@ -14,8 +14,8 @@ repository; paths are given per slide.
 > by 6.6%, and we even measured the small leak that readings flagged as possible
 > fills may carry. For
 > transformers, where no Iraqi data exist, we built a clearly labelled synthetic
-> benchmark that fixed alarm thresholds fail 93% of the time. One command
-> rebuilds everything in 4 seconds, byte for byte, and 441 automatic checks
+> benchmark where fixed alarm thresholds miss 93% of anomalous hours. One command
+> rebuilds everything in about 15 seconds, byte for byte, and 441 automatic checks
 > guard it.
 
 ## Slides
@@ -81,13 +81,13 @@ repository; paths are given per slide.
 
 ### 7. GridGuard: synthetic, and proud of the label
 - **On slide:** "10 transformers · 87,840 hours · real Erbil temperatures · IEC
-  thermal model · 150 labelled anomalies · thresholds miss 93%".
+  thermal model · 150 labelled anomalies · thresholds miss 93% of anomalous hours".
 - **Visual:** `reports/phase06/figures/synthetic_example_gradual.png`
 - **Say:** No public Iraqi transformer data exist. This is a benchmark with known
   truth, not proof of field performance. Real telemetry is priority 1.
 
 ### 8. One command, 441 checks
-- **On slide:** `python src/data_pipeline.py` → "8 steps · 4 s · 17 outputs ·
+- **On slide:** `python src/data_pipeline.py` → "8 steps · ~15 s · 17 outputs ·
   byte-identical rebuild from a fresh clone".
 - **Visual:** the flow diagram from `pipeline_documentation.md` §1.
 - **Say:** If a raw file changes, or any of 441 rules fails, it stops.
@@ -119,12 +119,12 @@ Show the 8 steps.
 .venv\Scripts\python src\data_pipeline.py
 ```
 Point at three log lines: "75 raw files match their recorded SHA-256", "all 441
-validation checks passed", "17 identical, 0 new or changed" (4 seconds).
+validation checks passed", "17 identical, 0 new or changed" (about 15 seconds).
 
 ```powershell
 .venv\Scripts\python -m pytest -q
 ```
-Show "114 passed".
+Show "120 passed".
 
 ```powershell
 .venv\Scripts\python src\reference_forecast.py --target 2024-01-01
@@ -153,9 +153,9 @@ the point but costs the demo slot.
 | Splits (days) | train 1,005 · validation 365 · test 534 (all scored; 530 without the 4 anomalous days) |
 | Validation MAE | baseline 383.4 · 28 weather-free inputs 358.0 (+6.6%) · with weather 357.3 kWh |
 | Reference forecast, 2024-01-01 | 3,269.0 kWh (baseline 3,393.8, actual 2,836.8) |
-| Synthetic sensors | 87,840 rows · 150 events · 4.72% anomalous · thresholds miss 93% |
+| Synthetic sensors | 87,840 rows · 150 events · 4.72% anomalous · thresholds miss 93% of anomalous hours |
 | Validation rules | 441, all passing |
-| Rebuild | 8 steps, ~4 s, 17 outputs, byte-identical |
+| Rebuild | 8 steps, ~15 s, 17 outputs, byte-identical |
 
 ## Wording rules on stage
 
