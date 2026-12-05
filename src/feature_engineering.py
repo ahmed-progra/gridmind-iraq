@@ -27,7 +27,7 @@ TARGET = "total_kwh"
 LAGS = (1, 2, 3, 7, 14)
 WINDOWS = (3, 7, 14, 28)
 # Provisional chronological split (finalised in Phase 07). The last four days are
-# anomalous (Phase 04 section 5.2) and excluded from evaluation.
+# anomalous (Phase 04 section 5.2) and marked for a secondary sensitivity analysis.
 SPLITS = {"train": ("2020-01-01", "2022-12-31"), "validation": ("2023-01-01", "2023-12-31"),
           "test": ("2024-01-01", "2025-06-17")}
 EVAL_EXCLUDE = ("2025-06-14", "2025-06-17")
@@ -62,6 +62,9 @@ FEATURES: dict[str, tuple[str, str, str, str]] = {
 def build_features(daily: pd.DataFrame) -> pd.DataFrame:
     """daily: data/processed/consumption_weather_daily.csv (one row per day)."""
     d = daily.sort_values("date").set_index("date")
+    if (d.empty or not isinstance(d.index, pd.DatetimeIndex) or d.index.tz is not None
+            or d.index.hasnans or not d.index.equals(pd.date_range(d.index.min().normalize(), d.index.max().normalize()))):
+        raise ValueError("feature inputs require one row per consecutive local calendar date")
     y, t = d[TARGET], d.era5_tmean_c
     past = y.shift(1)  # yesterday and earlier only
     f = pd.DataFrame({TARGET: y}, index=d.index)
@@ -89,7 +92,8 @@ def build_features(daily: pd.DataFrame) -> pd.DataFrame:
         f.loc[a:b, "split"] = name
     f["eval_exclude"] = 0
     f.loc[EVAL_EXCLUDE[0]:EVAL_EXCLUDE[1], "eval_exclude"] = 1
-    assert list(f.columns[1:-2]) == list(FEATURES), "FEATURES metadata out of sync with build_features"
+    if list(f.columns[1:-2]) != list(FEATURES):
+        raise ValueError("FEATURES metadata out of sync with build_features")
     return f.reset_index()
 
 

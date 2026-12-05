@@ -7,7 +7,7 @@ data package) and [`data/raw/download_manifest.csv`](data/raw/download_manifest.
 (files downloaded in Phase 01). Verification of each source page is in
 [`reports/phase01/dataset_sources.json`](reports/phase01/dataset_sources.json).
 
-**Nature labels used everywhere:**
+**Nature labels for the delivered tables** (the raw inventory additionally labels documents, computed material and unknown origins):
 - **measured:** a real sensor or meter reading.
 - **modelled:** a physics-model estimate on a grid, such as reanalysis weather.
 - **survey:** what people reported.
@@ -18,18 +18,20 @@ data package) and [`data/raw/download_manifest.csv`](data/raw/download_manifest.
 
 | Source | Nature | Used for | Licence | Original file(s) | Obtained |
 |---|---|---|---|---|---|
-| **Erbi-Red 2** v1 — Jaf & Hamarash, Mendeley Data · [page](https://data.mendeley.com/datasets/hppjx6bmw3/1) · DOI 10.17632/hppjx6bmw3.1 | real · measured (smart meters) | WattWise target and all consumption features | CC BY 4.0 (DataCite record checked) | `erbil.xlsx` (hash matches the earlier package's record) | via the earlier Codex data package; its download date was **not recorded**; snapshotted here 2026-11-30 |
+| **Erbi-Red 2** v1 — Jaf & Hamarash, Mendeley Data · [page](https://data.mendeley.com/datasets/hppjx6bmw3/1) · DOI 10.17632/hppjx6bmw3.1 | real · measured (smart meters) | WattWise target and all consumption features | CC BY 4.0 (DataCite record checked) | `erbil.xlsx` (SHA-256 matches Mendeley v1) | via the earlier Codex data package; its download date was **not recorded**; snapshotted here 2026-11-30 |
 | **ESHED-38** v2 — same authors, Mendeley Data · [page](https://data.mendeley.com/datasets/dkts3x2yh5/2) · DOI 10.17632/dkts3x2yh5.2 | real · survey + meters | survey attributes of 38 homes only | CC BY 4.0 | `eshed_verified.xlsx` | same package; date not recorded |
 | **ERA5-Land via Open-Meteo** · [API](https://open-meteo.com/en/docs/historical-weather-api) | modelled (reanalysis) | primary weather (`era5_*`, `wx_*` features) | CC BY 4.0, **an Open-Meteo link must appear where the data are shown**; free API is non-commercial | `open_meteo_era5_land_erbil_daily_2020-01-01_2025-06-17.json` (exact request URL in the download manifest) | downloaded 2026-12-01 05:17 UTC |
 | **NASA POWER** daily point API · [docs](https://power.larc.nasa.gov/docs/services/api/temporal/daily/) | modelled | fallback weather (`nasa_*`) | CC BY 4.0 (per POWER); cite NASA POWER | `weather_Erbil.csv` | via the earlier package; date not recorded |
-| **NOAA GHCNh** v1, station IZI0000ORER *ERBIL INTL* · DOI 10.25921/jp3d-3v19 | measured (airport station) | weather ground truth (`ghcnh_*`); real ambient temperature in the synthetic sensors | CC0-1.0 per the AWS Open Data registry; NOAA asks for attribution (WMO Res. 40 question unresolved) | `ghcnh_IZI0000ORER_2020…2025.psv` | downloaded 2026-12-01 05:17 UTC |
+| **NOAA GHCNh** v1, station IZI0000ORER *ERBIL INTL* · DOI 10.25921/jp3d-3v19 | measured (airport station) | measured comparison series (`ghcnh_*`) and input to the simulator’s gap-filled ambient channel | CC0-1.0 per the AWS Open Data registry; NOAA asks for attribution (WMO Res. 40 question unresolved) | `ghcnh_IZI0000ORER_2020…2025.psv` | downloaded 2026-12-01 05:17 UTC |
 | **ETDataset (ETT-small)** — Zhou et al. (Informer, AAAI 2021) · [repo](https://github.com/zhouhaoyi/ETDataset) | real · measured (China) | real transformer oil temperature + load benchmark | **CC BY-ND 4.0 — modified copies may not be shared**, so the reshaped file stays local and git-ignored | `ETTh1.csv`, `ETTh2.csv` (also ETTm1/m2, unused) | downloaded 2026-12-01 05:17 UTC |
-| **GridMind synthetic sensors** — `src/generate_sensor_data.py` v1.0, seed 42 | **synthetic** | GridGuard development and anomaly benchmark | ours | `data/synthetic/sensors/` + `generation_metadata.json` | generated in Phase 06 |
+| **GridMind synthetic sensors** — `src/generate_sensor_data.py` v1.1, seed 42 | **synthetic** | GridGuard simulator development with injected events and threshold reference | ours | `data/synthetic/sensors/` + `generation_metadata.json` | v1.1 rebuilt locally |
 
 **Geography.** All weather is for Erbil. The validator checks the coordinates in
 the raw files: the ERA5 grid cell is 1.4 km and the airport station 6.8 km from
 36.19 N 44.01 E. The household data carry no coordinates; the publisher places
 them in Erbil (Kurdistan Region of Iraq). Nothing here represents Iraq as a whole.
+
+On 3 December 2026 both local original workbooks matched the size and SHA-256 returned by Mendeley's versioned file API. The CSVs are extracts and aggregates with separate hashes. The publisher describes fills using the same weekday in the preceding and following weeks. Original download dates remain unknown. [Publisher file metadata and hashes](reports/phase12/publisher_workbooks.json) · [Erbi-Red 2 v1](https://data.mendeley.com/datasets/hppjx6bmw3/1) · [ESHED-38 v2](https://data.mendeley.com/datasets/dkts3x2yh5/2)
 
 ## 2. Transformation history
 
@@ -45,21 +47,20 @@ ERA5-Land JSON + NASA POWER CSV + GHCNh hourly PSV (UTC → Asia/Baghdad day)
          └─ Phase 07 forecasting_dataset.py: 32 retained features, 3 baselines, split,
             eval mask, warm-up dropped ─▶ forecasting_ready_dataset.csv
 eshed_household_profiles.csv ── Phase 03: join to Erbil ids, fix 'sigle' ─▶ household_attributes.csv
-GHCNh hourly + Erbil daily pattern + IEC 60076-7 model ── Phase 06 ─▶ synthetic_sensor_data.csv
+GHCNh station temperatures + Erbil daily pattern + experimental thermal model ── Phase 06 ─▶ synthetic_sensor_data.csv
 ETTh1/ETTh2 ── Phase 06: rename, stack (values unchanged) ─▶ equipment/ett_hourly.csv (local)
 ```
 
-Every arrow is code in `src/`. Raw files are never modified; the tests recompute
-their SHA-256. Every processed file can be rebuilt with the commands in `README.md`.
+The earlier package supplied the workbook extracts. This pipeline starts from those archived CSVs. It verifies required raw fingerprints before rebuilding the delivered tables. The simulator shares a simulated hourly grid frequency across assets and adds local measurement noise and asset-specific channel disturbances. Its assumed thermal constants and thresholds have no independently demonstrated calibration to an Iraqi transformer. [Generation metadata](data/synthetic/sensors/generation_metadata.json) · [Local handoff demo](reports/phase12/owner_guide.md)
 
 ## 3. Snapshotted but not used in the delivered datasets
 
 Kept in `data/raw/` as evidence or for context. Check the licence before any use.
-The COSIT, Iraq Energy Monitor, IOM and KRSO files are **local only**: listed in `.gitignore`, absent from the public repository and its history, still hash-checked when present. To obtain them, use the source links in `data/raw/raw_manifest.csv`.
+The COSIT, Iraq Energy Monitor, IOM and KRSO files are **local only**: excluded from the release tree by `.gitignore` and hash-checked when present. Use the source descriptions in the raw manifest and the links in the Phase 01 registry; only the download manifest provides a dedicated URL field.
 
 | Source | Nature | Status | Licence caution |
 |---|---|---|---|
-| Erbil "station" weather embedded in `erbil.xlsx` | unknown origin | **rejected** (Phase 02): repeated yearly profiles, min > max rows | — |
+| Erbil "station" weather embedded in `erbil.xlsx` | attributed by the authors to the Ministry of Agriculture, station identity unverified | **rejected** after finding repeated yearly profiles and minimums above maximums | — |
 | EIA annual electricity (Iraq) | official + EIA estimates | national context only | U.S. public domain |
 | COSIT statistics + 18 workbooks | official | context; **excludes the Kurdistan Region**, so says nothing about Erbil | terms not stated |
 | Iraq Energy Monitor (governorate load, plants) | compilation | context | **redistribution forbidden**: local only, not published |

@@ -2,7 +2,7 @@
 
 How the delivered files are laid out, keyed and timed, and which machine-readable
 contracts back them. Column-level detail: [`DATA_DICTIONARY.md`](DATA_DICTIONARY.md).
-Every rule below is enforced by `src/data_validation.py` (441 checks).
+Release-table checks are recorded per table and cross-file relationship. [Validation evidence](reports/phase08/validation_results.csv) · [Owner guide](reports/phase12/owner_guide.md)
 
 ## 1. Stable file paths
 
@@ -26,22 +26,21 @@ Machine-readable contracts:
 | File | Describes |
 |---|---|
 | `data/processed/forecasting/forecasting_schema.json` | every column of `forecasting_ready`: role, dtype, unit, availability at forecast time |
-| `data/processed/forecasting/temporal_split_config.json` | split boundaries, scored days, the evaluation protocol |
+| `data/processed/forecasting/temporal_split_config.json` | split boundaries, eligible days and the proposed final evaluation protocol |
 | `reports/phase06/sensor_schema.json` | synthetic and ETT sensor columns, allowed values, limits |
 | `data/data_dictionary.csv` | all 177 columns of all 9 datasets (description, unit, source, missing meaning) |
 | `reports/phase08/data_quality_report.json` | latest validation summary and QA-flag counts per dataset |
 | `data/output_manifest.csv` | SHA-256 of every output (line endings read as LF): the dataset version, written by `src/data_pipeline.py` |
 
-The validator checks that the first two match the CSV exactly.
+The validator checks the forecasting CSV’s path, row count, column order, dtypes and unit assignments, and checks split boundaries and counts. Generation metadata also supplies each simulated asset’s assumed rating, power factor and sampled mean loading. [Sensor metadata](data/synthetic/sensors/generation_metadata.json)
 
 ## 2. File format
 
-- CSV, UTF-8, comma-separated, header row, LF line endings, no index column.
+- CSV, UTF-8, comma-separated, header row and no index column. Readers must accept LF and CRLF. Windows rebuilds can write CRLF. Output fingerprints normalize CRLF to LF.
   Read with `pd.read_csv(path, encoding="utf-8-sig")`: this works whether or not
-  a file starts with a byte-order mark. Raw source CSVs do; processed files do not.
-- Missing values are empty fields. Booleans are `True`/`False` in the
-  household file and `0`/`1` everywhere else.
-- Numbers are stored at full float precision, not rounded. Round only for display.
+  a file starts with a byte-order mark. The reader accepts either encoding.
+- Missing values are empty fields. Household-level `qa_*` flags use `True`/`False`. `qa_ghcnh_full_day` uses the same representation in the weather and joined daily CSVs. It means at least 18 nonmissing temperature reports that day. The forecast table’s `eval_exclude` and the equipment provenance and anomaly flags use integers `0`/`1`. Daily aggregate `qa_homes_*` fields count homes. [Distinct-hour coverage audit](reports/phase12/airport_temperature_coverage.csv)
+- The daily target retains the delivered precision. The illustrative forecast JSON rounds kWh to one decimal. Sensor channels use the generator’s documented precision.
 - Git never rewrites CSV bytes (`.gitattributes`: `*.csv -text`).
 
 ## 3. Time conventions
@@ -49,12 +48,14 @@ The validator checks that the first two match the CSV exactly.
 | Rule | Detail |
 |---|---|
 | Time zone | **Asia/Baghdad (UTC+3, no daylight saving)** for every Iraqi series. Timestamps are written without an offset. |
-| `date` | `YYYY-MM-DD`, one local calendar day. A daily meter value is the energy used during that day. |
+| `date` | `YYYY-MM-DD`, one local calendar day. A daily meter value is assumed to be the energy used during that day (00:00–24:00 local). The publisher says only that each value is "the difference between the readings of consecutive days"; it gives no reading time and does not say which of the two dates the difference carries. Same-day weather joins rest on this assumption. |
 | `timestamp` | `YYYY-MM-DD HH:MM:SS`, the **start** of the hour (`13:00:00` = 13:00–13:59). |
 | GHCNh | published in UTC; shifted +3 h before being grouped into local days |
 | ERA5-Land | requested with `timezone=Asia/Baghdad`, so its days are already local |
 | ETT | local time in China, as published (no conversion; benchmark only) |
 | Order | daily files: by `date` (household file: `date`, then `household_id`); sensor files: by `asset_id`, then `timestamp`. Within each series, rows are in time order with no gaps (validated) |
+
+For JSON exchange, preserve Iraqi daily dates as calendar strings. Attach `+03:00` to an Iraqi local hourly timestamp. ETT uses its own Chinese local time.
 
 ## 4. Target definition (WattWise)
 
@@ -65,18 +66,19 @@ The validator checks that the first two match the CSV exactly.
 | Task | at the end of day *t−1*, forecast day *t* (horizon 1 day) |
 | Allowed inputs | consumption up to *t−1*; the calendar of *t*; a weather **forecast** for *t* (`wx_*` same-day features) |
 | Split | train 2020-04-01 → 2022-12-31 · validation 2023 · test 2024-01-01 → 2025-06-17 |
-| Primary score | **all days of the split** (test: all 534): `forecasting_dataset.scoring_rows(df, split)` |
-| Secondary scores | without the 4 anomalous final days (`eval_exclude == 1`): `scoring_rows(df, split, exclude_anomalous=True)` (test: 530 days); without the days `forecasting_dataset.sensitivity_mask(df)` flags (9 test days with many readings flagged as possible fills; `DATA_HANDOFF.md` §3, item 3) |
+| Reserved final evaluation | **all days of the split** (test: all 534): `forecasting_dataset.scoring_rows(df, split)` |
+| Future sensitivity comparisons | Each starts from all 534 days. One retains **530** using `scoring_rows(df, split, exclude_anomalous=True)`. The other retains **525** by omitting the nine days flagged by `forecasting_dataset.sensitivity_mask(df)`. |
 | Reference | `baseline_mean7` (validation MAE 383.4 kWh, WAPE 13.6%); weather-free reference model: ridge on the 28 inputs of `forecasting_dataset.weather_free_features()`, validation MAE 358.0 kWh (`src/reference_forecast.py`) |
 | Metrics | `forecasting_dataset.evaluate(y, p, reference=...)`: MAE, RMSE, MAPE, WAPE, skill |
 
 Name mapping to the team prototype: its `sample_energy_kwh` (raw
 `erbil_sample_daily.csv`) is the same series as `total_kwh`, equal within 10⁻⁶ kWh.
 
+The delivered same-day weather columns are ERA5-Land reanalysis. Prediction at issue time requires an issued weather forecast. This completion used development dates for all forecast performance comparisons. An earlier audit evaluated a fitted reference and a naive baseline on the final period. [Evaluation protocol and matched benchmarks](reports/phase07/forecasting_data_report.md)
+
 ## 5. Proposed output contracts
 
-These are **proposals**, to be confirmed with PERSON 03. The field names follow
-the prototype's `/v1/forecast` response so the two stay compatible.
+These **proposals** share several forecast field names with the prototype’s `/v1/forecast` response. Before connecting a consumer, PERSON 03 must confirm evidence identifier mappings, null handling for missing actuals and intervals, and the additional baseline and coverage fields. The examples below describe the local handoff format.
 
 **Forecast record** (one per target day; JSON object or CSV row):
 
@@ -103,7 +105,7 @@ the prototype's `/v1/forecast` response so the two stay compatible.
 | `contributing_signals` | list of strings | e.g. `["oil_temp_c", "loading_pu"]`, for the explanation |
 | `is_synthetic` | 0/1 | **copied from the input row; never dropped** |
 
-## 6. Validating your own inputs
+## 6. Validating complete release tables
 
 ```python
 import sys; sys.path.insert(0, "src")
@@ -112,5 +114,4 @@ problems = failures(validate("forecasting_ready", df))   # [] = valid
 ```
 
 Each problem is a dict `{dataset, check, column, passed, n_bad, detail}`.
-Note: spans and row counts are those of the delivered files. For a longer
-extract, update `span` in `DATASETS`.
+Spans and row counts refer to the delivered files. A backend ingesting partial batches needs a separate coverage policy. The [sensor schema](reports/phase06/sensor_schema.json) lists detector inputs, label exclusions, time partitions and the separately reserved assets.

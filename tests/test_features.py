@@ -6,6 +6,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -38,3 +39,28 @@ def test_no_quality_flags_and_known_splits() -> None:
     assert not [c for c in f.columns if c.startswith("qa_")]
     assert f.groupby("split").size().to_dict() == {"test": 534, "train": 1096, "validation": 365}
     assert f.eval_exclude.sum() == 4
+
+def test_perturbing_future_at_25_cutoffs_preserves_all_prior_features() -> None:
+    """A deterministic check of feature construction on training and validation years."""
+    data = DAILY.loc[DAILY.date < "2024-01-01"].reset_index(drop=True)
+    original = build_features(data)
+    features = list(FEATURES)
+    observed = [TARGET, *[c for c in data if c.startswith(("era5_", "nasa_", "ghcnh_"))]]
+    rng = np.random.default_rng(42)
+    for cutoff in rng.choice(np.arange(365, len(data) - 7), size=25, replace=False):
+        changed = data.copy()
+        future = np.arange(cutoff + 1, len(data))
+        changed.loc[future, observed] = data.loc[rng.permutation(future), observed].to_numpy()
+        perturbed = build_features(changed)
+        pd.testing.assert_frame_equal(original.loc[:cutoff, features], perturbed.loc[:cutoff, features],
+                                      check_exact=True)
+
+@pytest.mark.parametrize("replace_with_previous", [True, False])
+def test_missing_or_duplicate_calendar_day_is_rejected(replace_with_previous):
+    frame = DAILY.iloc[:40].copy()
+    if replace_with_previous:
+        frame.loc[5, "date"] = frame.loc[4, "date"]
+    else:
+        frame = frame.drop(index=5)
+    with pytest.raises(ValueError, match="consecutive"):
+        build_features(frame)

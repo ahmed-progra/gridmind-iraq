@@ -1,12 +1,86 @@
 {
  "generated_by": "notebooks/01_data_audit.ipynb",
- "scoring_method": "mean of measured 0-1 components x 100",
+ "scoring_method": "mean of the applicable 0-1 components x 100; a component that does not apply is left out (see components_used)",
+ "component_definitions": {
+  "completeness": "share of expected cells that are present",
+  "uniqueness": "share of records with a unique key",
+  "validity": "share of present values inside the validity_rules",
+  "consistency": "share of expected timestamps / panel cells present",
+  "trust": "share of records not flagged as suspect (author-fill rule, unusually high, zero run of 7+ days, repeated weather profile)",
+  "provenance": "judged, not measured: 1 = source and licence verified, 0.75 = verified with gaps, 0 = unknown origin"
+ },
+ "components_used": {
+  "erbil_household_daily": [
+   "completeness",
+   "uniqueness",
+   "validity",
+   "consistency",
+   "trust",
+   "provenance"
+  ],
+  "nasa_power_erbil": [
+   "completeness",
+   "validity",
+   "consistency",
+   "provenance"
+  ],
+  "era5_land_erbil": [
+   "completeness",
+   "validity",
+   "consistency",
+   "provenance"
+  ],
+  "ghcnh_erbil_airport": [
+   "completeness",
+   "validity",
+   "consistency",
+   "provenance"
+  ],
+  "erbil_embedded_station": [
+   "completeness",
+   "validity",
+   "trust",
+   "provenance"
+  ],
+  "ett_etth1": [
+   "completeness",
+   "uniqueness",
+   "consistency",
+   "validity",
+   "provenance"
+  ],
+  "ett_etth2": [
+   "completeness",
+   "uniqueness",
+   "consistency",
+   "validity",
+   "provenance"
+  ],
+  "ett_ettm1": [
+   "completeness",
+   "uniqueness",
+   "consistency",
+   "validity",
+   "provenance"
+  ],
+  "ett_ettm2": [
+   "completeness",
+   "uniqueness",
+   "consistency",
+   "validity",
+   "provenance"
+  ],
+  "transformer_oil_samples": [
+   "completeness",
+   "provenance"
+  ]
+ },
  "validity_rules": {
   "energy_kwh": "finite and >= 0 (no upper bound imposed; high values are flagged, not removed)",
   "temperature_C": "-20 to 55 for Erbil air temperature",
   "relative_humidity_pct": "0 to 100",
   "transformer_oil_temperature_C": "-40 to 120",
-  "station_consistency": "daily min <= max"
+  "station_consistency": "daily min <= max for every pair: AirTC, RH, BP_mbar, WS_ms_Avg, ws_gust_Max"
  },
  "quality_scores": {
   "erbil_household_daily": {
@@ -41,7 +115,7 @@
   "ghcnh_erbil_airport": {
    "components": {
     "completeness": 0.9989,
-    "validity": 0.9989,
+    "validity": 1.0,
     "consistency": 0.9163,
     "provenance": 0.75
    },
@@ -50,11 +124,11 @@
   "erbil_embedded_station": {
    "components": {
     "completeness": 1.0,
-    "validity": 0.99,
+    "validity": 0.7649,
     "trust": 0.0045,
     "provenance": 0.0
    },
-   "overall_0_100": 49.9
+   "overall_0_100": 44.2
   },
   "ett_etth1": {
    "components": {
@@ -99,9 +173,9 @@
   "transformer_oil_samples": {
    "components": {
     "completeness": 1.0,
-    "provenance": 1.0
+    "provenance": 0.75
    },
-   "overall_0_100": 100.0
+   "overall_0_100": 87.5
   }
  },
  "findings": {

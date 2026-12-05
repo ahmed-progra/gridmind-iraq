@@ -31,10 +31,10 @@ COLUMNS = {  # cleaning outputs: column -> (unit, description)
     "qa_fill_rule_match": ("flag", "value equals the mean of the same weekday one week before and after (the authors' undisclosed fill rule)"),
     "qa_off_0p002_grid": ("flag", "value is not a multiple of the 0.002 kWh meter resolution, so it was computed, not read"),
     "qa_possibly_filled": ("flag", "qa_fill_rule_match OR qa_off_0p002_grid"),
-    "qa_iqr3_high": ("flag", "above Q3 + 3 x IQR of that home's whole series"),
+    "qa_iqr3_high": ("flag", "above Q3 + 3 x IQR of that home's whole series; rough whole-history marker, biased toward 2020 (not an outlier alarm)"),
     "eshed_house": ("id", "matching ESHED-38 home id (same physical home)"),
     "total_kwh": ("kWh/day", "WattWise target: total consumption of the 130 homes that day"),
-    "homes": ("homes", "number of homes reporting that day (always 130)"),
+    "homes": ("homes", "number of household rows that day (130; zeros and possible source fills count)"),
     "qa_homes_zero": ("homes", "homes with qa_zero that day"),
     "qa_homes_possibly_filled": ("homes", "homes with qa_possibly_filled that day"),
     "qa_homes_iqr3_high": ("homes", "homes with qa_iqr3_high that day"),
@@ -52,12 +52,12 @@ COLUMNS = {  # cleaning outputs: column -> (unit, description)
     "era5_dewpoint_c": ("degC", "daily mean 2 m dew point"),
     "nasa_tmean_c": ("degC", "daily mean 2 m air temperature (T2M)"), "nasa_rh_pct": ("%", "daily mean relative humidity (RH2M)"),
     "nasa_solar_kwh_m2_day": ("kWh/m2/day", "all-sky surface shortwave irradiation (ALLSKY_SFC_SW_DWN)"),
-    "ghcnh_tmean_c": ("degC", "mean of the station's hourly temperature reports that local day"),
-    "ghcnh_tmax_c": ("degC", "highest hourly temperature report that local day"),
-    "ghcnh_tmin_c": ("degC", "lowest hourly temperature report that local day"),
-    "ghcnh_rh_mean_pct": ("%", "mean of the hourly relative humidity reports that local day"),
-    "ghcnh_reports": ("reports", "number of temperature reports that local day (24+ = complete)"),
-    "qa_ghcnh_full_day": ("flag", "18 or more reports, so the station's max/min are trustworthy"),
+    "ghcnh_tmean_c": ("degC", "mean of all reported station temperatures that local day, weighting each report equally"),
+    "ghcnh_tmax_c": ("degC", "highest reported station temperature that local day"),
+    "ghcnh_tmin_c": ("degC", "lowest reported station temperature that local day"),
+    "ghcnh_rh_mean_pct": ("%", "mean of all reported station relative humidity values that local day"),
+    "ghcnh_reports": ("reports", "count of nonmissing temperature reports on the local day, including repeat reports within an hour"),
+    "qa_ghcnh_full_day": ("flag", "at least 18 nonmissing temperature reports on the local day, irrespective of distinct hour or quality code"),
     "split": ("category", "chronological split: train / validation / test"),
     "eval_exclude": ("flag", f"1 = anomalous final day ({EVAL_EXCLUDE[0]} to {EVAL_EXCLUDE[1]}: 108 of 130 homes drop ~32% at once); scored in the primary evaluation, dropped in the secondary one"),
     "source": ("text", "publisher and licence of the series"),
@@ -108,7 +108,7 @@ def describe(ds: str, col: str) -> dict:
     else:
         unit, desc = COLUMNS[col]
     if ds == "synthetic_sensor_data":
-        src, how = "SYNTHETIC (src/generate_sensor_data.py)", "simulated; ambient_temp_c is real GHCNh, oil/hot spot from the IEC 60076-7 thermal model"
+        src, how = "SYNTHETIC (src/generate_sensor_data.py)", "simulated; ambient_temp_c is real GHCNh, oil/hot spot from an experimental thermal model with assumed constants"
     elif ds == "ett_hourly":
         src, how = "ETDataset ETTh (real, China, CC BY-ND 4.0)", "renamed and stacked from ETTh1/ETTh2; values unchanged"
     else:

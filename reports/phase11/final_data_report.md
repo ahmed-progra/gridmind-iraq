@@ -1,177 +1,76 @@
-# GridMind Iraq — Final Data Report (PERSON 01)
+# GridMind Iraq — PERSON 01 final data report
 
-**Role:** PERSON 01 — data engineering, data science, forecasting data preparation
-**Date:** 2026-12-01 · **Repository state:** every phase committed locally, nothing pushed
+PERSON 01 prepared a reproducible data pipeline for next-day consumption forecasts across 130 Erbil households, a separately labelled transformer simulator, and handoff files for the dashboard and model owners. The full local release passed 502 data checks. On 365 validation days in 2023, the 28-input weather-free reference reduced mean absolute error by 6.63% versus the previous-seven-day mean. [Validation evidence](../phase08/data_quality_report.json) · [Forecast comparisons](../phase12/forecast_experiments.md) · [Owner’s two-minute demo](../phase12/owner_guide.md)
 
-## Summary
+## 1. Source evidence
 
-PERSON 01 built the data layer of GridMind Iraq. Twelve phases (00–11) took the
-work from scattered files of unknown reliability to a **hash-locked, audited,
-cleaned, leakage-checked, validated and documented data foundation**, rebuilt
-by one command in about 15 seconds. It feeds:
-- **WattWise AI:** next-day forecast of the daily electricity consumption of
-  130 Erbil homes;
-- **GridGuard AI:** transformer anomaly detection on clearly labelled
-  synthetic sensors, plus a real benchmark;
-- **the team's dashboard and GridCopilot agent:** KPIs, data-quality
-  indicators and machine-readable metadata.
-
-The work found and documented every serious data problem instead of hiding it.
-In this final review it also found and quantified a subtle leak inherited from
-the data publisher.
-
-## 1. Data foundation
-
-| Source | Nature | Role | Licence |
-|---|---|---|---|
-| Erbi-Red 2 (Mendeley, DOI 10.17632/hppjx6bmw3.1): 130 homes × 1,995 days, 2020-01-01 → 2025-06-17 | real, measured smart meters | WattWise target and features | CC BY 4.0 |
-| ESHED-38 (Mendeley): the same 38 homes as Erbil IDs 107–149 | real survey | household attributes only (never as extra homes) | CC BY 4.0 |
-| ERA5-Land via Open-Meteo | modelled reanalysis | primary weather | CC BY 4.0, attribution link |
-| NOAA GHCNh, Erbil International Airport | measured station | weather ground truth; real ambient temperature for the synthetic sensors | CC0 |
-| NASA POWER | modelled | fallback weather | CC BY 4.0 |
-| ETDataset ETTh1/2 (China) | real, measured transformers | GridGuard reality check | CC BY-ND 4.0 (reshaped copy kept local) |
-| GridMind synthetic sensors (seed 42) | **synthetic** | GridGuard development and benchmark | ours |
-
-36 candidate sources were researched and checked (`reports/phase01/`). The rejected
-ones and the reasons are documented, among them the Erbil "station" weather
-embedded in the household file: unknown origin, and 726 of 735 daily profiles
-repeat across years. Full provenance: [`DATA_SOURCES.md`](../../DATA_SOURCES.md).
-
-## 2. What the data says
-
-- **Consumption is falling:** −30.6% between the full years 2020 and 2024
-  (3,803 → 2,639 kWh/day); 117 of 130 homes declined. The cause is not in the
-  data, and we do not claim one.
-- **Winter, not summer, is the peak** (January 3,870 vs July 2,510 kWh/day). The
-  winter/summer ratio grew from 1.20 to 1.64. Hotter summer days mean *less*
-  metered use, consistent with cooling running on private generators that grid
-  meters never see.
-- **Friday**, Iraq's weekend day, is about 7% above other days in 2020–2024, but
-  not in 2025.
-- **Temperature** explains much of the seasonal cycle (r = −0.63), but adds almost
-  nothing on top of recent consumption: 0.6 kWh of MAE (28 weather-free inputs
-  358.0 vs 357.3 with weather).
-- **Data quality:**
-  - a 3-day meter-reading cycle in 2020–2023;
-  - 1.2% of household-days flagged as possible fills (suspected, not proven);
-  - the 4 final days are anomalous (108 of 130 homes drop ~32% at once).
-
-## 3. What was built
-
-| Output | Numbers |
-|---|---|
-| Hash-locked raw snapshot | 75 files with SHA-256 fingerprints and provenance labels; raw data never edited |
-| Cleaning | problems become `qa_*` flags, nothing is deleted; one survey typo fixed; every join asserts its row count |
-| Forecasting-ready table | 1,904 days × 39 columns: 32 leakage-safe features, 3 baselines, chronological split (train 1,005 / validation 365 / test 534 days), evaluation mask |
-| Synthetic sensors | 87,840 hourly rows, 10 transformers, 150 injected anomaly events (4.72% of hours), every row `is_synthetic = 1`; fixed thresholds miss 93% of anomalous hours |
-| Validation | 441 rules (units, ranges, categories, keys, continuity, provenance, leakage, cross-file and geographic consistency), all passing |
-| Pipeline | `python src/data_pipeline.py`: 8 steps, ~15 s, stops at the first problem, records a SHA-256 version of all 17 outputs |
-| Documentation | data dictionary of 177 columns (generated and tested), sources, schema and contracts, handoff guides, pipeline guide |
-| Tests | 120 passing (+1 that runs when the prototype's data folder is given) |
-
-Reference scores on the 2023 validation year:
-- best simple rule (mean of the last 7 days): **MAE 383.4 kWh, WAPE 13.6%**;
-- ridge on the 28 weather-free inputs (the recommended default):
-  **MAE 358.0 kWh**, 6.6% better;
-- the same with the 4 same-day weather features: MAE 357.3 kWh, 6.8% better.
-
-The primary test evaluation covers all 534 test days. `src/reference_forecast.py`
-gives one exact, tested forecast (2024-01-01: 3,269.0 kWh) for end-to-end checks.
-
-Day-to-day noise from the reading cycle limits how far any model can go.
-
-## 4. Final review (Phase 11)
-
-| # | Area | Verdict | Evidence | Remaining risk |
-|---|---|---|---|---|
-| 1 | Source credibility | **Sound** | peer-archived datasets with DOIs; licences checked; weather sources compared against the airport station (ERA5 MAE 1.03 °C) | Erbi-Red 2 has no data article; the publisher's fill method is undocumented |
-| 2 | Data quality | **Sound, flagged** | 441 rules pass; QA flags quantify every known issue | plausibility ≠ correctness inside physical ranges |
-| 3 | Completeness | **Complete for its scope** | 130 homes on all 1,995 days; weather complete (GHCNh: 9 days without reports, declared) | no hourly consumption; no real Iraqi transformer telemetry |
-| 4 | Cleaning logic | **Sound** | flag, don't delete; raw readings unchanged; joins asserted; totals equal the raw daily file | — |
-| 5 | Feature methodology | **Sound** | shift-then-roll; selection on validation only; ridge result reproduced exactly (357.3) | weather features need a forecast in production |
-| 6 | Synthetic transparency | **Sound** | separate folder, `is_synthetic` enforced, assumptions labelled ASSUMED or "recalled, not verified" | IEC 60076-7 constants not checked against the standard text |
-| 7 | Forecasting readiness | **Ready** | table, split config, schema, shared metrics, baselines, sensitivity protocol | the level shift between splits (−14%) |
-| 8 | Leakage prevention | **Sound, one inherited residual** | perturbation test: 0 change in any past feature; QA flags excluded | publisher interpolations: see §5 |
-| 9 | Reproducibility | **Proven** | fresh clone + fresh environment rebuilds all 17 outputs byte-identically; notebooks re-execute identically | — |
-| 10 | Integration readiness | **Ready, to confirm** | stable paths, `load()`, validator API, proposed output records aligned with the prototype | contracts not yet confirmed by PERSON 03 |
-| 11 | Documentation | **Complete** | 25 Markdown documents, 0 broken links; generated dictionary tested against the data | — |
-| 12 | Limitations | **Reported** | 12 items in [`DATA_HANDOFF.md`](../../DATA_HANDOFF.md) §3 | — |
-
-### What the review verified, independently of earlier phases
-
-1. **Fresh-clone reproducibility.** I cloned the repository, built a new
-   environment from `requirements.txt` and ran the tests and the pipeline:
-   - tests passed both before and after the build;
-   - all 441 rules passed;
-   - git found every rebuilt output byte-identical to the committed one.
-2. **Leakage, by a new method.** At 25 random cut-off days, all future
-   consumption and weather were scrambled. No feature on or before the cut-off
-   changed (maximum change: 0).
-3. **Analysis reproducibility.** The Phase 05 ridge configuration, fitted on
-   the delivered table, gives validation MAE 357.33 (reported: 357.3).
-4. **Notebooks.** All four re-execute. The two that write report files rewrote
-   them byte-identically.
-5. **Repository hygiene:**
-   - 0 broken links;
-   - no secrets;
-   - largest file 17.8 MB;
-   - the 4 Erbil files shared with the team prototype still match its pinned hashes.
-
-## 5. Issues found in the final review, and what was done
-
-| Issue | Action |
-|---|---|
-| **Inherited forward information.** 14% of the readings flagged as possible fills equal the mean of the day before and the day after, so the next target day's `lag_1` contains a little of the future. Measured: 0.05% / 0.40% / 0.63% of yesterday's total (train / validation / test), at most ~9 kWh/day on average against an MAE near 380 kWh, but up to 22.5% on single days | quantified; added `forecasting_dataset.sensitivity_mask` (flags 9 test days) and a with/without protocol in `temporal_split_config.json`. The days stay in the test set, because removing them after looking would be cherry-picking |
-| Phase 07 report quoted the all-features ridge score (357.1, +6.9%) for the 32-feature table | corrected to 357.3, +6.8% |
-| Two notebooks used a pandas accessor deprecated in pandas 3, and their warning output stored a local user path | code fixed; notebooks re-executed; outputs identical; no personal path remains |
-| Two deliverable names differed from the master prompt | renamed to `tests/test_data_pipeline.py` and `reports/phase08/validation_report.md` |
-| Raw files from sources that forbid or do not grant redistribution were tracked in git | before the public push, the 30 files were removed from every commit and kept local only (checklist §4) |
-
-## 6. Known limitations (summary)
-
-The full list is in [`DATA_HANDOFF.md`](../../DATA_HANDOFF.md) §3.
-- 130 homes in one city, not Iraq. Metered consumption, not true demand.
-- Daily resolution only.
-- A structural decline that makes the test period differ from training.
-- The sensor data are synthetic, with assumed parameters.
-- The real sensor benchmark is from China.
-- The test period was seen in exploratory analysis, though never in modelling
-  decisions.
-
-## 7. Future improvements
-
-| Priority | Improvement | Why |
+| Source | Nature and use | Scope or licence |
 |---|---|---|
-| 1 | Real Iraqi transformer telemetry (a pilot with a KRG or federal distribution company: oil temperature, load, voltage, plus maintenance logs as labels) | replaces synthetic data for GridGuard; real labels |
-| 2 | Raw meter logs, or hourly smart-meter data, from the Erbi-Red 2 authors or the utility | removes the reading-cycle noise and the inherited interpolation leak; enables hourly forecasting |
-| 3 | Supply-hours data (KRG Runaki programme, generator use) | explains "metered ≠ needed" and the decline |
-| 4 | Archived weather *forecasts* (Open-Meteo historical forecast API) | makes same-day weather features honest in backtests |
-| 5 | More homes and governorates, especially federal Iraq | moves beyond one city |
-| 6 | Scheduled ingestion, drift monitoring and alerting on the 441 rules | turns the batch pipeline into a live service |
-| 7 | A licence-clean public subset (with `DATA_SOURCES.md` attributions) | allows an open repository and judging |
-| 8 | Data versioning beyond hashes (DVC or object storage) once data outgrows git | today's 107 MB fits git; tomorrow's may not |
+| Erbi-Red 2 v1 | Published meter archive, 130 homes × 1,995 days from 2020-01-01 to 2025-06-17 | Erbil household sample, CC BY 4.0 |
+| ESHED-38 v2 | Survey attributes for 38 homes matched within the same sample | CC BY 4.0 |
+| ERA5-Land via Open-Meteo and NASA POWER | Modelled daily weather, respectively the primary and fallback series | Recorded attribution requirements in the source register |
+| NOAA GHCNh | Measured airport observations for comparison and ambient input to the simulator | Nine days without a temperature report. Simulated hourly ambient temperature includes gap fills. |
+| ETDataset ETTh1/2 | Two measured Chinese transformer series with oil temperature and load channels | No fault labels. The reshaped copy stays local under CC BY-ND 4.0. |
+| GridMind simulator v1.1 | Experimental transformer channels with injected event labels | Seed 42. Assumed ratings, hourly load profile and thermal parameters. |
 
-## 8. Phase 11 completion report
+The source review holds 41 candidate records: 36 researched and independently re-checked, plus 5 held datasets added on 2026-12-05 and checked against the held files. Both archived household workbooks match the size and SHA-256 supplied by Mendeley’s versioned file API. The extracted CSVs have their own fingerprints. Original download dates remain unknown for Erbi-Red 2, ESHED-38 and NASA POWER. The authors attribute the embedded station weather to the Ministry of Agriculture. Its station identity remains unresolved, and 726 of 735 daily profiles repeat across years. The forecasting table uses independent weather sources. [Publisher fingerprints](../phase12/publisher_workbooks.json) · [Source register and attribution](../../DATA_SOURCES.md)
 
-- **Status:** Completed. All four deliverables exist and every figure in them was
-  checked against files or re-computed.
-- **Files created:** `reports/phase11/final_data_report.md`,
-  `competition_data_presentation.md`, `technical_qa.md`,
-  `final_project_data_checklist.md`.
-- **Files modified:**
-  - `src/forecasting_dataset.py` (sensitivity mask);
-  - `tests/test_forecasting_dataset.py`, `tests/test_data_dictionary.py`;
-  - notebooks 01 and 03;
-  - `DATA_HANDOFF.md`, `DATA_SCHEMA.md`, `README.md`;
-  - Phase 07 and Phase 10 reports;
-  - `temporal_split_config.json` and `output_manifest.csv` (rebuilt by the pipeline).
-- **Files renamed:** `test_pipeline.py` → `tests/test_data_pipeline.py`;
-  `data_validation_report.md` → `reports/phase08/validation_report.md`.
-- **Real results:** as in §4–5. Pipeline 441/441 rules; 120 tests pass.
-- **Remaining problems:**
-  - PERSON 03 to confirm the output contracts;
-  - three sources (Erbi-Red 2, ESHED-38, NASA POWER) without recorded download dates.
-- **Next:** hand over to PERSON 02 and PERSON 03 and rehearse the presentation
-  (`competition_data_presentation.md`).
-- **Integration status:** PERSON 03 and PERSON 02 can use every output today
-  ([`DATA_HANDOFF.md`](../../DATA_HANDOFF.md)).
+## 2. What the meter records show
+
+- Mean metered consumption fell 30.6% between the full calendar years 2020 and 2024, from 3,803 to 2,639 kWh/day. Of 130 homes, 117 declined. The cause remains unknown.
+- January averaged 3,870 kWh/day and July 2,510 across available dates. The winter/summer ratio rose from 1.20 in 2020 to 1.64 in 2024, with a dip in 2022. Generator use or supply interruptions could affect the meter totals. The archive contains no independent measurements of either.
+- Friday averaged about 7% above the other days in each full year through 2024. The difference was −0.4% in the partial 2025 period ending 17 June.
+- Daily consumption relative to its calendar-year mean correlated with ERA5 mean temperature (Pearson −0.625). The correlation for raw totals was −0.544. Season and long-term changes influence both summaries.
+- The three-day pattern had an 11–15% swing relative to the local level in 2020–2023. Its source is unresolved. In the final four days, 108 homes averaged below 85% of their preceding 14-day mean. The median ratio was 0.68.
+
+These are descriptive findings about the sample. [Exploratory findings and definitions](../phase04/eda_findings.json)
+
+## 3. Forecast results and limits
+
+| Forecast | 2023 MAE, kWh | WAPE |
+|---|---:|---:|
+| Expanding mean of all earlier days | 751.41 | 26.64% |
+| Previous seven-day mean | 383.41 | 13.59% |
+| Weather-free reference, 28 inputs | 357.97 | 12.69% |
+| Reference plus four realized target-day weather inputs | 357.33 | 12.67% |
+| Experimental reference plus six cycle lags | 340.17 | 12.06% |
+
+All rows cover the same 365 dates. The reference gained 25.44 kWh/day over the seven-day mean (paired 95% interval 4.69 to 46.34). The cycle-lag challenger gained a further 17.80 kWh/day (6.38 to 28.85). The weather gain was 0.65 kWh/day (−4.27 to 5.48), using reanalysis as a stand-in for an issued forecast. These are paired error comparisons from development data. The annual fits use history through 2022-12-31. The single-day demo uses history through 2023-12-15 and forecasts 2,816.7 kWh for the next day, when the 130 source rows total 2,741.886 kWh. [Metrics](../phase12/validation_metrics.csv) · [Paired intervals](../phase12/paired_mae_intervals.csv) · [Daily records](../phase12/validation_predictions.csv)
+
+Earlier exploratory work inspected the full timeline, an earlier audit evaluated a fitted reference and a naive baseline on the holdout, and an older demo used one holdout date. This completion used development dates for forecast comparisons and demonstrations. PERSON 03 owns any future primary evaluation on all **534 days**. Each separate sensitivity comparison starts from those 534 days. Omitting the four unusual final days leaves **530**, and omitting nine possible-fill exposure days leaves **525**. [Protocol and prior exposure](../phase07/forecasting_data_report.md)
+
+## 4. Data quality and reproducibility
+
+| Deliverable | Evidence |
+|---|---|
+| Raw provenance | The two raw manifests record 75 fingerprints. The pipeline checks required inputs and verifies manifest-listed files when present. |
+| Cleaning and integration | The pipeline preserves each household energy value, verifies daily totals, corrects two instances of a survey spelling error and joins weather on local dates. The source has 3,212 possible-fill flags and 471 zero readings. |
+| Feature availability | The released 1,904 × 39 table has 32 retained features, three baseline columns, date, target, split and evaluation flag. Consumption lags end at the previous day. The optional four same-day weather fields require a forecast at issuance. |
+| Feature leakage checks | A seeded test perturbs future inputs at 25 development cutoffs and checks exact equality of all earlier features. Potential information inherited from upstream fills remains. |
+| Sensor simulation | Ten simulated assets × 8,784 hours = 87,840 rows, including 150 events of seven types, covering 4,145 asset-hours (4.72%). Of those labelled hours, 3,864 received normal threshold status. Across all rows, the thresholds produced 1,842 warnings and 163 alarms. |
+| Validation | All 502 rules passed across nine tables, including 12 cross-file checks. Unit tests independently inject bad data and verify failures. |
+| Build and dictionary | Eight pipeline stages produce 17 fingerprinted outputs, including the generated 177-entry dictionary. The [local completion record](../phase12/improvement_plan.md) gives the full-suite and clean-build evidence for this revision. |
+
+About 13% (427 of 3,212) of the source readings flagged as possible fills equal the average of their immediate neighbours. If this reflects forward interpolation, a lag can contain some information from its target day. Such flagged energy averages 0.05%, 0.40% and 0.63% of yesterday’s total in train, validation and test, respectively, and reaches 22.5% on individual days. The shares measure energy exposure. The resulting forecast error or bias is unknown. The authors separately describe a same-weekday fill rule using the preceding and following weeks. [Handoff and sensitivity definition](../../DATA_HANDOFF.md)
+
+The airport’s legacy flag records at least 18 temperature reports. Of 1,995 days, 1,828 passed that threshold and 1,808 had at least 18 distinct local hours with a quality-code-1 temperature. Repeated observations in an hour affect the former count. [Daily station coverage](../phase12/airport_temperature_coverage.csv)
+
+## 5. Handoff and remaining work
+
+PERSON 02 can load chart-ready predictions, display the baseline, attach the sample label and keep the synthetic badge on all equipment views. PERSON 03 can use the chronological forecast contract and the sensor protocol’s separate later-time and unseen-asset partitions. The proposed JSON fields require consumer agreement. Machine-readable schemas, sample commands and expected outputs are linked in the [handoff](../../DATA_HANDOFF.md), [schema guide](../../DATA_SCHEMA.md) and [owner guide](../phase12/owner_guide.md).
+
+Raw meter logs could resolve the three-day pattern and source-side fills. Recorded supply hours and generator use could clarify the seasonal pattern and decline. An archive of issued weather forecasts would allow an operational weather comparison. A pilot with measured transformer channels and maintenance outcomes would support field evaluation. ETT and simulator results describe their own series, with the Erbil pattern itself used as an input to the simulator. Teammate acceptance, field deployment and distribution require separate owner actions. [Final checklist](final_project_data_checklist.md) · [Judges’ questions](technical_qa.md)
+
+## 6. Phase completion report (master prompt §12)
+
+| Part | Summary |
+|---|---|
+| 1. Phase status | **Completed locally.** The four Phase 11 deliverables exist: this report, the [competition presentation](competition_data_presentation.md), the [judges' Q&A](technical_qa.md) and the [checklist](final_project_data_checklist.md). Hosted CI for this candidate, distribution and teammate acceptance are owner actions outside this phase. |
+| 2. Work performed | Checked every claim against its evidence, wrote the judges' questions and answers, checked the master prompt's success criteria and prepared the presentation. The PERSON 01 completion added an 11-slide PowerPoint and a two-minute owner demo. |
+| 3. Files created or modified | `reports/phase11/final_data_report.md`, `reports/phase11/competition_data_presentation.md`, `reports/phase11/technical_qa.md`, `reports/phase11/final_project_data_checklist.md`; from the completion: `reports/phase12/gridmind_person01.pptx`, `reports/phase12/owner_guide.md`, `src/owner_demo.py`. |
+| 4. Real results | Pipeline: 502 of 502 checks and 17 reproducible outputs. Tests: 183 passed and 1 skipped in the working tree; 146 passed and 38 skipped in a clean clone, where git-excluded raw files are absent (2026-12-05). The 2023 forecast results are in §3. |
+| 5. Data quality findings | §2 and §4: an unexplained 30.6% decline, a three-day pattern of unknown origin, possible fills (13% equal the mean of their neighbours), repeated weather profiles in the authors' station data, and gaps in airport coverage. |
+| 6. Technical decisions | Report forecast results only on development dates and keep the 534-day period for the model owner. Label the simulator and the ETT series as non-field and non-Iraqi data. Present the weather-free model as a reference for PERSON 03 to beat. |
+| 7. Remaining problems | The reserved period is not blind because of earlier exposure. Hosted CI has not run on this candidate. One test needs the team prototype's data folder. A blind estimate needs data collected after 17 June 2025. |
+| 8. Next phase | The owner reviews, commits and pushes the candidate and confirms that hosted CI passes. PERSON 02 and PERSON 03 then go through the handoff items. |
+| 9. Integration status | See §5: PERSON 02 can build the dashboard views and PERSON 03 the models and backend from the documented contracts. |

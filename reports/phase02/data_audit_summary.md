@@ -68,8 +68,9 @@ recommended because filled values may carry next-week information.
 Q3 + 3·IQR; the highest reading is 178.46 kWh/day (one row). Flagged, not removed.
 
 **Behaviour of the daily total.**
-- **Winter peak:** monthly mean 3,870 kWh/day in January vs 2,510 in July —
-  consistent with summer cooling running on unmetered private generators.
+- **Winter peak:** monthly mean 3,870 kWh/day in January vs 2,510 in July. Unmetered private
+  generators carrying summer cooling are one possible explanation; the data
+  contain no generator or supply-hours records to test it (Phase 04).
 - **Weekly pattern:** Friday (Iraq's weekend) is highest at 3,281 vs ~3,040–3,110 on other days.
 - **Long-term decline:** yearly mean 3,803 (2020) → 3,380 → 2,956 → 2,820 → 2,639 (2024).
   2025 (2,957) covers only January–June, which is winter-heavy, so it is not comparable.
@@ -105,6 +106,16 @@ attributes can be attached to those 38 homes without double counting.
   real weather from the same city would. Minimum exceeds maximum on 455 pressure,
   20 temperature, 6 humidity, 10 wind and 4 gust rows.
 
+**Consecutive missing periods (added 2026-12-05, from `clean_weather.csv`).**
+Households and ERA5-Land have none: all 1,995 dates are present, with 130
+household rows on every date and no missing ERA5 cell. GHCNh has no report on
+9 days, in three runs: 2021-02-20 (1 day), **2023-11-26 → 2023-12-02 (7 days,
+inside the 2023 validation year)** and 2025-03-21 (1 day). Days with fewer
+than 18 reports total 167; the longest thin runs are 2023-11-25 → 12-03
+(9 days) and 2025-03-19 → 04-08 (21 days). The reference forecast uses no
+weather, so these gaps do not touch its score; the weather challenger reads
+ERA5-Land, which has no gaps.
+
 ## 4. Equipment
 
 **ETT (4 files):** 17,420 hourly / 69,680 15-minute rows each, no missing
@@ -126,23 +137,41 @@ Missing-cell shares of 12–20% come from columns that are empty by design
 (`metric_2`, `note`, `quality_flag`). The EIA-930 ERCOT daily sheet covers
 2015-07-01 → 2026-11-30 (4,171 days; 4 missing demand values, 6 missing forecasts).
 
+**ESHED household profiles (added 2026-12-05; missed by the original audit).**
+38 rows × 11 columns (10 integer, 1 text), 0.005 MB, no missing cells, no
+duplicate rows. The only text column, `window_type`, holds `single` 31,
+`double` 5 and the misspelling `sigle` 2; cleaning maps `sigle` to `single`
+(found by the Phase 08 validator).
+
+**Scope of the context statistics.** The audit checks keys and missing cells
+for these tables only. They feed no delivered table (DATA_HANDOFF.md), so
+memory use, descriptive statistics and dataset_schema entries were not
+produced for them. The Phase 00 promise of "annual national and governorate
+statistics with units" for PERSON 02 is therefore **not** delivered as a table.
+Their sources and licences are in DATA_SOURCES.md.
+
 ## 6. Quality scores
 
 Method: each component is a measured share (completeness, uniqueness, validity
 rules, consistency of expected timestamps, trust = share of records not flagged
-suspect, provenance), averaged × 100. Rules are listed in the JSON.
+suspect, provenance), averaged × 100. Provenance is a judged rubric, not a
+measurement. The JSON lists every component definition, each dataset's
+component set (`components_used`) and the validity rules. Corrected
+2026-12-05: station validity now covers all five min/max pairs (471 rows
+violate one), GHCNh validity counts present values only, and the oil samples'
+provenance is 0.75 because the authors describe them as prepared samples.
 
 | Dataset | Score | Main deduction |
 |---|---:|---|
 | Erbil households | 95.8 | provenance 0.75 (no data article; fill rule not reproducible) |
 | ERA5-Land / NASA POWER | 100 / 100 | — (scores measure data integrity, not accuracy; accuracy is §3) |
-| GHCNh airport | 91.6 | 8.4% of days with < 18 hourly reports |
+| GHCNh airport | 91.6 | 8.4% of days with < 18 hourly reports; 9 days with no report (gap runs in §3) |
 | ETT (each file) | 95.0 | provenance 0.75 (undocumented load channels) |
-| Transformer oil samples | 100 | complete — but only 8 rows (fitness, not quality, is the problem) |
-| **Embedded station weather** | **49.9** | trust 0.005, provenance 0 |
+| Transformer oil samples | 87.5 | provenance 0.75 ("samples prepared for training"; measured vs prepared not stated); only 8 rows |
+| **Embedded station weather** | **44.2** | trust 0.005, provenance 0, validity 0.765 (min > max on 471 days in at least one of five pairs) |
 
 A high score means "internally clean", not "fit for purpose": the 8 oil samples
-score 100 and still cannot train a model.
+score 87.5 and still cannot train a model.
 
 ## 7. Decisions carried into Phase 03 (cleaning)
 

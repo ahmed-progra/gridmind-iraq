@@ -5,7 +5,7 @@ not the final WattWise model. For target day t it fits on every forecasting-tabl
 (nothing from day t or later, and no weather at all), then predicts t.
 
 Run from the workspace root (no -I: it imports the sibling modules):
-    .venv\Scripts\python src\reference_forecast.py --target 2024-01-01
+    .venv\Scripts\python src\reference_forecast.py --target 2023-12-16
 Prints one forecast record in the DATA_SCHEMA.md section 5 format.
 """
 from __future__ import annotations
@@ -20,6 +20,7 @@ from sklearn.model_selection import TimeSeriesSplit
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
+from feature_engineering import SPLITS
 from forecasting_dataset import OUT, TARGET, weather_free_features
 
 MODEL = "reference ridge, 28 weather-free inputs (src/reference_forecast.py)"
@@ -27,9 +28,12 @@ MODEL = "reference ridge, 28 weather-free inputs (src/reference_forecast.py)"
 
 def forecast(target: str, table: pd.DataFrame | None = None) -> dict:
     """Forecast record for `target`, fitted on all earlier days of `table` (default: the delivered table)."""
+    t = pd.Timestamp(target)
+    if t >= pd.Timestamp(SPLITS["test"][0]):
+        raise ValueError("PERSON 01 reference forecasts are restricted to development dates through 2023-12-31")
     if table is None:
         table = pd.read_csv(OUT / "forecasting_ready_dataset.csv", parse_dates=["date"])
-    t, X = pd.Timestamp(target), weather_free_features()
+    X = weather_free_features()
     past, row = table[table.date < t], table[table.date == t]
     if row.empty:
         raise ValueError(f"{target} is not in the forecasting table ({table.date.min().date()} to {table.date.max().date()})")
@@ -47,4 +51,7 @@ def forecast(target: str, table: pd.DataFrame | None = None) -> dict:
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="One reference next-day forecast (28 weather-free inputs).")
     ap.add_argument("--target", required=True, help="target day, YYYY-MM-DD")
-    print(json.dumps(forecast(ap.parse_args().target), indent=1))
+    try:
+        print(json.dumps(forecast(ap.parse_args().target), indent=1))
+    except ValueError as e:  # sealed date, missing day or short history: user input, not a crash
+        ap.error(str(e))

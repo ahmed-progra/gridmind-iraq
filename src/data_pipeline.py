@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import logging
 import time
 from pathlib import Path
@@ -40,8 +41,9 @@ CONFIG_INPUTS = [  # decisions taken in earlier analysis phases, read as configu
     "reports/phase02/eshed_to_erbil_mapping.csv",  # which ESHED home is which Erbil home
     "reports/phase05/feature_dictionary.csv",      # which features are retained
     "reports/phase06/sensor_schema.json"]          # sensor columns and allowed values
-OUTPUTS = ["data/processed", "data/synthetic", "data/data_dictionary.csv", "DATA_DICTIONARY.md",
-           "reports/phase08/validation_results.csv", "reports/phase08/data_quality_report.json"]
+OUTPUT_FILES = ["data/data_dictionary.csv", "DATA_DICTIONARY.md",
+                "reports/phase08/validation_results.csv", "reports/phase08/data_quality_report.json"]
+OUTPUTS = ["data/processed", "data/synthetic", *OUTPUT_FILES]
 log = logging.getLogger("pipeline")
 
 
@@ -113,7 +115,7 @@ def validate() -> None:
     if failed:
         raise PipelineError(f"{failed} of {len(res)} validation checks failed (details above and in "
                             f"{data_validation.REPORT.relative_to(ROOT).as_posix()}); outputs must not be used")
-    log.info("all %d validation checks passed", len(res))
+    log.info("%d validation checks passed, %d skipped", int(res.passed.eq(True).sum()), int(res.passed.isna().sum()))
 
 
 def dictionary() -> None:
@@ -123,6 +125,14 @@ def dictionary() -> None:
 
 def manifest() -> pd.DataFrame:
     """Write data/output_manifest.csv (the dataset version) and log what changed since the previous one."""
+    from data_validation import DATASETS
+    required = [spec["path"] for spec in DATASETS.values() if "optional" not in spec]
+    required.extend(["data/processed/cleaning_log.json", "data/processed/forecasting/forecasting_schema.json",
+                     "data/processed/forecasting/temporal_split_config.json", "data/synthetic/sensors/generation_metadata.json",
+                     *OUTPUT_FILES])
+    missing = [path for path in required if not (ROOT / path).is_file()]
+    if missing:
+        raise PipelineError(f"missing required outputs: {', '.join(missing)}")
     files = sorted(f for o in OUTPUTS for f in ((ROOT / o).rglob("*") if (ROOT / o).is_dir() else [ROOT / o]) if f.is_file())
     new = pd.DataFrame({"path": [f.relative_to(ROOT).as_posix() for f in files], "sha256": [content_digest(f) for f in files]})
     if OUTPUT_MANIFEST.exists():
@@ -150,11 +160,24 @@ STEPS = {  # executed in this order
 }
 
 
+def _mark_unvalidated() -> None:
+    """Set overall_pass to false until the validate step rewrites the report."""
+    from data_validation import QUALITY
+    if QUALITY.exists():
+        summary = json.loads(QUALITY.read_text(encoding="utf-8"))
+        summary["overall_pass"] = False
+        QUALITY.write_text(json.dumps(summary, indent=1), encoding="utf-8")
+
+
 def run_pipeline(start: str = "inputs") -> None:
     """Run the steps from `start` to the end; raises PipelineError at the first problem."""
     if start not in STEPS:
         raise PipelineError(f"unknown step {start!r}; steps are: {', '.join(STEPS)}")
     names = list(STEPS)[list(STEPS).index(start):]
+    if "validate" not in names:  # dictionary/manifest must never record unvalidated outputs
+        names.insert(0, "validate")
+    elif names.index("validate") > 0:  # outputs are about to change: the old green badge no longer applies
+        _mark_unvalidated()
     t0 = time.perf_counter()
     for name in names:
         fn, what = STEPS[name]

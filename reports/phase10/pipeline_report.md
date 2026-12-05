@@ -12,7 +12,7 @@
 ## 1. Phase status
 
 **Completed.** One command rebuilds all 17 data outputs from the hash-locked raw
-files. It runs 8 steps, validates everything with 441 rules, regenerates the
+files. It runs 8 steps, validates everything with 502 checks, regenerates the
 data dictionary and records a SHA-256 dataset version. It stops with exit code 1
 and a readable message at the first problem. A full run takes **4.4 s**.
 
@@ -35,11 +35,13 @@ and a readable message at the first problem. A full run takes **4.4 s**.
    - `manifest` step: writes `data/output_manifest.csv` and logs what changed
      since the previous version;
    - library use: `run_pipeline(start)` and `load(name)` (dates parsed).
-4. **Tests** (`tests/test_data_pipeline.py`, 5 tests). Failures are injected without
+4. **Tests** (`tests/test_data_pipeline.py`, 7 tests). Failures are injected without
    touching any raw file:
    - a wrong recorded hash and an unrecorded input are both caught;
    - a crashing step stops the run, naming the step;
    - a failed validation stops the run;
+   - a partial run turns the health badge off, and a late start validates first;
+   - a manifest missing a required output is refused;
    - an unknown step is refused;
    - the files on disk equal the recorded version;
    - the version hash ignores line endings;
@@ -53,11 +55,11 @@ and a readable message at the first problem. A full run takes **4.4 s**.
 
 | Check | Result |
 |---|---|
-| Full run in place | 8 steps, 4.4 s, exit 0; all 441 validation checks passed |
+| Full run in place | 8 steps, 4.4 s, exit 0; all 502 validation checks passed (2026-12-05) |
 | Byte-identical rebuild | git found every data output identical to the committed version; only `DATA_DICTIONARY.md` changed (it now names `data_cleaning.py`) |
 | Rebuild from nothing | in an empty folder with only `src/`, `data/raw/` and the 3 configuration files: 8 steps, 5.1 s, **17 of 17 outputs identical** to the repository's by content hash, including the local-only ETT file |
 | Idempotence | a second run logged `17 identical, 0 new or changed, 0 removed` |
-| Test suite | 111 passed, 1 skipped (the prototype hash check needs `GRIDMIND_DATA`) |
+| Test suite | 183 passed, 1 skipped on 2026-12-05, in the repository `.venv` and in a fresh pinned venv (the skip: the prototype hash check needs `GRIDMIND_DATA`). A clean checkout without the git-excluded raw files gives 145 passed, 38 skipped. |
 
 ## 4. Decisions
 

@@ -1,0 +1,17 @@
+validation_year,candidate,comparator,mae_gain_kwh,ci95_low_kwh,ci95_high_kwh,block_days,draws,seed
+2022,reference_ridge,baseline_mean7,21.022507,1.685974,39.208701,14,10000,42
+2022,retained_weather_ridge,reference_ridge,-1.686576,-8.089432,3.994902,14,10000,42
+2022,cycle_ridge,reference_ridge,43.837217,30.048300,56.987302,14,10000,42
+2022,lag30_ridge,reference_ridge,3.984790,1.470274,6.402261,14,10000,42
+2022,rolling30_ridge,reference_ridge,0.383192,-0.625135,1.359588,14,10000,42
+2022,temp_change_ridge,reference_ridge,3.558039,-0.388720,7.343821,14,10000,42
+2022,wind_ridge,reference_ridge,-0.117657,-0.236249,0.001255,14,10000,42
+2022,holiday_ridge,reference_ridge,-0.989545,-5.582200,3.100544,14,10000,42
+2023,reference_ridge,baseline_mean7,25.438620,4.686472,46.336120,14,10000,42
+2023,retained_weather_ridge,reference_ridge,0.645011,-4.273074,5.475393,14,10000,42
+2023,cycle_ridge,reference_ridge,17.797122,6.383753,28.851523,14,10000,42
+2023,lag30_ridge,reference_ridge,0.238421,-0.584368,1.090526,14,10000,42
+2023,rolling30_ridge,reference_ridge,0.310500,-0.816284,1.414793,14,10000,42
+2023,temp_change_ridge,reference_ridge,-0.820927,-6.038950,4.514911,14,10000,42
+2023,wind_ridge,reference_ridge,0.849453,-0.406321,2.098776,14,10000,42
+2023,holiday_ridge,reference_ridge,0.002086,-0.049500,0.052784,14,10000,42

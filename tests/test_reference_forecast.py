@@ -5,16 +5,17 @@ import sys
 from pathlib import Path
 
 import pandas as pd
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 import forecasting_dataset as fd  # noqa: E402
 import reference_forecast as rf  # noqa: E402
 
-TARGET_DAY = "2024-01-01"
+TARGET_DAY = "2023-12-16"
 # Documented in DATA_HANDOFF.md section 1.6 and checked by PERSON 02 on the dashboard
-EXPECTED = {"cutoff": "2023-12-31", "target": "2024-01-01", "forecast_kwh": 3269.0, "lower_kwh": None, "upper_kwh": None,
-            "nominal_coverage": None, "baseline_kwh": 3393.8, "actual_kwh": 2836.8, "model": rf.MODEL,
+EXPECTED = {"cutoff": "2023-12-15", "target": "2023-12-16", "forecast_kwh": 2816.7, "lower_kwh": None, "upper_kwh": None,
+            "nominal_coverage": None, "baseline_kwh": 2483.0, "actual_kwh": 2741.9, "model": rf.MODEL,
             "evidence_ids": ["forecasting_ready"]}
 
 
@@ -34,3 +35,20 @@ def test_target_day_weather_cannot_change_the_forecast() -> None:
     day = lambda t: t[t.date == TARGET_DAY].iloc[0]
     assert day(after).wx_tmean_c == day(before).wx_tmean_c + 25  # the change reaches the 32-feature table ...
     assert rf.forecast(TARGET_DAY, before) == rf.forecast(TARGET_DAY, after) == EXPECTED  # ... but not this forecast
+
+
+def test_final_period_is_refused_before_loading_any_data(monkeypatch) -> None:
+    def unexpected_read(*args, **kwargs):
+        pytest.fail("the sealed-date guard should run before data access")
+
+    monkeypatch.setattr(pd, "read_csv", unexpected_read)
+    with pytest.raises(ValueError, match="development dates"):
+        rf.forecast("2024-01-01")
+
+
+def test_command_line_refusal_is_a_clean_error() -> None:
+    import subprocess
+    run = subprocess.run([sys.executable, str(ROOT / "src/reference_forecast.py"), "--target", "2024-01-05"],
+                         capture_output=True, text=True, cwd=ROOT)
+    assert run.returncode == 2 and "development dates through 2023-12-31" in run.stderr
+    assert "Traceback" not in run.stderr

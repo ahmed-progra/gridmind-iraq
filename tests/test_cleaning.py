@@ -52,3 +52,21 @@ def test_joined_daily_table() -> None:
     assert len(j) == 1995 and j.date.is_unique and j.date.diff().dropna().dt.days.eq(1).all()
     assert j.homes.eq(130).all()
     assert not j.filter(regex="^(total_kwh|era5_|nasa_)").isna().any().any()
+
+
+@pytest.mark.parametrize("defect", ["date", "value"])
+def test_daily_totals_rejects_misaligned_source_dates_or_small_disagreement(monkeypatch, defect):
+    import data_cleaning as cleaning
+    dates = pd.date_range("2023-01-01", periods=2)
+    rows = pd.DataFrame({"date": dates, "energy_kwh": [3000., 3000.], "household_id": [1, 1],
+                         "qa_zero": False, "qa_possibly_filled": False, "qa_iqr3_high": False})
+    raw = pd.DataFrame({"date": dates, "sample_energy_kwh": [3000., 3000.]})
+    if defect == "date":
+        raw.loc[1, "date"] = dates[0]
+    else:
+        raw.loc[1, "sample_energy_kwh"] += 0.01
+    monkeypatch.setattr(cleaning, "START", "2023-01-01")
+    monkeypatch.setattr(cleaning, "END", "2023-01-02")
+    monkeypatch.setattr(cleaning, "read_csv", lambda *args, **kwargs: raw)
+    with pytest.raises(ValueError, match="date|total"):
+        cleaning.daily_totals(rows)

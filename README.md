@@ -10,13 +10,15 @@ PERSON 03 (AI, backend, integration).
 GridMind Iraq is a decision-support system: it does not control the grid, and
 its outputs are observations and predictions, never confirmed faults.
 
-**Status (2026-12-01):** Phases 00–11 done — raw snapshot, research, audit,
-cleaning, EDA, features, synthetic sensor data, forecasting-ready dataset, data
-validation (441 checks, all passing), handoff documentation, the one-command
-pipeline and the final review. Each phase has a report in `reports/phaseNN/`.
+## Results and demonstration
+
+For next-day consumption across 130 Erbil homes, the 28-input weather-free reference averaged **357.97 kWh absolute error** on 365 validation days in 2023. The previous-seven-day mean averaged **383.41 kWh**, a 6.63% reduction with the reference. An experimental cycle-lag variant reached **340.17 kWh** on the same development year. This release scores development dates only. An earlier audit evaluated the reference and baselines on the reserved period; it cannot serve as a pristine blind test. Sensor readings carry explicit synthetic labels.
+
+[Owner’s two-minute demo](reports/phase12/owner_guide.md) · [Validation chart](reports/phase12/validation_actual_vs_predicted.png) · [Local PowerPoint](reports/phase12/gridmind_person01.pptx) · [Completion evidence](reports/phase12/improvement_plan.md)
 
 ```powershell
-.venv\Scripts\python src\data_pipeline.py     # rebuild, validate, document and version every output (~15 s)
+.venv\Scripts\python.exe src\data_pipeline.py
+.venv\Scripts\python.exe src\owner_demo.py
 ```
 
 ## Start here
@@ -50,14 +52,18 @@ data/output_manifest.csv  SHA-256 of every output: the current dataset version
 src/                   data_pipeline.py (entry point) runs data_cleaning.py, feature_engineering.py,
                        forecasting_dataset.py (+ shared metrics), generate_sensor_data.py,
                        data_validation.py, data_dictionary.py
+                       reference_forecast.py (weather-free next-day reference; refuses reserved dates),
+                       forecast_experiments.py (development benchmarks), owner_demo.py (two-minute demo)
 logs/                  log of the last pipeline run (not in git)
 notebooks/             01_data_audit, 02_data_cleaning, 03_eda, 04_feature_engineering (executed)
-scripts/               snapshot_raw_data.py, download_external.py
-tests/                 one test file per pipeline step (pytest)
+scripts/               snapshot_raw_data.py, download_external.py, airport_coverage.py
+tests/                 pytest: one file per pipeline step, plus raw snapshot, downloads, fixtures,
+                       reference forecast and experiments
 reports/phase00/       project inventory + initial technical report
 reports/phase01/       dataset research report, comparison table, source registry
 reports/phase02..11/   audit, cleaning, EDA, features, sensors, forecasting data, validation, handoff,
                        pipeline, final review
+reports/phase12/       PERSON 01 completion: forecast evidence, owner guide, PowerPoint, audit records
 ```
 
 ## Rules
@@ -92,8 +98,11 @@ uv pip install --python .venv\Scripts\python.exe -r requirements.txt
 Without uv: `py -3.12 -m venv .venv`, then
 `.venv\Scripts\python -m pip install -r requirements.txt`.
 
+Run every command with `.venv\Scripts\python`. A system Python without the pinned
+scikit-learn cannot import `reference_forecast.py`, so pytest stops at collection.
+
 Google Colab: `!pip install -r requirements.txt` works, but Colab ships its own
-Python and packages, so exact reproduction is only guaranteed locally.
+Python and packages, so exact reproduction has been verified only in the pinned local environment.
 
 ## Re-create or check the raw snapshot
 
@@ -123,9 +132,39 @@ $env:GRIDMIND_DATA = "C:\path\to\gridmind-iraq\data"
 ```
 
 The pipeline checks the raw inputs against their SHA-256, runs every step, stops
-at the first problem (exit code 1), validates all outputs (441 rules), regenerates
+at the first problem (exit code 1), validates all outputs, regenerates
 the data dictionary and records the new dataset version in
 `data/output_manifest.csv`. Details: [`pipeline_documentation.md`](pipeline_documentation.md).
+
+## Reproduce the development evidence
+
+These commands rebuild the forecast comparisons the reports cite. They use development dates only (through 2023-12-31) and write only the files listed.
+
+```powershell
+.venv\Scripts\python src\forecast_experiments.py                    # 2022 and 2023 comparisons
+.venv\Scripts\python scripts\airport_coverage.py                    # airport temperature coverage per day
+.venv\Scripts\python src\reference_forecast.py --target 2023-12-16  # one forecast record (JSON)
+.venv\Scripts\python src\owner_demo.py                              # read-only two-minute demo
+```
+
+| Command | Writes | Expected result |
+|---|---|---|
+| `forecast_experiments.py` | `reports/phase12/validation_metrics.csv`, `validation_predictions.csv`, `comparison_predictions_2022.csv`, `paired_mae_intervals.csv`, `validation_actual_vs_predicted.png` | 2023 MAE 357.97 kWh for the reference, 383.41 for the seven-day mean, 340.17 for the cycle-lag challenger |
+| `airport_coverage.py` | `reports/phase12/airport_temperature_coverage.csv` | 1,828 of 1,995 days have at least 18 temperature reports; 1,808 have at least 18 distinct hours with a quality-checked temperature |
+| `reference_forecast.py --target 2023-12-16` | nothing | forecast 2,816.7 kWh, seven-day baseline 2,483.0, actual 2,741.9 |
+| `owner_demo.py` | nothing | the 130 households' raw readings for 2023-12-16 sum to 2,741.886 kWh; the forecast is 2,816.7; one row from synthetic asset TX-SYN-01 |
+
+A target on or after 2024-01-01 is refused with an error, because those days are reserved for PERSON 03's final evaluation.
+
+Common errors:
+
+| Message | Cause | Fix |
+|---|---|---|
+| `ModuleNotFoundError: No module named 'sklearn'` | run with a system Python | use `.venv\Scripts\python` (see Setup) |
+| `error: PERSON 01 reference forecasts are restricted to development dates through 2023-12-31` | target on or after 2024-01-01 | pick a 2021–2023 date; the test period is reserved |
+| `error: 2019-06-01 is not in the forecasting table (2020-04-01 to 2025-06-17)` | date outside the table (the first 91 days are warm-up) | pick a date inside the stated range |
+| `error: 2020-06-01 has only 61 earlier days; the reference model needs a full year` | less than 365 days of history | pick a target from 2021-04-01 onwards |
+| `FileNotFoundError: ...data\processed\...` | processed tables not built yet | run `.venv\Scripts\python src\data_pipeline.py` first |
 
 ## Glossary
 
@@ -139,6 +178,12 @@ the data dictionary and records the new dataset version in
   grid (e.g. NASA POWER), not read from one thermometer.
 - **Data leakage** — letting future or test-period information influence
   training; it makes a model look better than it really is.
+
+- **Baseline** — a simple rule used for comparison. Here it is the mean consumption of the previous seven days.
+- **Validation** — a development period used to compare choices. The final test period is reserved separately.
+- **MAE** — the mean absolute difference between each prediction and its actual total, in kWh per day for the sample.
+- **Lag** — an earlier reading available when the forecast is issued. A three-day lag uses the reading three days earlier.
+- **Synthetic event label** — an event deliberately injected by the generator. A threshold warning is a separate rule on the readings.
 
 ## Licence
 

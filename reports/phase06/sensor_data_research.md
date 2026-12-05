@@ -20,9 +20,7 @@ abnormal periods to evaluate detection.
 | DPU-ALDOSKI (Duhok, Iraq) | real low-voltage voltage/frequency/power-factor traces | Not used for generation; its authors' "acceptable" ranges (200–240 V, 48–52 Hz) cross-check our voltage/frequency assumptions. |
 | IEEE DataPort transformer sets | thermal / DGA data | Subscription only. |
 
-**Conclusion:** no open dataset combines Iraqi conditions, the full GridGuard
-schema (temperature + voltage + current + load + frequency) and anomaly labels.
-Synthetic data is therefore required — but grounded in every real input we have.
+The source review found no reusable local series with all five requested hourly channels and independently recorded fault labels. GridGuard therefore uses a labelled simulator for development and separate measured ETT series for descriptive checks. Field evaluation requires real local telemetry and maintenance outcomes.
 
 ## 3. Real inputs used by the synthetic generator
 
@@ -33,7 +31,7 @@ Synthetic data is therefore required — but grounded in every real input we hav
 | Top-oil limit 105 °C, hot-spot 120 °C (normal cyclic) | IEC 60076-7 via open secondary source (Phase 01 §7) | verified (secondary) |
 | Normal ambient design ≤ 40 °C | IEC 60076-1/-2 via secondary source | verified (secondary) — Erbil exceeds it in summer |
 | LV 230/400 V, ±10 % | IEC 60038 | Wikipedia only |
-| Top-oil model shape and ONAN constants (55 K, R = 5, x = 0.8, y = 1.6, 23 K, 180 min) | IEC 60076-7 typical values | **recalled, not verified against the standard** |
+| Top-oil model shape and ONAN constants (55 K, R = 5, x = 0.8, y = 1.6, 23 K, 180 min) | IEC 60076-7 typical values | **experimental assumptions recalled from typical values, unverified against the standard** |
 | 250 kVA rating, power factor 0.9, hourly load shape, noise levels | — | **assumed** |
 
 ## 4. What would make the data real

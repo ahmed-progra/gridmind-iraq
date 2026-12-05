@@ -40,8 +40,12 @@ def test_metrics_on_a_hand_checked_example() -> None:
     m = fd.evaluate([100, 200], [110, 180], reference=[100, 100])
     assert m["MAE_kWh"] == 15 and m["RMSE_kWh"] == pytest.approx(15.81, abs=.01)
     assert m["MAPE_pct"] == 10 and m["WAPE_pct"] == 10 and m["skill_vs_reference_pct"] == 70
-    with pytest.raises(AssertionError):
-        fd.mape([0, 1], [1, 1])
+
+
+@pytest.mark.parametrize("actuals", [[0, 1], [-1], [np.nan], [np.inf], []])
+def test_mape_rejects_invalid_actuals(actuals) -> None:
+    with pytest.raises(ValueError, match="positive actuals"):
+        fd.mape(actuals, np.ones(len(actuals)))
 
 
 def test_sensitivity_mask_marks_publisher_computed_days() -> None:
@@ -50,3 +54,11 @@ def test_sensitivity_mask_marks_publisher_computed_days() -> None:
     assert m.groupby(READY.split.to_numpy()).sum().to_dict() == {"test": 9, "train": 20, "validation": 0}
     # 2024-11-30: 36.7% of the total is publisher-computed; it taints that day and the next day's lag_1
     assert m["2024-11-30"] and m["2024-12-01"] and not m["2024-12-02"]
+
+def test_metrics_reject_shape_and_date_mismatches():
+    for metric in (fd.mae, fd.rmse, fd.mape, fd.wape):
+        with pytest.raises(ValueError, match="vectors"):
+            metric([100, 200], [[10], [20]])
+        with pytest.raises(ValueError, match="index"):
+            metric(pd.Series([10, 20], index=[0, 1]), pd.Series([20, 10], index=[1, 0]))
+    assert fd.evaluate([10], [11], reference=[10])["skill_vs_reference_pct"] is None

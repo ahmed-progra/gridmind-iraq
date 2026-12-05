@@ -31,12 +31,14 @@ copied from earlier documentation.
 - Forecasts tomorrow's **total** kWh for the 130-home Erbil sample (1-day horizon).
 - Ridge regression was selected on 2022 tuning folds (MAE 388.8 kWh against
   457.7 kWh for the best simple baseline, a 7-day median). 2023 was used for
-  prediction intervals. The 2024-01-01 → 2025-06-17 holdout has never been scored.
+  prediction intervals. The prototype itself has not scored the 2024-01-01 → 2025-06-17
+  holdout (state at Phase 00; a later PERSON 01 audit did, see
+  [final_data_report.md](../phase11/final_data_report.md) §3).
 - Reads 5 CSVs with Python's `csv` module (no pandas) and pins their raw-byte
   SHA-256 in `data/manifest.json`. Four of them are in our snapshot, byte-identical.
 - Has no anomaly detection, alerts, maintenance tickets or frontend yet.
 
-## 2. Raw snapshot — `data/raw/` (61 files, 108.1 MB)
+## 2. Raw snapshot — `data/raw/` (61 files, 108.1 MiB = 113.4 MB)
 
 Every file is a byte-identical copy, checked twice: by the snapshot script and
 by Windows `Get-FileHash`. Full SHA-256 values, byte sizes and source paths are
@@ -72,7 +74,7 @@ recorded anywhere.
 
 | File | Rows × cols | Coverage | Kind · nature | Licence (as recorded) |
 |---|---|---|---|---|
-| transformer_oil_samples.csv | **8** × 10 | 8 oil samples: H2, CO, C2H4, C2H6, CH4, C2H2, CO2, H2O (ppm) + published fault class; no dates, no transformer IDs | transcribed · measured | CC BY-SA 4.0 |
+| transformer_oil_samples.csv | **8** × 10 | 8 oil samples: H2, CO, C2H4, C2H6, CH4, C2H2, CO2, H2O (ppm) + published fault class; no dates, no transformer IDs | transcribed · nature unknown ("samples prepared for training"; corrected 2026-12-05) | CC BY-SA 4.0 |
 
 Source: Alsobhani, Alwash & Abdul Rahaim (University of Babylon), IJIES 19(1)
 2026, DOI 10.22266/ijies2026.0131.39, Table 3. The transcription was checked
@@ -110,7 +112,7 @@ Evidence from the earlier session, kept for provenance: erbil_daily_with_weather
 expanded_inventory.json, boundary_metadata.json, agent_dictionary.json,
 expanded_agent_dictionary.json, START_HERE.md, VERIFICATION.md.
 
-### source_files/ (5 files, 92.3 MB, kept out of git)
+### source_files/ (5 files, 92.3 MiB = 96.8 MB, kept out of git)
 
 | File | SHA-256 (start…end) | Matches the hash recorded at download |
 |---|---|---|
@@ -118,6 +120,8 @@ expanded_agent_dictionary.json, START_HERE.md, VERIFICATION.md.
 | eshed_verified.xlsx | 6af3eedd…1f9087 | yes (provenance.csv) |
 | transformer_oil_samples.pdf | see manifest | source paper PDF |
 | quarterly_generation_imports2025-Q1.pdf / -Q3.pdf | see manifest | COSIT reports |
+
+Two later downloads were added to this folder on 2026-12-01 by `scripts/download_external.py`: `eia930_ERCO.xlsx` and `ember_generation_yearly_global.csv`. They are recorded in `data/raw/download_manifest.csv`, not in this snapshot, so the folder now holds 7 files (180.0 MiB = 188.7 MB).
 
 ## 3. Deliberately not copied
 
@@ -139,7 +143,7 @@ expanded_agent_dictionary.json, START_HERE.md, VERIFICATION.md.
 | git | installed | workspace repo on `main` |
 | Python packages | see `requirements.txt` | numpy, scipy, scikit-learn pinned to the prototype's versions |
 | Jupyter | jupyterlab 4.6.6 (`requirements.txt`) | no notebooks exist yet; the first arrives in Phase 02 |
-| Disk | 26.5 GB free on C: | snapshot uses 108.1 MB |
+| Disk | 26.5 GB free on C: | snapshot uses 108.1 MiB (113.4 MB) |
 
 ## 5. Gaps found
 

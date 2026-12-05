@@ -28,7 +28,7 @@ code and for GridCopilot's explanations.
      within 25 km of the Erbil study point. Coordinates are read from the raw files.
    - **`data_quality_report.json`:** written by the validator, with a summary,
      missing cells and QA-flag counts per dataset.
-   - The total is now 441 checks, all passing.
+   - The total at the end of Phase 09 was 441 checks, all passing. Later rules raised it to 502 in the current release ([Phase 08 report](../phase08/validation_report.md)).
 3. **Built the dictionary generator.** dtype and example come from each file.
    Descriptions are reused from the code that creates the columns
    (`FEATURES`, `sensor_schema.json`, `BASELINES`), or written once in
@@ -73,7 +73,7 @@ code and for GridCopilot's explanations.
 ## 6. Verification
 
 - `pytest`: 106 passed, 1 skipped (prototype hash check needs `GRIDMIND_DATA`).
-- `src/data_validation.py`: 441 checks, 0 failed, exit code 0.
+- `src/data_validation.py`: 441 checks, 0 failed, exit code 0 (Phase 09 state; the current release runs 502).
 - `src/data_dictionary.py`: 177 columns, 9 datasets; the committed file equals
   the regenerated one (tested).
 

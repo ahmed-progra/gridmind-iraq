@@ -1,8 +1,6 @@
 # GridMind Iraq — Technical Q&A for the Judges (data layer)
 
-Short, factual answers with the evidence behind them. **If pressed** gives the
-honest caveat, so it never comes out in front of the judges as a surprise.
-Numbers are from the delivered data (2026-12-01).
+Answers for judges rehearsing the local handoff. [Owner’s two-minute demo](../phase12/owner_guide.md) · [Current verification record](../phase12/improvement_plan.md)
 
 ## A. The questions from the brief
 
@@ -13,87 +11,62 @@ From published, citable sources:
   International Airport;
 - ETDataset for real transformer data.
 
-Every file has a SHA-256 fingerprint, a licence and a source URL in
-`data/raw/*_manifest.csv`. 36 candidates were researched before choosing
-(`reports/phase01/`).
-*If pressed:* the Erbil files came through an earlier data package whose
-download date was not recorded. Their contents match the published files
-byte for byte.
+The archived Erbil and ESHED Excel originals match the SHA-256 and size from Mendeley's versioned file API. The CSVs are local extracts with separate fingerprints. The raw manifest records source descriptions; the download manifest has URLs for Phase 01 downloads. The original download dates of three inherited sources are unknown. [Publisher evidence](../phase12/publisher_workbooks.json)
 
 **2. Are your datasets real or synthetic?**
-Consumption and weather are **real**. Transformer sensor data are **synthetic**:
+Consumption comes from meters. Airport weather is observed, while ERA5-Land and NASA POWER are modelled. Transformer sensor data are **synthetic**:
 - they are kept in `data/synthetic/`;
 - every row carries `is_synthetic = 1`;
 - a validation rule fails if that label is missing or wrong.
 
-A real transformer dataset (ETT, from China) is kept as a reality check.
+ETT supplies measured oil temperatures and load channels from two Chinese transformers. It has no independent fault labels.
 
 **3. Why did you choose these datasets?**
 - Erbi-Red 2 is the only public multi-year, household-level, daily metered
   dataset from Iraq we found: 130 homes, 5.5 years.
 - ERA5-Land was the closest model weather to the real airport station
   (MAE 1.03 °C), with no gaps.
-- Nothing public provides Iraqi transformer telemetry. That is why the sensors
-  had to be synthetic.
+- The source review found Iraqi electrical measurements and eight Babylon oil-analysis samples. It found no reusable Iraqi distribution-transformer series combining the requested hourly channels and independently labelled faults.
 
 **4. How did you handle missing values?**
-- The household data have none. The pipeline asserts it.
-- Weather: ERA5 and NASA are complete. The airport station has 9 days without
-  reports; those are left empty, declared as allowed, and never filled.
-- Features: the first 91 days lack history for the 91-day mean, so they are
-  dropped, not imputed.
-- Nothing is invented to fill a gap.
+- The archive contains every home-day energy reading. Some readings may be publisher fills. Survey IDs are empty for homes outside the 38-home subset.
+- ERA5 and NASA cover all days. The daily airport fields stay empty on nine days without temperature reports. The simulator separately fills hourly ambient gaps. Of 1,995 local days, 1,808 have at least 18 distinct quality-code-1 temperature hours. [Daily coverage](../phase12/airport_temperature_coverage.csv)
+- The first 91 household days provide rolling history. The forecasting table begins after that warm-up.
 
 **5. Why are these features relevant?**
-Each one was tested, not assumed:
-- Removing the rolling means raises MAE 7.8%, lags 3.6%, calendar 3.1%.
-- Seven features that added nothing were dropped, including `lag_365` (made
-  MAE 0.8% worse) and the past-weather group.
+The original Phase 05 comparison measured changes in validation error when feature groups were removed.
+- In the original ridge fit, removing the rolling group raised MAE 7.78%, removing the lag group raised it 3.61%, and removing the calendar group raised it 3.08%.
+- Seven features were dropped under the selection rule. Adding `lag_365` worsened the ridge MAE by 0.77% in its matched-date comparison.
 - 32 of 39 were kept. Selection used the validation year only.
 
 **6. How did you prevent data leakage?**
 Four mechanisms:
-- every feature for day *t* uses only days ≤ *t−1* (shift, then roll);
+- consumption features use readings through yesterday. Calendar features describe the known target date; same-day observed weather is a retrospective comparison only;
 - quality flags, which look at future days, are banned from model inputs by a rule;
 - the train / validation / test split is chronological;
-- the test period was never used for a decision.
+- model selection uses development data. Earlier EDA saw all dates and identified the four-day sensitivity case.
 
-Two independent proofs. A truncation test checks it from one side. A
-perturbation test scrambled all future data at 25 random cut-offs, and no past
-feature changed at all.
+`tests/test_features.py` checks truncation and shuffles future consumption and weather at 25 seeded development cutoffs. All previously computed features must remain exactly equal.
 *If pressed:* see question B3.
 
 **7. Why is daily forecasting appropriate?**
 - The meters only provide daily readings, so we claim no hourly forecast.
 - A next-day total is actionable: "tomorrow ~12% above this week's average".
-- Daily values are still noisy: a 3-day reading cycle adds 11–15% swings in
-  2020–2023.
+- The records show a recurring three-day pattern with an 11–15% swing in 2020–2023. The cause is unknown.
 
 **8. How did you verify data quality?**
-- Phase 02 audited every source. That is how the fake-looking station weather
-  and the 38 duplicated homes were caught.
-- 441 automated rules now run on every rebuild: physical ranges per unit,
-  categories, keys, continuity, provenance, leakage, cross-file sums and geography.
-- They found real defects: a survey typo and a schema type mismatch.
-- Tests show the rules *fail* on 13 kinds of injected error.
+- The source audit identified repeated embedded weather profiles and matched the 38 ESHED homes to homes already present in Erbi-Red 2.
+- The current release passed 502 checks on units, types, keys, continuity, provenance, within-table relations and cross-file consistency. Tests inject 20 named faults and separately exercise missing files and invalid contracts. Earlier checks identified a survey typo and a schema type mismatch. [Validator results](../phase08/validation_report.md)
 
 **9. Why did you generate synthetic sensor readings?**
-- No public hourly sensor data exist for Iraqi distribution transformers.
+- Our source search did not establish an open Iraqi distribution-transformer series with suitable hourly channels and fault labels.
 - GridGuard needs labelled anomalies to be developed and evaluated.
 - The synthetic data are anchored in reality: real Erbil airport temperatures,
-  the real Erbil seasonal load pattern, and the IEC 60076-7 thermal model.
+  the real Erbil seasonal load pattern, and an experimental thermal model with unverified constants.
 - 150 anomaly events of 7 types, with severity and ground truth.
 
 **10. Can synthetic data represent real Iraqi electricity infrastructure?**
-**Not fully, and we do not claim it.** It is a controlled benchmark, not evidence
-of field performance.
-- The 250 kVA rating, load shape and noise are assumptions.
-- The thermal constants were recalled, not checked against the standard.
-- Real feeders are more varied.
-
-Its value: a known ground truth, and an honest difficulty level. A
-fixed-threshold rule misses 93% of the anomalous hours. Real telemetry is our
-first improvement priority.
+The simulator provides injection labels and an explicit set of assumptions. Rating, hourly load shape, noise and thermal constants are experimental. Version 1.1 uses one common simulated grid frequency per hour with local sensor noise and occasional injected local offsets. It derives load from the Erbil consumption pattern. A resulting correlation with those homes cannot independently validate a fault. Thresholds give normal status to 3,864 of 4,145 injected asset-hours (93.2%). Establishing field performance would require measurements and maintenance records from real equipment. [Sensor protocol](../phase06/synthetic_data_documentation.md) · [Generation metadata](../../data/synthetic/sensors/generation_metadata.json)
 
 **11. What are the limitations of the available data?**
 The 12 limitations in `DATA_HANDOFF.md` §3. The main ones:
@@ -107,52 +80,35 @@ The 12 limitations in `DATA_HANDOFF.md` §3. The main ones:
 **12. How will the other AI modules consume your datasets?**
 - Through stable file paths, or `load("forecasting_ready")` with dates parsed.
 - With shared metrics (`evaluate`, `scoring_rows`).
-- With a validator any backend can call on incoming data.
+- With a release validator for complete delivered files. Incremental API batches need their own validation policy.
 - With a machine-readable dictionary for GridCopilot.
 
-The data behind each agent tool is mapped in `DATA_HANDOFF.md` §1.5. The
-forecast output fields follow the team prototype's API.
+The handoff maps each proposed agent tool to its source data. Proposed forecast field names overlap the prototype API. Consumers must agree on identifiers and nullable fields. [Handoff](../../DATA_HANDOFF.md) · [Contracts](../../DATA_SCHEMA.md)
 
 ## B. Harder questions to expect
 
 **B1. The reference model beats the baseline by only 6.6%. Is the forecast useful?**
-- The baseline is the strongest simple rule, the mean of the last 7 days (MAE
-  383 kWh, WAPE 13.6%). We chose a tough reference on purpose. Our weather-free
-  reference model (28 inputs) reaches 358.0 kWh on the 2023 validation year.
-- Part of the remaining error is reading-cycle noise that no model should learn.
-- The value of the system is not one number. It is the honest forecast plus
-  explanation, anomaly context and data-quality flags.
-- Final model work belongs to PERSON 03. The data layer reports skill against
-  the baseline so the claim stays honest.
+On the same 365 days in 2023, MAE was 751.41 kWh for the expanding historical mean, 383.41 for the seven-day mean and 357.97 for the 28-input weather-free reference. The paired improvement over the seven-day mean was 25.44 kWh/day (95% block-bootstrap interval 4.69 to 46.34). An experimental model with six extra cycle lags reached 340.17 kWh. Both results depend on this sample and these development dates. PERSON 03 owns model selection and any final evaluation. [Matched comparisons](../phase12/forecast_experiments.md)
 
 **B2. Why did consumption fall 30.6% (full years 2020 → 2024)? Won't that break the model?**
 - The cause is not in the data. Candidates are tariffs, the Runaki 24-hour
   supply programme, solar and efficiency, and we claim none of them.
-- The split puts the decline between train and test on purpose: validation
-  is 14% below train.
+- Chronological splitting preserves the level change. Validation mean consumption was 14.1% below the training mean.
 - The features follow the recent level (rolling means). The protocol adds a
   monthly expanding-window test.
 
 **B3. Some readings look filled. Did that leak the future into your lags?**
-**Possibly a little, and we measured it.**
+Forward information is possible. The evidence quantifies flagged energy, while forecast bias remains unknown.
 - 1.2% of household-days are *flagged* as possible fills (off the meter grid,
   or matching the publisher's fill rule). These are flags, not proven fills.
-- 14% of the flagged values are the exact average of the day before and the
-  day after, so they may contain the next day.
+- About 13% of the flagged values (427 of 3,212) equal the average of the day
+  before and the day after (within 0.005 kWh), so they may contain the next day.
 - Measured: such neighbour-mean values make up 0.05% / 0.40% / 0.63% of
-  yesterday's total in train / validation / test, at most ~9 kWh/day on average
-  against an MAE near 380. On a few days it reaches 22.5%.
-- We cannot undo it without raw meter logs. We provide `sensitivity_mask` and
-  ask for test scores with and without those 9 days.
-- We did not delete them from the test set: removing days after looking at
-  them would be cherry-picking. The primary score covers all 534 test days.
+  yesterday's total in train / validation / test (mean of the daily shares). On individual days the share reaches 22.5%. This does not measure forecast bias.
+- The future primary evaluation includes all 534 days. A separate possible-fill sensitivity would use 525 days. The four-day final-reading sensitivity would use 530. Both start with the same 534 days. These are eligible row counts.
 
-**B4. Is your test set truly unseen?**
-- By models: yes. Every modelling decision used train and validation only.
-- By analysts: no. The audit and exploratory analysis looked at all years, and
-  the 4-day exclusion came from that.
-
-We state this openly (`reports/phase07/forecasting_data_report.md`).
+**B4. Is the test period genuinely unseen?**
+Earlier exploratory work reviewed all years. An earlier audit also evaluated a fitted reference and a naive baseline on the holdout, and an older demonstration used one held-out date. This completion computed performance on development dates only and moved the demonstration to 16 December 2023. A future score on the 534 dates must disclose that prior exposure. A fully blind validation would require subsequently collected data. [Forecasting protocol](../phase07/forecasting_data_report.md)
 
 **B5. Why not drop the outliers?**
 - They are investigated, not deleted. The 2020 "outliers" turned out to be an
@@ -163,9 +119,9 @@ We state this openly (`reports/phase07/forecasting_data_report.md`).
 **B6. How do you know the embedded station weather is bad?**
 - 726 of its 735 daily profiles repeat exactly across years.
 - Minimum exceeds maximum on 455 pressure rows.
-- Its origin is undocumented.
+- The authors attribute the series to the Ministry of Agriculture; the station identity and suspicious patterns were not independently resolved.
 
-Real weather never repeats a year. We replaced it with ERA5-Land, checked
+That degree of repetition undermines this series for daily modelling. We replaced it with ERA5-Land, checked
 against the real airport.
 
 **B7. ESHED-38 adds 38 homes. Why not use it?**
@@ -176,25 +132,18 @@ only their survey attributes.
 **B8. Why ERA5-Land over NASA POWER?**
 Both are close to the airport (MAE 1.03 vs 1.06 °C). ERA5-Land gives daily
 max/min, humidity range and dew point on local days. NASA POWER stays as a
-fallback, and the airport station as ground truth.
+fallback, and the airport provides sampled station observations for comparison. These MAEs use the original ≥18-report filter.
 
 **B9. Weather barely helps. Why keep it?**
 - The 4 same-day weather features need a weather forecast in production.
   Without them (28 inputs), validation MAE is 358.0 kWh against 357.3 with
   them, so our default is weather-free.
-- A test proves it: adding 25 to every weather value of the target day leaves
+- A test checks it: adding 25 to every weather value of the target day leaves
   the reference forecast unchanged.
-- Weather remains essential for explanation (heating degree-days) and for
-  longer horizons.
+- Weather remains available for seasonal analysis. The data do not establish its benefit for a longer forecast horizon.
 
 **B10. Can someone else reproduce your results?**
-Yes, demonstrated:
-- a fresh clone with a fresh environment from `requirements.txt`;
-- one command rebuilds all 17 outputs byte-identically, in about 15 seconds;
-- the analysis result (ridge MAE 357.3) reproduces exactly from the delivered
-  table.
-
-The pipeline refuses to run if any raw file's fingerprint changed.
+The pipeline checks raw hashes, rebuilds the release tables, validates them and versions 17 outputs. A separate script rebuilds the 2022 and 2023 forecast comparisons. The local verification record identifies the tested environment and suite results. [Pipeline guide](../../pipeline_documentation.md) · [Completion record](../phase12/improvement_plan.md)
 
 **B11. Why not a big-data stack, a feature store or deep learning?**
 - The largest table has 260k rows, and pandas rebuilds everything in seconds.
@@ -205,7 +154,7 @@ The pipeline refuses to run if any raw file's fingerprint changed.
 - The core data are open (CC BY / CC0).
 - Four context sources forbid or do not grant redistribution: Iraq Energy
   Monitor, IOM, COSIT and KRSO. They feed no delivered output and are not in the
-  public repository or its history; they stay local.
+  release tree. They stay local.
 - The reshaped ETT file is never shared (CC BY-ND).
 
 See `final_project_data_checklist.md` §4.

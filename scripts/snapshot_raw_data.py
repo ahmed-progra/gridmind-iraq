@@ -57,7 +57,7 @@ FILES = [  # (source path under --source, destination under data/raw, kind, natu
     (f"{D}/erbil_station_daily.csv", "weather/erbil_station_daily.csv", "derived", "unknown_origin",
      f"{ERBIL}; 19 embedded weather columns", CC_BY),
     (f"{D}/erbil_station_quality_flags.csv", "weather/erbil_station_quality_flags.csv", "derived", "computed", PRIOR, "n/a"),
-    (f"{D}/transformer_oil_samples.csv", "equipment/transformer_oil_samples.csv", "transcribed", "measured", OIL, CC_BY_SA),
+    (f"{D}/transformer_oil_samples.csv", "equipment/transformer_oil_samples.csv", "transcribed", "unknown (prepared samples)", OIL, CC_BY_SA),
     (f"{D}/eia_iraq_electricity.csv", "statistics/eia_iraq_electricity.csv", "extract", "official", EIA, NR),
     (f"{D}/eia_national_trends.csv", "statistics/eia_national_trends.csv", "derived", "official", EIA, NR),
     (f"{A}/eia_federal_generation_2023.csv", "statistics/eia_federal_generation_2023.csv", "transcribed", "official",
@@ -88,7 +88,7 @@ FILES = [  # (source path under --source, destination under data/raw, kind, natu
     # Original downloads: large, kept out of git (see .gitignore), locked by hash here.
     ("work/erbil.xlsx", "source_files/erbil.xlsx", "original_source", "measured", ERBIL, CC_BY),
     ("work/expand/eshed_verified.xlsx", "source_files/eshed_verified.xlsx", "original_source", "measured", ESHED, CC_BY),
-    ("work/audit/transformer_oil_samples.pdf", "source_files/transformer_oil_samples.pdf", "original_source", "measured",
+    ("work/audit/transformer_oil_samples.pdf", "source_files/transformer_oil_samples.pdf", "original_source", "unknown (prepared samples)",
      OIL, CC_BY_SA),
     *[(f"work/audit/quarterly_generation_imports2025-{q}.pdf", f"source_files/quarterly_generation_imports2025-{q}.pdf",
        "original_source", "official", f"{COSIT}; 2025-{q} national-accounts report", NR) for q in ("Q1", "Q3")],
@@ -128,6 +128,10 @@ def snapshot(source: Path) -> int:
             errors.append(f"missing in source package: {src_rel}")
             continue
         digest = sha256(src)
+        pinned = previous.get(dest_rel, {}).get("sha256")
+        if pinned and pinned != digest:  # the manifest is the lock: a different source package must not replace it
+            errors.append(f"{src_rel}: source differs from the recorded SHA-256 - refusing to re-lock")
+            continue
         if dest.exists():
             if sha256(dest) != digest:
                 errors.append(f"{dest_rel}: raw copy differs from its source - refusing to overwrite")

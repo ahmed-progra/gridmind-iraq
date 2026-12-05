@@ -1,6 +1,6 @@
 {
  "generator": "src/generate_sensor_data.py",
- "version": "1.0",
+ "version": "1.1",
  "seed": 42,
  "assets": 10,
  "start": "2024-01-01",
@@ -38,16 +38,85 @@
   "temp_spike": 28,
   "voltage_abnormal": 18
  },
+ "asset_metadata": {
+  "TX-SYN-01": {
+   "rated_kva": 250,
+   "assumed_power_factor": 0.9,
+   "sampled_mean_loading_pu": 0.5434890121389908,
+   "is_synthetic": 1
+  },
+  "TX-SYN-02": {
+   "rated_kva": 250,
+   "assumed_power_factor": 0.9,
+   "sampled_mean_loading_pu": 0.552720395558469,
+   "is_synthetic": 1
+  },
+  "TX-SYN-03": {
+   "rated_kva": 250,
+   "assumed_power_factor": 0.9,
+   "sampled_mean_loading_pu": 0.4416200280952598,
+   "is_synthetic": 1
+  },
+  "TX-SYN-04": {
+   "rated_kva": 250,
+   "assumed_power_factor": 0.9,
+   "sampled_mean_loading_pu": 0.4877054231483403,
+   "is_synthetic": 1
+  },
+  "TX-SYN-05": {
+   "rated_kva": 250,
+   "assumed_power_factor": 0.9,
+   "sampled_mean_loading_pu": 0.509286136656083,
+   "is_synthetic": 1
+  },
+  "TX-SYN-06": {
+   "rated_kva": 250,
+   "assumed_power_factor": 0.9,
+   "sampled_mean_loading_pu": 0.5330404497258185,
+   "is_synthetic": 1
+  },
+  "TX-SYN-07": {
+   "rated_kva": 250,
+   "assumed_power_factor": 0.9,
+   "sampled_mean_loading_pu": 0.3750866333646466,
+   "is_synthetic": 1
+  },
+  "TX-SYN-08": {
+   "rated_kva": 250,
+   "assumed_power_factor": 0.9,
+   "sampled_mean_loading_pu": 0.542595570081294,
+   "is_synthetic": 1
+  },
+  "TX-SYN-09": {
+   "rated_kva": 250,
+   "assumed_power_factor": 0.9,
+   "sampled_mean_loading_pu": 0.5532562369736704,
+   "is_synthetic": 1
+  },
+  "TX-SYN-10": {
+   "rated_kva": 250,
+   "assumed_power_factor": 0.9,
+   "sampled_mean_loading_pu": 0.3718237688292631,
+   "is_synthetic": 1
+  }
+ },
+ "asset_context": "Synthetic residential load profile driven by Erbil-area data. Site, coordinates, and maintenance history are unknown.",
+ "frequency_model": "One common simulated grid signal per hour, independent local sensor noise, and asset-specific injected channel offsets.",
+ "inputs": {
+  "ambient_temp_c": "data/raw/weather/ghcnh_IZI0000ORER_YYYY.psv, temperature in degC; local hour mean and gap filling",
+  "load_profile": "data/processed/electricity/clean_consumption.csv, total_kwh, normalized by the requested period mean"
+ },
+ "schema": "reports/phase06/sensor_schema.json",
  "status_counts": {
-  "normal": 85833,
-  "warning": 1844,
+  "normal": 85835,
+  "warning": 1842,
   "alarm": 163
  },
  "status_by_label": {
   "0": {
    "alarm": 17,
-   "normal": 81969,
-   "warning": 1709
+   "normal": 81971,
+   "warning": 1707
   },
   "1": {
    "alarm": 146,
@@ -129,10 +198,15 @@
    "unit": "V",
    "source": "ASSUMED"
   },
-  "frequency_noise_sd": {
-   "value": 0.03,
+  "shared_frequency_sd": {
+   "value": 0.028,
    "unit": "Hz",
-   "source": "ASSUMED"
+   "source": "ASSUMED standard deviation of the common hourly frequency variation"
+  },
+  "frequency_noise_sd": {
+   "value": 0.01,
+   "unit": "Hz",
+   "source": "ASSUMED independent frequency measurement noise per asset"
   },
   "temp_sensor_noise_sd": {
    "value": 0.5,
@@ -158,7 +232,7 @@
   "voltage_abnormal": "voltage sag or swell",
   "current_abnormal": "phase current inconsistent with metered load (overcurrent / imbalance)",
   "load_change": "unexpected surge or collapse of load",
-  "frequency_deviation": "grid frequency away from 50 Hz",
+  "frequency_deviation": "local frequency channel offset from the common simulated grid signal",
   "multi": "load surge with temperature spike and voltage sag together"
  }
 }

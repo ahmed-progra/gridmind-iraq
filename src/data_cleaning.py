@@ -59,12 +59,15 @@ def add_household_flags(hh: pd.DataFrame) -> pd.DataFrame:
 def clean_households() -> pd.DataFrame:
     hh = read_csv("electricity/erbil_household_daily.csv", parse_dates=["date"])
     n = len(hh)
-    assert not hh.isna().any().any(), "missing values appeared in the raw file"
-    assert not hh.duplicated(["date", "household_id"]).any(), "duplicate (date, household) keys"
+    if hh.isna().any().any():
+        raise ValueError("missing values appeared in the raw household file")
+    if hh.duplicated(["date", "household_id"]).any():
+        raise ValueError("duplicate (date, household) keys")
     hh = add_household_flags(hh.drop(columns="weather_variant"))  # embedded weather is unusable
     mapping = pd.read_csv(MAPPING).set_index("erbil_household").eshed_house
     hh["eshed_house"] = hh.household_id.map(mapping).astype("Int64")
-    assert len(hh) == n and hh.groupby("date").size().eq(N_HOMES).all()
+    if len(hh) != n or not hh.groupby("date").size().eq(N_HOMES).all():
+        raise ValueError("expected one reading from each household per date")
     return hh
 
 
@@ -76,8 +79,12 @@ def daily_totals(hh: pd.DataFrame) -> pd.DataFrame:
         qa_homes_iqr3_high=("qa_iqr3_high", "sum")).reset_index()
     d["total_kwh"] = d.total_kwh.round(6)  # strips float-summation noise only
     raw = read_csv("electricity/erbil_sample_daily.csv", parse_dates=["date"])
-    assert len(d) == len(raw) == len(pd.date_range(START, END))
-    assert np.allclose(d.total_kwh, raw.sample_energy_kwh, atol=1e-6), "totals differ from the raw daily file"
+    days = pd.date_range(START, END)
+    raw = raw.sort_values("date")
+    if not days.equals(pd.DatetimeIndex(d.date)) or not days.equals(pd.DatetimeIndex(raw.date)):
+        raise ValueError("household and sample totals must cover the same unique calendar dates")
+    if not np.allclose(d.total_kwh, raw.sample_energy_kwh, atol=1e-6, rtol=0):
+        raise ValueError("totals differ from the raw daily file by more than 0.000001 kWh")
     return d
 
 
@@ -86,7 +93,8 @@ def clean_weather() -> pd.DataFrame:
     days = pd.date_range(START, END, freq="D", name="date")
     om = json.loads((RAW / "weather/open_meteo_era5_land_erbil_daily_2020-01-01_2025-06-17.json")
                     .read_text(encoding="utf-8"))
-    assert om["timezone"] == "Asia/Baghdad"
+    if om["timezone"] != "Asia/Baghdad":
+        raise ValueError("ERA5-Land days must use Asia/Baghdad")
     era = (pd.DataFrame(om["daily"]).assign(date=lambda d: pd.to_datetime(d.time)).set_index("date")
            .rename(columns={"temperature_2m_max": "era5_tmax_c", "temperature_2m_min": "era5_tmin_c",
                             "temperature_2m_mean": "era5_tmean_c", "relative_humidity_2m_mean": "era5_rh_mean_pct",
@@ -104,9 +112,9 @@ def clean_weather() -> pd.DataFrame:
                                     ghcnh_reports=("temperature", "count"))
     wx = pd.concat([era.reindex(days), nasa.reindex(days), obs.reindex(days)], axis=1)
     wx["ghcnh_reports"] = wx.ghcnh_reports.fillna(0).astype(int)
-    wx["qa_ghcnh_full_day"] = wx.ghcnh_reports.ge(18)  # fewer reports -> daily max/min unreliable
-    assert len(wx) == len(days)
-    assert not wx.filter(regex="^(era5|nasa)_").isna().any().any(), "gap in ERA5-Land or NASA POWER"
+    wx["qa_ghcnh_full_day"] = wx.ghcnh_reports.ge(18)  # legacy report-count indicator, including repeated hours
+    if not wx.index.equals(days) or wx.filter(regex="^(era5|nasa)_").isna().any().any():
+        raise ValueError("missing day or reading in ERA5-Land or NASA POWER")
     return wx.reset_index()
 
 
@@ -115,7 +123,8 @@ def household_attributes() -> pd.DataFrame:
     prof = read_csv("electricity/eshed_household_profiles.csv")
     m = pd.read_csv(MAPPING)[["erbil_household", "eshed_house", "agree_pct"]]
     out = m.merge(prof, left_on="eshed_house", right_on="house_id", validate="one_to_one").drop(columns="house_id")
-    assert len(out) == len(m) == 38
+    if len(out) != 38 or len(m) != 38:
+        raise ValueError("expected 38 one-to-one matched ESHED survey records")
     return out.rename(columns={"erbil_household": "household_id"}).sort_values("household_id")
 
 
@@ -124,7 +133,8 @@ def run() -> dict:
     cons = daily_totals(hh)
     wx = clean_weather()
     joined = cons.merge(wx, on="date", how="left", validate="one_to_one")
-    assert len(joined) == len(cons) == len(wx), "join changed the number of days"
+    if not cons.date.equals(wx.date) or len(joined) != len(cons):
+        raise ValueError("weather and consumption must cover the same local days")
     attrs = household_attributes()
     typos = int(attrs.window_type.isin(list(SPELLING["window_type"])).sum())  # found by the Phase 08 validator
     attrs = attrs.replace(SPELLING)

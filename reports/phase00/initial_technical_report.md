@@ -28,7 +28,7 @@ setting was changed.
    prototype reads and expects (data contract).
 4. Created this workspace: its own git repo, `.gitignore`, `.gitattributes`, and
    a `uv` virtual environment with pinned packages.
-5. Wrote `scripts/snapshot_raw_data.py` and copied 61 files (108.1 MB) into
+5. Wrote `scripts/snapshot_raw_data.py` and copied 61 files (108.1 MiB = 113.4 MB) into
    `data/raw/`, each with a SHA-256 fingerprint and provenance labels.
 6. Wrote `tests/test_raw_manifest.py`: it proves no raw byte has changed, and
    that the Erbil files equal the ones the prototype pins.
@@ -46,7 +46,7 @@ Nothing outside `Desktop\F and A` was modified.
 
 | Check | Result |
 |---|---|
-| Files snapshotted | 61 (108.1 MB); 5 large originals (92.3 MB) kept out of git |
+| Files snapshotted | 61 (108.1 MiB = 113.4 MB); 5 large originals (92.3 MiB = 96.8 MB) kept out of git |
 | Second snapshot run | 0 copied, 61 already identical |
 | Independent hash check (Windows `Get-FileHash`, 4 files) | 4 / 4 match the manifest |
 | Snapshot vs hashes recorded at download (erbil.xlsx, ESHED xlsx, 9 COSIT workbooks) | 11 / 11 match |
@@ -151,6 +151,8 @@ by an independent checker that re-opens every source. Output:
 - **PERSON 02 (frontend):** nothing to visualise from this phase. Available now
   for dashboard context: annual national and governorate statistics with units
   (inventory §2). Metric and KPI definitions arrive with the Phase 09 handoff.
+  *Later correction (2026-12-05): these statistics stayed context files; no
+  dashboard table was built from them (Phase 02 §5, DATA_HANDOFF.md).*
 
 ## 10. What this phase teaches
 

@@ -30,6 +30,8 @@ import numpy as np
 import pandas as pd
 
 from feature_engineering import EVAL_EXCLUDE, FEATURES, SPLITS, TARGET
+from forecasting_dataset import BASELINES, COMPUTED_HOMES, retained_features, schema as forecasting_schema, split_config
+from generate_sensor_data import ANOMALIES, LIMITS, P as SENSOR_PARAMS, VERSION as SENSOR_VERSION, threshold_status
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "reports" / "phase08" / "validation_results.csv"
@@ -66,7 +68,7 @@ CATEGORIES = {  # full-match regex
     "split": "train|validation|test", "window_type": "single|double",
     "status": "normal|warning|alarm", "severity": "none|low|medium|high",
     "anomaly_type": "none|temp_gradual|temp_spike|voltage_abnormal|current_abnormal|load_change|frequency_deviation|multi",
-    "asset_id": r"TX-SYN-\d\d|ETT-[12]",
+    "asset_id": r"TX-SYN-\d{2,}|ETT-[12]",
 }
 TIME = {"date", "timestamp"}
 FREE_TEXT = {"anomaly_description", "source"}
@@ -80,7 +82,6 @@ WX = ("era5_tmax_c era5_tmin_c era5_tmean_c era5_rh_mean_pct era5_rh_max_pct era
       "ghcnh_reports qa_ghcnh_full_day")
 ATTR = ("household_id eshed_house agree_pct occupancy floors rooms windows window_type washing_machine_response "
         "ac_response fan_response microwave_response tv_response")
-FC_SCHEMA = json.loads((ROOT / P / "forecasting/forecasting_schema.json").read_text(encoding="utf-8"))
 SENSOR_SCHEMA = json.loads((ROOT / "reports/phase06/sensor_schema.json").read_text(encoding="utf-8"))
 
 
@@ -99,7 +100,8 @@ DATASETS = {
                                       time="date", freq="D", span=DAYS, nullable="ghcnh_t*|ghcnh_rh*"),
     "engineered_dataset": dict(path=P + "features/engineered_dataset.csv", columns=["date", TARGET, *FEATURES, "split", "eval_exclude"],
                                key=["date"], time="date", freq="D", span=DAYS, warmup="lag_*|roll_*|wx_*_lag1|wx_tmean_roll7", model_input=True),
-    "forecasting_ready": dict(path=FC_SCHEMA["path"], columns=[c["name"] for c in FC_SCHEMA["columns"]], key=["date"], time="date",
+    "forecasting_ready": dict(path=P + "forecasting/forecasting_ready_dataset.csv",
+                              columns=["date", TARGET, *retained_features(), "split", "eval_exclude", *BASELINES], key=["date"], time="date",
                               freq="D", span=("2020-04-01", DAYS[1]), model_input=True),
     "synthetic_sensor_data": dict(path=S + "sensors/synthetic_sensor_data.csv", columns=_schema_cols("synthetic_sensor_data"), synthetic=True,
                                   key=["timestamp", "asset_id"], time="timestamp", freq="h", span=("2024-01-01 00:00", "2024-12-31 23:00"),
@@ -112,6 +114,8 @@ DATASETS = {
 _ORDER = {s: i for i, s in enumerate(SPLITS)}
 _SPLIT_RULES = [
     ("splits follow each other in time", lambda d: d.split.map(_ORDER).diff().lt(0)),
+    ("split matches target date", lambda d: ~pd.concat(
+        [d.split.eq(name) & d.date.between(*bounds) for name, bounds in SPLITS.items()], axis=1).any(axis=1)),
     ("eval_exclude = 1 exactly on the anomalous final days", lambda d: (d.eval_exclude == 1) != d.date.between(*EVAL_EXCLUDE)),
     ("lag_1 is the previous day's total (no look-ahead)", lambda d: (d.lag_1 - d[TARGET].shift()).abs().gt(1e-6)),
 ]
@@ -120,18 +124,41 @@ _WX_RULES = [
     ("ERA5 rh min <= mean <= max", lambda d: (d.era5_rh_min_pct > d.era5_rh_mean_pct) | (d.era5_rh_mean_pct > d.era5_rh_max_pct)),
     ("GHCNh tmin <= tmean <= tmax", lambda d: (d.ghcnh_tmin_c > d.ghcnh_tmean_c) | (d.ghcnh_tmean_c > d.ghcnh_tmax_c)),
     ("dew point <= tmax", lambda d: d.era5_dewpoint_c > d.era5_tmax_c),
-    ("GHCNh missing only on days with 0 reports", lambda d: d.ghcnh_tmean_c.isna() & d.ghcnh_reports.gt(0)),
+    ("GHCNh measurements present exactly on days with reports",
+     lambda d: d[["ghcnh_tmean_c", "ghcnh_tmin_c", "ghcnh_tmax_c", "ghcnh_rh_mean_pct"]].isna().ne(d.ghcnh_reports.eq(0), axis=0).any(axis=1)),
+    ("GHCNh full day flag agrees with report count", lambda d: d.qa_ghcnh_full_day.ne(d.ghcnh_reports.ge(18))),
 ]
 RELATIONS = {
-    "clean_household_daily": [("ESHED ids sit on exactly 38 homes", lambda d: d.dropna(subset=["eshed_house"]).household_id.nunique() != 38)],
+    "clean_household_daily": [
+        ("ESHED ids sit on exactly 38 homes", lambda d: d.dropna(subset=["eshed_house"]).household_id.nunique() != 38),
+        ("qa_zero = (energy_kwh == 0)", lambda d: d.qa_zero.astype(bool) != d.energy_kwh.eq(0)),
+        ("qa_zero_run_7plus implies qa_zero", lambda d: d.qa_zero_run_7plus.astype(bool) & ~d.qa_zero.astype(bool)),
+        ("qa_possibly_filled = qa_fill_rule_match OR qa_off_0p002_grid",
+         lambda d: d.qa_possibly_filled.astype(bool) != (d.qa_fill_rule_match.astype(bool) | d.qa_off_0p002_grid.astype(bool))),
+    ],
     "clean_weather": _WX_RULES, "consumption_weather_daily": _WX_RULES,
     "engineered_dataset": _SPLIT_RULES,
-    "forecasting_ready": _SPLIT_RULES + [("baseline_mean7 = roll_mean_7", lambda d: (d.baseline_mean7 - d.roll_mean_7).abs().gt(1e-6))],
+    "forecasting_ready": _SPLIT_RULES + [
+        ("baseline_mean7 = roll_mean_7", lambda d: (d.baseline_mean7 - d.roll_mean_7).abs().gt(1e-6)),
+        ("baseline_lag1 = lag_1", lambda d: (d.baseline_lag1 - d.lag_1).abs().gt(1e-6)),
+        ("baseline_lag7 = lag_7", lambda d: (d.baseline_lag7 - d.lag_7).abs().gt(1e-6)),
+    ],
     "synthetic_sensor_data": [
         ("hot spot >= top oil", lambda d: d.hotspot_temp_c < d.oil_temp_c),
         ("anomaly_label = 1 <=> anomaly_type != none", lambda d: d.anomaly_label.eq(1) != d.anomaly_type.ne("none")),
         ("anomaly_label = 1 <=> severity != none", lambda d: d.anomaly_label.eq(1) != d.severity.ne("none")),
+        ("status follows published thresholds", lambda d: d.status.ne(threshold_status(d))),
+        ("loading_pu = load_kw / rated kW",
+         lambda d: d.loading_pu.sub(d.load_kw / (SENSOR_PARAMS["rated_kva"] * SENSOR_PARAMS["power_factor"])).abs().gt(0.00073)),
+        ("current agrees with load outside injected current offsets",
+         lambda d: d.anomaly_type.ne("current_abnormal") & d.current_a.sub(
+             d.load_kw * 1000 / (np.sqrt(3) * SENSOR_PARAMS["lv_line_voltage"] * SENSOR_PARAMS["power_factor"])).abs().gt(0.131)),
+        ("asset ids are synthetic", lambda d: ~d.asset_id.astype(str).str.fullmatch(r"TX-SYN-\d{2,}")),
+        ("anomaly_description matches anomaly_type",
+         lambda d: d.anomaly_description.ne(d.anomaly_type.map({k: v[2] for k, v in ANOMALIES.items()} | {"none": "normal operation"}))),
+        ("every asset shares one ambient series", lambda d: d.groupby("timestamp").ambient_temp_c.transform("nunique").gt(1)),
     ],
+    "ett_hourly": [("asset ids are real ETT ids", lambda d: ~d.asset_id.isin(["ETT-1", "ETT-2"]))],
 }
 
 
@@ -150,25 +177,34 @@ def load(name: str) -> pd.DataFrame | None:
 
 def validate(name: str, df: pd.DataFrame | None = None) -> list[dict]:
     """Run every rule for one dataset; returns one dict per check (passed True/False, or None = skipped)."""
+    return _validate_frame(name, load(name) if df is None else df)
+
+
+def _validate_frame(name: str, df: pd.DataFrame | None) -> list[dict]:
     spec, out = DATASETS[name], []
-    df = load(name) if df is None else df
 
     def check(kind, col, bad, detail=""):
         n = int(np.sum(bad))
         out.append({"dataset": name, "check": kind, "column": col, "passed": n == 0, "n_bad": n, "detail": detail})
 
     if df is None:
-        return [{"dataset": name, "check": "file", "column": "", "passed": None, "n_bad": 0, "detail": spec.get("optional", "missing")}]
+        optional = "optional" in spec
+        return [{"dataset": name, "check": "file", "column": "", "passed": None if optional else False,
+                 "n_bad": 0 if optional else 1, "detail": spec.get("optional", f"missing required file {spec['path']}")}]
     cols = spec["columns"]
     check("columns", "required", [c not in df for c in cols], " ".join(c for c in cols if c not in df))
     check("columns", "unexpected", [c not in cols for c in df], " ".join(c for c in df if c not in cols))
     if spec.get("model_input"):
         check("leakage", "qa_*", [c.startswith("qa_") for c in df], "QA flags must never be model features")
 
+    if not df.columns.is_unique:
+        check("columns", "duplicate column names", df.columns.duplicated())
+        return out
     for c in df:
         x = df[c]
         if c in TIME:
-            check("dtype", c, pd.to_datetime(x, errors="coerce").isna() & x.notna(), "parseable date/time")
+            parsed = _local_time(x)
+            check("dtype", c, parsed.isna() & x.notna(), "local calendar day" if c == "date" else "local hour")
         elif c in CATEGORIES:
             check("category", c, x.notna() & ~x.astype(str).str.fullmatch(CATEGORIES[c]), CATEGORIES[c])
         elif c in FREE_TEXT:
@@ -179,18 +215,22 @@ def validate(name: str, df: pd.DataFrame | None = None) -> list[dict]:
             check("dtype", c, True, f"numeric expected, got {x.dtype}")
         else:
             check("range", c, (x < r[0]) | (x > r[1]), f"{r[0]}..{r[1]} {r[2]}")
-        if _match(c, spec.get("warmup")):  # allowed only at the start, while history builds up
-            check("missing", c, x.isna() & x.notna().cummax(), "missing only in the leading warm-up")
+            if _match(c, "qa_*|is_*|*_response|eval_exclude|anomaly_label|household_id|eshed_house|homes|occupancy|floors|rooms|windows|ghcnh_reports|day_of_week|month"):
+                check("integer", c, x.notna() & x.mod(1).ne(0), "whole count, code, or binary flag")
+        if _match(c, spec.get("warmup")):
+            warmup = int(c.rsplit("_", 1)[-1]) if c.startswith(("lag_", "roll_")) else (7 if c == "wx_tmean_roll7" else 1)
+            check("missing", c, x.isna().ne(np.arange(len(x)) < warmup), f"exactly {warmup} leading warm-up rows missing")
         elif not _match(c, spec.get("nullable")):
             check("missing", c, x.isna())
 
-    key = [k for k in spec["key"] if k in df]
-    check("duplicates", "+".join(key), df.duplicated(key), "key must be unique")
+    key = spec["key"]
+    if all(k in df for k in key):
+        check("duplicates", "+".join(key), df.duplicated(key), "key must be unique")
     if "rows" in spec:
         check("rows", "", len(df) != spec["rows"], f"expected {spec['rows']}, got {len(df)}")
     if (t := spec.get("time")) in df:
         step, (first, last) = pd.Timedelta(1, spec["freq"]), map(pd.Timestamp, spec["span"])
-        tt = pd.to_datetime(df[t], errors="coerce")
+        tt = _local_time(df[t])
         groups = [g for _, g in tt.groupby(df[spec["group"]])] if spec.get("group") in df else [tt]
         check("continuity", t, sum(int(g.diff().dropna().ne(step).sum()) for g in groups), f"one row per {spec['freq']}, in order")
         check("continuity", "span", sum(g.min() != first or g.max() != last for g in groups), f"{first} -> {last}")
@@ -203,16 +243,59 @@ def validate(name: str, df: pd.DataFrame | None = None) -> list[dict]:
           "all 1 (synthetic)" if syn else "absent or all 0 (real data)")
     check("provenance", "path", spec["path"].startswith(S) != syn, "synthetic data under data/synthetic/, real data elsewhere")
 
-    tmp = df.assign(date=pd.to_datetime(df.date)) if "date" in df else df
+    tmp = df.assign(date=_local_time(df.date)) if "date" in df else df
     for desc, rule in RELATIONS.get(name, []):
         try:
             check("relation", desc, rule(tmp))
-        except (KeyError, AttributeError) as e:  # a missing column is already reported above
+        except (KeyError, AttributeError, TypeError, ValueError) as e:
             check("relation", desc, True, f"cannot evaluate: {e!r}")
     return out
 
 
-def cross(data: dict[str, pd.DataFrame]) -> list[dict]:
+def _local_time(x: pd.Series) -> pd.Series:
+    """Reject ambiguous dates, numeric epochs, time zones and off-grid values."""
+    pattern = r"\d{4}-\d{2}-\d{2}"
+    if x.name == "timestamp":
+        pattern += r"[ T]\d{2}:00(?::00)?"
+    if pd.api.types.is_datetime64_any_dtype(x):
+        if x.dt.tz is not None:
+            return pd.Series(pd.NaT, index=x.index, dtype="datetime64[ns]")
+        return x.where(x.eq(x.dt.floor("D" if x.name == "date" else "h")))
+    text = x.astype("string")
+    return pd.to_datetime(text.where(text.str.fullmatch(pattern)), format="ISO8601", errors="coerce")
+
+
+def _dated(frame: pd.DataFrame) -> pd.DataFrame:
+    return frame.assign(date=_local_time(frame.date)).set_index("date")
+
+
+def _source_features(daily: pd.DataFrame) -> pd.DataFrame:
+    """Independent calendar-date reconstruction from cleaned loads and weather."""
+    daily = _dated(daily)
+    dates, load, temperature = daily.index, daily[TARGET], daily.era5_tmean_c
+    expected = {TARGET: load}
+    for name in FEATURES:
+        if name.startswith("lag_"):
+            days = int(name.split("_")[1])
+            expected[name] = load.shift(freq=pd.Timedelta(days=days)).reindex(dates)
+        elif name.startswith("roll_"):
+            _, statistic, days = name.split("_")
+            # Exclude the target date, with exactly the required number of earlier calendar days.
+            expected[name] = load.rolling(f"{days}D", closed="left", min_periods=int(days)).agg(statistic)
+    expected.update(day_of_week=dates.day_of_week, is_friday=dates.day_of_week == 4, month=dates.month)
+    angle = 2 * np.pi * dates.day_of_year / 365.25
+    for k in (1, 2):
+        expected[f"doy_sin_{k}"] = np.sin(k * angle)
+        expected[f"doy_cos_{k}"] = np.cos(k * angle)
+    heating = (18 - temperature).clip(lower=0)
+    expected.update(wx_tmean_c=temperature, wx_tmax_c=daily.era5_tmax_c, wx_tmin_c=daily.era5_tmin_c,
+                    wx_rh_mean_pct=daily.era5_rh_mean_pct, wx_hdd18=heating, wx_cdd24=(temperature - 24).clip(lower=0),
+                    wx_tmean_lag1=temperature.shift(freq="D").reindex(dates), wx_hdd18_lag1=heating.shift(freq="D").reindex(dates),
+                    wx_tmean_roll7=temperature.rolling("7D", closed="left", min_periods=7).mean())
+    return pd.DataFrame(expected, index=dates)
+
+
+def cross(data: dict[str, pd.DataFrame], invalid: set[str] | None = None) -> list[dict]:
     """Consistency between datasets and with the JSON contracts written next to them."""
     out = []
 
@@ -220,33 +303,110 @@ def cross(data: dict[str, pd.DataFrame]) -> list[dict]:
         n = int(np.sum(bad))
         out.append({"dataset": "cross", "check": "cross", "column": desc, "passed": n == 0, "n_bad": n, "detail": detail})
 
-    hh, cons = data["clean_household_daily"], data["clean_consumption"].set_index("date")
-    tot = hh.groupby("date").energy_kwh.sum()
-    check("household sum = clean_consumption.total_kwh", (tot - cons.total_kwh.reindex(tot.index)).abs().gt(0.01) | tot.index.to_series().map(lambda d: d not in cons.index))
-    cw = data["consumption_weather_daily"].set_index("date")
-    joined = cons.join(data["clean_weather"].set_index("date"))
-    check("consumption_weather_daily = clean_consumption + clean_weather", ~cw.reindex_like(joined).fillna(-999).eq(joined.fillna(-999)).all(axis=1)
-          | (len(cw) != len(joined)))
-    eng, fc = data["engineered_dataset"].set_index("date"), data["forecasting_ready"].set_index("date")
-    shared = [c for c in fc if c in eng]
-    check("forecasting_ready rows = engineered_dataset rows", (fc[shared] != eng.reindex(fc.index)[shared]).any(axis=1), f"{len(shared)} shared columns")
-    types = {c["name"]: c["dtype"] for c in FC_SCHEMA["columns"]}
-    check("forecasting_ready dtypes = forecasting_schema.json", [str(fc.reset_index()[n].dtype) != d for n, d in types.items() if n != "date"])
-    cfg = json.loads((ROOT / P / "forecasting/temporal_split_config.json").read_text(encoding="utf-8"))["splits"]
-    f = data["forecasting_ready"]
-    check("splits = temporal_split_config.json", [
-        (g.date.min(), g.date.max(), len(g), int(g.eval_exclude.eq(0).sum())) != (c["first_day"], c["last_day"], c["days"], c["days_excluding_anomalous"])
-        for s, c in cfg.items() for g in [f[f.split == s]]])
+    invalid = invalid or set()
+
+    def ready(*names):
+        missing = [n for n in names if n in invalid or data.get(n) is None]
+        if missing:
+            out.append({"dataset": "cross", "check": "cross", "column": " + ".join(names), "passed": None,
+                        "n_bad": 0, "detail": f"requires valid inputs: {', '.join(missing)}"})
+        return not missing
+
+    if ready("clean_household_daily", "clean_consumption"):
+        hh, cons = data["clean_household_daily"], data["clean_consumption"].set_index("date")
+        tot = hh.groupby("date").energy_kwh.sum()
+        check("household sum = clean_consumption.total_kwh", not tot.index.equals(cons.index)
+              or (tot - cons.total_kwh).abs().gt(0.01).any())
+        counts = hh.groupby("date")[["qa_zero", "qa_possibly_filled", "qa_iqr3_high"]].sum()
+        mine = cons[["qa_homes_zero", "qa_homes_possibly_filled", "qa_homes_iqr3_high"]].reindex(counts.index)
+        check("daily qa_homes_* = household flag sums", (counts.to_numpy() != mine.to_numpy()).any(axis=1))
+    if ready("clean_consumption", "clean_weather", "consumption_weather_daily"):
+        cons = _dated(data["clean_consumption"])
+        cw = _dated(data["consumption_weather_daily"])
+        joined = cons.join(_dated(data["clean_weather"]))
+        check("consumption_weather_daily = clean_consumption + clean_weather", not cw.equals(joined))
+    if ready("engineered_dataset", "consumption_weather_daily"):
+        actual = _dated(data["engineered_dataset"])
+        expected = _source_features(data["consumption_weather_daily"]).reindex(actual.index)
+        columns = [TARGET, *FEATURES]
+        different = [c for c in columns if c not in expected or not np.allclose(actual[c], expected[c], rtol=0,
+                                                                                 atol=1e-6, equal_nan=True)]
+        check("target and all engineered features match dated source windows", len(different), ", ".join(different))
+    if ready("engineered_dataset", "forecasting_ready"):
+        eng, fc = _dated(data["engineered_dataset"]), _dated(data["forecasting_ready"])
+        shared = [c for c in fc if c in eng]
+        check("forecasting_ready rows = engineered_dataset rows", (fc[shared] != eng.reindex(fc.index)[shared]).any(axis=1), f"{len(shared)} shared columns")
+    if ready("forecasting_ready"):
+        f = data["forecasting_ready"].assign(date=_local_time(data["forecasting_ready"].date))
+        try:
+            schema = json.loads((ROOT / P / "forecasting/forecasting_schema.json").read_text(encoding="utf-8"))
+            expected = forecasting_schema(f)
+            check("complete forecasting schema matches the producer and CSV",
+                  schema != expected or f.columns.tolist() != DATASETS["forecasting_ready"]["columns"],
+                  "includes ordered fields, types, roles, units, availability and allowed values")
+        except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
+            check("forecasting_schema.json", True, str(e))
+        try:
+            cfg = json.loads((ROOT / P / "forecasting/temporal_split_config.json").read_text(encoding="utf-8"))
+            if ready("clean_consumption"):
+                flagged = _dated(data["clean_consumption"]).qa_homes_possibly_filled.ge(COMPUTED_HOMES)
+                risky = f.date.isin(flagged.index[flagged]) | (f.date - pd.Timedelta(days=1)).isin(flagged.index[flagged])
+                check("complete temporal split protocol matches dates, targets and daily QA",
+                      cfg != split_config(f, risky=risky), "includes exclusions and sensitivity counts for every split")
+        except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
+            check("temporal_split_config.json", True, str(e))
+    if ready("synthetic_sensor_data"):
+        sensors = data["synthetic_sensor_data"]
+        try:
+            meta = json.loads((ROOT / S / "sensors/generation_metadata.json").read_text(encoding="utf-8"))
+            assets = set(sensors.asset_id)
+            dates = _local_time(sensors.timestamp)
+            event_starts = sensors.anomaly_label.eq(1) & (sensors.asset_id.ne(sensors.asset_id.shift()) |
+                                                           sensors.anomaly_type.ne(sensors.anomaly_type.shift()))
+            status_by_label = {str(k): counts for k, counts in pd.crosstab(sensors.anomaly_label, sensors.status).to_dict("index").items()}
+            check("sensor metadata totals and assets match the CSV", [
+                meta["rows"] != len(sensors), meta["assets"] != len(assets),
+                meta["anomalous_rows"] != sensors.anomaly_label.sum(),
+                meta["rows_by_anomaly_type"] != sensors.anomaly_type.value_counts().to_dict(),
+                meta["status_counts"] != sensors.status.value_counts().to_dict(), meta["status_by_label"] != status_by_label,
+                meta["events_by_type"] != sensors.loc[event_starts, "anomaly_type"].value_counts().to_dict(),
+                meta["anomalous_share_pct"] != round(100 * sensors.anomaly_label.mean(), 2),
+                [meta["start"], meta["end"]] != [dates.min().date().isoformat(), dates.max().date().isoformat()],
+                meta["version"] != SENSOR_VERSION, meta["status_limits"] != LIMITS, set(meta["asset_metadata"]) != assets,
+                any(r["rated_kva"] != SENSOR_PARAMS["rated_kva"] or r["assumed_power_factor"] != SENSOR_PARAMS["power_factor"]
+                    or r["is_synthetic"] != 1 or not SENSOR_PARAMS["mean_loading_pu"][0] <= r["sampled_mean_loading_pu"] <= SENSOR_PARAMS["mean_loading_pu"][1]
+                    for r in meta["asset_metadata"].values())])
+        except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
+            check("generation_metadata.json", True, str(e))
+        try:
+            contract = json.loads((ROOT / "reports/phase06/sensor_schema.json").read_text(encoding="utf-8"))
+            protocol = contract["synthetic_sensor_data"]["evaluation_protocol_default_2024"]
+            training = set(protocol["fit_and_temporal_evaluation_assets"])
+            unseen = set(protocol["unseen_asset_test"]["assets"])
+            partitions = protocol["local_dates_inclusive"]
+            check("sensor protocol separates telemetry, labels, time and unseen assets", [
+                set(protocol["feature_columns"]) != {"ambient_temp_c", "oil_temp_c", "hotspot_temp_c", "load_kw", "current_a", "voltage_v", "frequency_hz"},
+                protocol["group_and_time_keys"] != ["asset_id", "timestamp"], protocol["target"] != "anomaly_label",
+                set(protocol["evaluation_only"]) != {"anomaly_type", "severity", "anomaly_description", "status"},
+                protocol["provenance_only"] != ["is_synthetic"], set(protocol["derived_column"]) != {"loading_pu"},
+                bool(training & unseen), training | unseen != set(sensors.asset_id), len(training) != 8, len(unseen) != 2,
+                partitions != {"train": ["2024-01-01", "2024-06-30"], "validation": ["2024-07-01", "2024-09-30"],
+                               "test": ["2024-10-01", "2024-12-31"]}, protocol["unseen_asset_test"]["dates"] != partitions["test"]])
+        except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
+            check("sensor_schema.json", True, str(e))
     # geography: every weather series must describe the study area, not another place
-    om = json.loads((ROOT / "data/raw/weather/open_meteo_era5_land_erbil_daily_2020-01-01_2025-06-17.json").read_text(encoding="utf-8"))
-    nasa = pd.read_csv(ROOT / "data/raw/weather/weather_Erbil.csv", encoding="utf-8-sig", usecols=["latitude", "longitude"])
-    gh = pd.concat(pd.read_csv(p, sep="|", usecols=["LATITUDE", "LONGITUDE"]) for p in sorted((ROOT / "data/raw/weather").glob("ghcnh_*.psv")))
-    points = {"ERA5-Land grid cell": [(om["latitude"], om["longitude"])],
-              "NASA POWER point": list(nasa.drop_duplicates().itertuples(index=False)),
-              "GHCNh station": list(gh.drop_duplicates().itertuples(index=False))}
-    for src, pts in points.items():
-        km = [_km(STUDY_AREA, p) for p in pts]
-        check(f"{src} within {MAX_KM} km of Erbil {STUDY_AREA}", [k > MAX_KM for k in km], f"max {max(km):.1f} km")
+    try:
+        om = json.loads((ROOT / "data/raw/weather/open_meteo_era5_land_erbil_daily_2020-01-01_2025-06-17.json").read_text(encoding="utf-8"))
+        nasa = pd.read_csv(ROOT / "data/raw/weather/weather_Erbil.csv", encoding="utf-8-sig", usecols=["latitude", "longitude"])
+        gh = pd.concat(pd.read_csv(p, sep="|", usecols=["LATITUDE", "LONGITUDE"]) for p in sorted((ROOT / "data/raw/weather").glob("ghcnh_*.psv")))
+        points = {"ERA5-Land grid cell": [(om["latitude"], om["longitude"])],
+                  "NASA POWER point": list(nasa.drop_duplicates().itertuples(index=False)),
+                  "GHCNh station": list(gh.drop_duplicates().itertuples(index=False))}
+        for src, pts in points.items():
+            km = [_km(STUDY_AREA, p) for p in pts]
+            check(f"{src} within {MAX_KM} km of Erbil {STUDY_AREA}", [not np.isfinite(k) or k > MAX_KM for k in km], f"max {max(km):.1f} km")
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        check("weather source coordinates", True, str(e))
     return out
 
 
@@ -261,16 +421,33 @@ def failures(results: list[dict]) -> list[dict]:
     return [r for r in results if r["passed"] is False]
 
 
+def _read_outputs() -> tuple[dict, list[dict]]:
+    data, errors = {}, []
+    for name in DATASETS:
+        try:
+            data[name] = load(name)
+        except (OSError, ValueError) as e:
+            data[name] = None
+            errors.append({"dataset": name, "check": "file", "column": "", "passed": False, "n_bad": 1,
+                           "detail": f"cannot read {DATASETS[name]['path']}: {e}"})
+    return data, errors
+
+
 def run(data: dict | None = None) -> list[dict]:
-    data = data or {n: load(n) for n in DATASETS}
-    results = [r for n in DATASETS for r in validate(n, data[n])]
-    return results + cross(data)
+    data, errors = _read_outputs() if data is None else (data, [])
+    return _run_checks(data, errors)
+
+
+def _run_checks(data: dict, errors: list[dict]) -> list[dict]:
+    unreadable = {r["dataset"] for r in errors}
+    results = errors + [r for n in DATASETS if n not in unreadable for r in _validate_frame(n, data.get(n))]
+    return results + cross(data, {r["dataset"] for r in failures(results)})
 
 
 def report() -> pd.DataFrame:
     """Validate everything, write the CSV + JSON reports, log failures; returns one row per check."""
-    data = {n: load(n) for n in DATASETS}
-    res = pd.DataFrame(run(data))
+    data, errors = _read_outputs()
+    res = pd.DataFrame(_run_checks(data, errors))
     REPORT.parent.mkdir(parents=True, exist_ok=True)
     res.to_csv(REPORT, index=False)
     summary = {"overall_pass": bool(not res.passed.eq(False).any()), "checks": len(res),
@@ -281,7 +458,9 @@ def report() -> pd.DataFrame:
             "path": spec.get("path"), "provenance": "synthetic" if spec.get("synthetic") else ("real" if spec else None),
             "rows": None if d is None else len(d), "columns": None if d is None else d.shape[1],
             "missing_cells": None if d is None else int(d.isna().sum().sum()),
-            "qa_flag_counts": {} if d is None else {c: int(d[c].sum()) for c in d if c.startswith("qa_") or c == "eval_exclude" or c == "anomaly_label"},
+            "qa_flag_counts": {} if d is None or not d.columns.is_unique else {
+                c: int(d[c].sum()) for c in d if (c.startswith("qa_") or c in {"eval_exclude", "anomaly_label"})
+                and pd.api.types.is_numeric_dtype(d[c]) and np.isfinite(d[c].sum())},
             "checks": len(g), "failed": int(g.passed.eq(False).sum()), "skipped": int(g.passed.isna().sum()),
             "failed_checks": g[g.passed.eq(False)][["check", "column", "n_bad"]].to_dict("records")}
     QUALITY.write_text(json.dumps(summary, indent=1), encoding="utf-8")

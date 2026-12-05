@@ -1,0 +1,20 @@
+[
+  {
+    "version": 1,
+    "publisher_filename": "Erbil-Red 2.xlsx",
+    "local_file": "data/raw/source_files/erbil.xlsx",
+    "bytes": 65169005,
+    "sha256": "b92d2ed9a9b2e723863cdf750a2967a16982b4deb92c3cea6e0ba27e1a7f1053",
+    "metadata_url": "https://data.mendeley.com/public-api/datasets/hppjx6bmw3/files?folder_id=root&version=1",
+    "verified_on": "2026-12-03"
+  },
+  {
+    "version": 2,
+    "publisher_filename": "ESHED-38(2020-2025).xlsx",
+    "local_file": "data/raw/source_files/eshed_verified.xlsx",
+    "bytes": 26144701,
+    "sha256": "6af3eedd49abe20ed8e261dce49d192af4f8948f63a0e58cc1042eb83d1f9087",
+    "metadata_url": "https://data.mendeley.com/public-api/datasets/dkts3x2yh5/files?folder_id=root&version=2",
+    "verified_on": "2026-12-03"
+  }
+]

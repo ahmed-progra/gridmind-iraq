@@ -12,8 +12,10 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import http.client
 import logging
 import sys
+from tempfile import NamedTemporaryFile
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -61,52 +63,62 @@ def sha256(path: Path) -> str:
 
 
 def fetch(url: str, dest: Path) -> None:
-    tmp = dest.with_suffix(dest.suffix + ".part")
     req = urllib.request.Request(url, headers={"User-Agent": "gridmind-data-pipeline/1.0"})
-    with urllib.request.urlopen(req, timeout=300) as resp, tmp.open("wb") as out:
+    with urllib.request.urlopen(req, timeout=300) as resp, dest.open("wb") as out:
         while chunk := resp.read(1 << 20):
             out.write(chunk)
-    tmp.replace(dest)
 
 
 def main() -> int:
     logging.basicConfig(level=logging.INFO, format="%(levelname)-5s %(message)s")
-    previous: dict[str, dict[str, str]] = {}
+    previous = {}
     if MANIFEST.exists():
-        with MANIFEST.open(encoding="utf-8", newline="") as f:
+        with MANIFEST.open(encoding="utf-8-sig", newline="") as f:
             previous = {r["path"]: r for r in csv.DictReader(f)}
-    rows, errors = [], []
-    for dest_rel, url, kind, nature, source, licence, expected in FILES:
-        dest, old = RAW / dest_rel, previous.get(dest_rel)
-        if dest.exists() and old:
-            if sha256(dest) != old["sha256"]:
-                errors.append(f"{dest_rel}: bytes differ from the manifest - refusing to overwrite")
-            else:
-                rows.append(old)
+    rows = dict(previous)
+    errors = []
+    for rel, url, kind, nature, source, licence, expected in FILES:
+        dest, old = RAW / rel, previous.get(rel)
+        pins = {h for h in (expected, old["sha256"] if old else None) if h}
+        if dest.exists():
+            if not old or pins != {sha256(dest)}:
+                errors.append(f"{rel}: untracked or changed existing file; original preserved")
             continue
         dest.parent.mkdir(parents=True, exist_ok=True)
         try:
-            fetch(url, dest)
-        except OSError as exc:
-            errors.append(f"{dest_rel}: download failed ({exc})")
-            continue
-        digest = sha256(dest)
-        if expected and digest != expected:
-            dest.unlink()
-            errors.append(f"{dest_rel}: SHA-256 does not match the publisher's value - file deleted")
-            continue
-        log.info("downloaded %-60s %8.1f MB", dest_rel, dest.stat().st_size / 1e6)
-        rows.append({"path": dest_rel, "domain": dest_rel.split("/")[0], "kind": kind, "nature": nature,
-                     "source": source, "licence": licence, "url": url, "sha256": digest,
-                     "bytes": dest.stat().st_size, "accessed_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")})
-    with MANIFEST.open("w", encoding="utf-8", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=FIELDS)
-        writer.writeheader()
-        writer.writerows(rows)
+            with NamedTemporaryFile(dir=dest.parent, delete=False) as temp:
+                staged = Path(temp.name)
+            try:
+                fetch(url, staged)
+                digest = sha256(staged)
+                if pins and pins != {digest}:
+                    raise ValueError("download differs from the pinned bytes")
+                # Exclusive creation keeps any file another process has just restored.
+                dest.hardlink_to(staged)
+                if not old:
+                    rows[rel] = {"path": rel, "domain": rel.split("/")[0], "kind": kind, "nature": nature,
+                                 "source": source, "licence": licence, "url": url, "sha256": digest,
+                                 "bytes": dest.stat().st_size,
+                                 "accessed_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
+            finally:
+                staged.unlink(missing_ok=True)
+        except (OSError, ValueError, http.client.HTTPException) as exc:
+            errors.append(f"{rel}: {exc}")
+    if rows != previous:
+        with NamedTemporaryFile(mode="w", encoding="utf-8", newline="", dir=MANIFEST.parent,
+                                delete=False) as temp:
+            staged_manifest = Path(temp.name)
+            writer = csv.DictWriter(temp, fieldnames=FIELDS)
+            writer.writeheader()
+            writer.writerows(rows.values())
+        try:
+            staged_manifest.replace(MANIFEST)
+        finally:
+            staged_manifest.unlink(missing_ok=True)
     for message in errors:
         log.error(message)
-    log.info("%d files recorded in %s; %d problem(s)", len(rows), MANIFEST.relative_to(ROOT).as_posix(), len(errors))
-    return 1 if errors else 0
+    log.info("%d files recorded; %d problem(s)", len(rows), len(errors))
+    return int(bool(errors))
 
 
 if __name__ == "__main__":

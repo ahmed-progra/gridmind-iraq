@@ -1,0 +1,144 @@
+lane,finding_index,finding_as_recorded,report_group,reproduction_verdicts_in_journal_order,fix_verdicts_in_journal_order,reviewers_consider_action_worthwhile_yes_no
+compliance-04-07,0,"feature_dictionary.csv does not answer 2 of the 6 per-feature questions the brief requires (why it may matter, how it is calculated)",F,partly,partly,yes / yes
+compliance-04-07,1,Historical-average baseline rejected without being evaluated; the brief asks for it explicitly,F,partly,partly,yes / yes
+compliance-04-07,2,"Lag 30 and the 30-day rolling window were never investigated, and the EDA's own ACF favours 30 over the chosen 28",F,partly,,yes
+compliance-04-07,3,"Phase 05 weather features skip wind speed and temperature change, and neither report mentions them",F,confirmed,,yes
+compliance-04-07,4,Public-holiday indicator dismissed without any documented search for a holiday calendar,F,partly,,yes
+compliance-04-07,5,Phase 05 report says 'Dropped (8)' but 7 features were dropped (32 + 7 = 39),F,confirmed,,yes
+compliance-04-07,6,Phase 07 report says 'all 39 features' for a ridge score that used 38,F,confirmed,,yes
+compliance-04-07,7,"EDA report claims winter dominance 'has grown every year', but its own numbers fall in 2022",E,confirmed,,yes
+compliance-04-07,8,"EDA report never discusses humidity, solar radiation or dew point, although the brief requires it and humidity correlates +0.56",E,partly,,yes
+compliance-04-07,9,The required EDA charts are not mapped to files; the missing-data chart shows only QA flags with raw column names and is never referenced,E,partly,,yes
+compliance-04-07,10,"Synthetic frequency deviations are injected per transformer, but grid frequency is shared by every asset",S,confirmed,,yes
+compliance-04-07,11,"Synthetic generator parameters remain 'recalled, NOT verified', and the data carries no 'experimental' label",S,partly,,yes
+compliance-04-07,12,Sensor generator's documented valid period (2020-2025) is wrong and unchecked; after 2025-06-17 the load silently repeats the anomalous last day,S,confirmed,,yes
+compliance-04-07,13,Phase 07 report leaves out the 9-day sensitivity score that the split config and handoff require,H,confirmed,,yes
+compliance-04-07,14,Feature selection rests on single-split gains below the noise level; weather is kept only because the weaker model gains 0.77%,F,partly,,yes
+compliance-04-07,15,Stale test count in the Phase 06 documentation,S,confirmed,,yes
+compliance-04-07,16,"The shared mape() guards against zero actuals with assert, which python -O strips",Q,confirmed,,yes
+clarity,0,Q&A claims the Erbil files 'match the published files byte for byte' and that every file has a source URL; neither is true,P,confirmed / partly,partly / partly,yes / yes / yes / yes
+clarity,1,Phase 05 and Phase 11 disagree on what weather is worth (0.1 vs 0.6 kWh; 'no weather' 357.2 vs 358.0; 6.9% vs 6.6%),F,partly / partly,partly / partly,yes / yes / yes / yes
+clarity,2,"The 'perturbation proof' of no leakage is cited 5 times, but no code for it exists in the repository",Q,confirmed / partly,confirmed / partly,yes / yes / yes / yes
+clarity,3,"No test-period result is reported anywhere, and the pitch's '6.6% better' is a validation figure not labelled as such",H,partly / partly,partly / refuted,yes / yes / no / yes
+clarity,4,"Q&A says the test period 'was never used for a decision', which contradicts B4 and the Phase 11 leak work",H,partly / partly,confirmed / partly,yes / yes / no / yes
+clarity,5,"The live-demo script and final reports quote out-of-date numbers (114 tests, 75 raw files, 4 s vs 5 s, 'nothing pushed')",R,partly / partly,partly / partly,yes / yes / yes / yes
+clarity,6,Level shift is stated backwards in DATA_HANDOFF ('train ... 14% above validation'),F,confirmed / confirmed,,yes / yes
+clarity,7,DATA_HANDOFF says 5 shared prototype CSVs; README and the test say 4,I,confirmed / partly,,yes / yes
+clarity,8,"'At most ~9 kWh/day' leak size is not derivable from the quoted 0.63%, and the doubtful arithmetic will be checked",H,confirmed / confirmed,,yes / yes
+clarity,9,Sensitivity days are never defined in plain words; their clustering and overlap with the anomalous days are not stated,H,confirmed / partly,,yes / yes
+clarity,10,"The 'monthly expanding-window test' is undefined, has no code, and §1.7 describes it with a different rule",I,partly / confirmed,,yes / yes
+clarity,11,"Forecast record has no field for the training cutoff, which DATA_HANDOFF says must be reported with every score",I,partly / partly,,yes / yes
+clarity,12,DATA_SCHEMA calls the wx_* columns 'a weather forecast'; they are ERA5 actuals,F,partly / partly,,yes / yes
+clarity,13,"DATA_HANDOFF says the forecasting table's 'first 91 days are warm-up', but they were already dropped",F,confirmed / partly,,yes / yes
+clarity,14,Two different 'nature' vocabularies; DATA_SOURCES' list 'used everywhere' does not match the manifest,P,confirmed / partly,,yes / yes
+clarity,15,Glossary is too thin for a learner; key terms are used undefined across the competition documents,J,partly / partly,partly / partly,yes / yes / yes / yes
+clarity,16,"README buries the results: no headline numbers, no chart, no path for a judge with 5 minutes",J,partly / partly,partly / partly,yes / yes / yes / yes
+clarity,17,"Presentation says its charts 'already exist', but 2 slide visuals do not exist and slide 6's visual does not show its message",J,confirmed / partly,confirmed / partly,yes / yes / yes / yes
+clarity,18,"No 30-second explanations and no answers for the predictable hard questions (why ridge, test score, AI assistance)",J,partly / partly,partly / partly,yes / yes / yes / yes
+clarity,19,Pitch wording overstates two findings ('fake weather series'; thresholds 'fail 93% of the time'),J,partly / partly,,yes / yes
+clarity,20,"Untracked-by-docs graphify-out/ folder is public, out of date, and unexplained",R,confirmed / confirmed,,yes / yes
+clarity,21,DATA_HANDOFF is 321 lines with no table of contents; PERSON 02's part starts at line 174,J,partly / confirmed,,yes / yes
+tests,0,No test executes the raw-to-processed code or checks that code reproduces the committed outputs; the 'data export' test is tautological,R,partly,partly,yes / yes
+tests,1,"Validator reports a missing required dataset as 'skipped' rather than failed, so the pipeline and test_all_outputs_pass accept a deleted output",Q,partly,partly,yes / yes
+tests,2,The 8 cross-dataset checks and about 17 relation/span/rows rules have no negative test; weakening them goes unnoticed,Q,confirmed,confirmed,yes / yes
+tests,3,"On a public clone or in GitHub Actions, the only DATA_DICTIONARY.md freshness check always skips, and 39 of 121 tests skip",R,partly,partly,no / no
+tests,4,Synthetic anomaly injection and status labelling are untested: anomalies could carry no signal and every test would still pass,S,partly,,yes
+tests,5,Cleaning-flag unit tests set up a negative case without asserting it and miss boundary and per-home behaviour,Q,confirmed,,yes
+tests,6,scoring_rows (the 534/530 primary/secondary scoring contract) and split_config/schema have no test,H,partly,,yes
+tests,7,"'Uses days <= t-1 only (truncation test)' is claimed for weather-past features, but no test can detect same-day weather in them",Q,confirmed,,yes
+tests,8,"The '25 cut-off perturbation test', cited as leakage proof in four reports, is not in the repository",Q,confirmed,,yes
+tests,9,Heavy work at module import in 5 test files: one bad output aborts the whole pytest session at collection,Q,partly,,no
+tests,10,"Test-suite counts disagree across reports, and none mentions the clone-time skips",R,partly,,yes
+tests,11,"test_outputs_on_disk_are_the_recorded_version silently ignores any missing output, not only the gitignored ETT file",Q,confirmed,,yes
+tests,12,"Error paths that teammates rely on are untested (reference_forecast ValueErrors, check_inputs missing-file branches)",Q,partly,,yes
+integration,0,No way to forecast a day that is not already in the table (predict_energy_demand cannot forecast 'tomorrow'),I,confirmed / partly,partly / partly,yes / yes / yes / yes
+integration,1,"Proposed forecast record breaks the prototype it claims to match: actual_kwh in the forecast response, null bounds crash reveal/router, evidence_ids unresolvable",I,partly / partly,partly / partly,yes / yes / yes / yes
+integration,2,"No forecast uncertainty: lower_kwh/upper_kwh always null, although the master prompt asks for uncertainty and the prototype already has a 90% method",I,partly / partly,partly / confirmed,yes / yes / yes / yes
+integration,3,"No asset register: get_equipment_information has no location, rating per asset, installation or operating profile",S,partly / partly,partly / partly,yes / yes / no / yes
+integration,4,"Alerts System undefined: no alert rule, no alert record, threshold limits scattered and mislabelled 'normal_limit'",I,partly / partly,partly / partly,yes / yes / yes / yes
+integration,5,Correlation Engine would find a built-in relationship: synthetic transformer load is a copy of the real consumption series (daily r = 0.998),S,partly / partly,partly / partly,yes / yes / yes / yes
+integration,6,"No GridGuard evaluation protocol: no split, no input/label column roles, three columns give away the label",S,confirmed / partly,partly / refuted,yes / yes / no / no
+integration,7,"Validator rejects any incoming frame that is not the full delivered file, although the handoff tells PERSON 03 to use it on incoming frames",Q,confirmed / refuted,partly / partly,yes / yes / no / yes
+integration,8,"PERSON 02 gets one record, not a forecast series or sample payloads; building the Actual-vs-Predicted chart takes about 3 minutes of per-day refits",J,partly / partly,partly / partly,yes / yes / yes / yes
+integration,9,"Verification record is a test-period day, which conflicts with the 'test period stays sealed' rule",H,confirmed / refuted,,yes / no
+integration,10,Demo 'current date' undefined: the newest day is anomalous and a naive 'latest' tile shows −17% week on week; quality report carries no as-of/version,I,confirmed / partly,,yes / yes
+integration,11,No time-zone guidance for web APIs: offset-less timestamps and plain dates parse wrongly in browsers,I,confirmed / confirmed,,yes / yes
+integration,12,Anomaly and forecast records lack provenance and model metadata the agent must report,I,partly / partly,,yes / yes
+integration,13,"Forecast record is rounded, contradicting 'numbers are never rounded' in DATA_SCHEMA §2",I,partly / partly,,no / no
+integration,14,"Schema dtypes depend on pandas 3, and requirements.txt has no runtime-only subset for a FastAPI backend",I,confirmed / partly,,yes / yes
+compliance-08-11-cross,0,Agent tools have no equipment registry or asset location; get_equipment_information() and get_active_alerts() cannot be answered per asset,S,partly,partly,yes / yes
+compliance-08-11-cross,1,"No alert record, no demand-increase alert rule and no maintenance-ticket record are proposed, although the forecast and anomaly records are",I,partly,partly,yes / yes
+compliance-08-11-cross,2,"Phase 08 test areas 5, 8 and 9 (date processing, data export, reproducibility) are claimed covered by tests that do not exercise them",R,partly,partly,yes / yes
+compliance-08-11-cross,3,Reproducibility rests on one manual run: there is no CI and nothing re-runs the pipeline and diffs outputs on each push,R,partly,partly,yes / yes
+compliance-08-11-cross,4,Judge-facing answers contradict the repo's own caveats on leakage and test-period use,H,partly,partly,yes / yes
+compliance-08-11-cross,5,Live-demo script and checklist quote numbers that are wrong now and wrong again on a fresh clone,R,confirmed,partly,yes / yes
+compliance-08-11-cross,6,"Competition presentation is speaker notes only: 2 of its 10 slides point to visuals that do not exist, and there is no actual-vs-predicted chart",J,partly,partly,yes / yes
+compliance-08-11-cross,7,Folder layout departs from master prompt section 8 without a documented justification; notebooks 05 and 06 are missing,R,partly,,yes
+compliance-08-11-cross,8,No LICENSE file in the public repository,P,partly,partly,yes / yes
+compliance-08-11-cross,9,Most phase reports do not follow the 9-part completion-report structure in section 12; the Phase 06 report has no integration status or next-phase section,R,partly,,yes
+compliance-08-11-cross,10,"Stale statements in final documents: 'nothing pushed', and a future improvement that is already done",R,confirmed,,yes
+compliance-08-11-cross,11,technical_qa A1 claims every raw file has a licence and source URL in the manifests; raw_manifest.csv has no URL column and 12 blank licences,P,confirmed,,yes
+compliance-08-11-cross,12,"Forecast record carries no uncertainty, scope or limitation fields, so the agent cannot report confidence or caveats per result",I,partly,,yes
+compliance-08-11-cross,13,"Section 10 code-quality gaps: public helpers without docstrings or type hints, duplicated constants and hash functions, asserts as pipeline guards, and only the pipeline has expected-output and common-error notes",Q,partly,,yes
+signal-research,0,"Same-phase lags (6, 9, 12, 15, 18, 21 days) for the 3-day reading cycle are left out, and adding them cuts validation MAE by about 5% (about 11% on a 2022 check)",F,confirmed / partly,confirmed / partly,yes / yes / yes / yes
+signal-research,1,"EDA calls the 3-day cycle a 'fixed 3-day schedule', but its phase drifts over time, so a calendar mod-3 feature would fail",E,confirmed,,yes
+signal-research,2,"Master prompt asks to investigate Lag 30, but it was never built or tested; tested here it changes nothing",F,confirmed,,yes
+signal-research,3,"`homes` = 'number of homes reporting (always 130)' counts rows, so it hides one home reading 0 for 186 days in validation",E,partly / partly,,yes / yes
+signal-research,4,"Negative result: Iraqi/Kurdistan holiday indicators (Eid, Ramadan, Nowruz, national days) do not improve validation; a reliable source exists, so record the decision",F,confirmed / partly,,yes / no
+signal-research,5,Negative result: the 2020 Kurdistan COVID lockdown in train does not distort the model; neither a dummy nor dropping those days helps,F,confirmed,,no
+signal-research,6,"Negative result: degree-days add nothing over raw temperature or the weather-free set, whatever the base; the existing wx_hdd18/wx_cdd24 choice is fine",F,partly,,no
+signal-research,7,Negative result: suspected fills and the sensitivity days do not distort training; validation has none of them,H,confirmed,,yes
+code-core,0,"Reference ridge is worse than baseline_mean7 on the test period, but docs only show the validation win",H,confirmed,partly,yes / yes
+code-core,1,reference_forecast cannot forecast any day beyond the table; it requires the actual target row,I,partly,partly,no / yes
+code-core,2,"Shared metrics silently broadcast (n,1) forecasts: a perfect forecast scores MAE 160",Q,confirmed,confirmed,yes / yes
+code-core,3,"build_features aligns lags by row position, so a missing day silently shifts every lag and rolling window",Q,confirmed,,yes
+code-core,4,"sensitivity_mask only covers the target day and the day before, but features reach back 7 to 91 days",H,partly,,yes
+code-core,5,"temporal_split_config eval_exclude.days is a [start, end] pair labelled 'days'",H,confirmed,,yes
+code-core,6,daily_totals reconciliation assert is looser than its stated tolerance (allclose atol=1e-6 also uses rtol=1e-5),Q,confirmed,,yes
+code-core,7,"Phase 05 spec coverage gaps: no lag 30 / 30-day window, no year/day/season, no temperature-change or wind features",F,partly,,yes
+code-core,8,"day_of_week is fed to ridge as a 0..6 number, and baseline_* columns duplicate feature columns",F,confirmed,,no
+code-core,9,"Constants and the split config are hard-coded, with a stale 'provisional' comment; later days would silently be 'unassigned'",Q,partly,,no
+code-core,10,"GHCNh validation weather: full-day test counts reports not distinct hours, and quality codes are ignored",E,confirmed,,no
+repo-hygiene,0,"Personal Gmail address in every public commit, and Windows username in public history",R,confirmed / confirmed,confirmed / confirmed,yes / yes / yes / yes
+repo-hygiene,1,"Data-layer repo shares one GitHub URL with the team prototype, and the public description is the prototype's",R,partly / partly,partly / partly,yes / yes / yes / yes
+repo-hygiene,2,"README gives a stranger no working path: Windows-only, needs an unavailable source package, silent on what a clone can and cannot do",R,partly / partly,partly / partly,yes / yes / yes / yes
+repo-hygiene,3,Notebook 01_data_audit cannot run on a fresh clone (reads 5 restricted statistics files + an ignored source file),R,partly / confirmed,,yes / yes
+repo-hygiene,4,"A fresh clone reports ~39 skipped tests, but every document says '1 skipped'; skip message offers a restore the stranger cannot perform",R,confirmed / partly,,yes / yes
+repo-hygiene,5,Attribution block is incomplete and contains no modification notice (CC BY / Copernicus / NASA POWER / ETT / others),P,partly / partly,partly / partly,yes / yes / yes / yes
+repo-hygiene,6,Licence labels for NASA POWER and EIA files are 'not recorded' in the manifest but stated as fact in DATA_SOURCES; no licence for derived and synthetic data,P,partly / partly,,yes / yes
+repo-hygiene,7,tracked raw ETT: 20 MB of unused ETTm files and no in-folder licence/attribution notice for the CC BY-ND files,P,partly,,yes
+repo-hygiene,8,"graphify-out/ is tracked but stale, machine-generated and not mentioned anywhere",R,partly / partly,,yes / yes
+repo-hygiene,9,"CI is green but narrow: Windows-only, no privacy/leak scan, no notebook check, no explicit token permissions",R,confirmed / partly,,yes / yes
+repo-hygiene,10,"Windows-written CRLF CSVs are committed with `-text`, so a rebuild on Linux/macOS rewrites every line of 12 tracked CSVs; .gitattributes has no rule for code/docs",R,partly,,yes
+repo-hygiene,11,No CITATION.cff or dataset card; GitHub shows no topics,R,partly,,yes
+repo-hygiene,12,".gitignore gaps for secrets, editor and tool caches",R,partly,,yes
+numbers-root,0,Prototype and data layer share one GitHub repo URL; DATA_HANDOFF names it as the prototype,R,confirmed,partly,yes / yes
+numbers-root,1,'Level shift' states the wrong direction and size (14% above),F,confirmed,confirmed,yes / yes
+numbers-root,2,"'Our expanding-window test' does not exist, yet it is protocol step 5 and the fair-comparison method",I,partly,partly,yes / yes
+numbers-root,3,Restore path of download_external.py re-baselines the SHA-256 lock instead of checking it,P,confirmed,partly,yes / yes
+numbers-root,4,"README rule 4 says 4 shared CSVs, HANDOFF says 5 'hash-checked'; only 4 exist here",I,refuted,,no
+numbers-root,5,'~9 kWh/day' and '14%' in the inherited-leak limitation do not follow from the stated percentages,H,confirmed,,yes
+numbers-root,6,DATA_SCHEMA claims booleans are 0/1 outside the household file; clean_weather and consumption_weather_daily hold True/False,P,partly,,yes
+numbers-root,7,Docs say forecasting reads engineered_dataset.csv; code recomputes features from consumption_weather_daily.csv,P,confirmed,,yes
+numbers-root,8,DATA_SOURCES 'every arrow is code in src/' and 'use the source links in raw_manifest.csv' are false,P,confirmed,,yes
+numbers-root,9,On a public clone the pipeline hash-checks 38 of 75 raw files; documents quote 75,R,partly,,yes
+numbers-root,10,Forecast record 'compatible with the prototype' but evidence_ids vocabularies differ,I,partly,,yes
+numbers-root,11,HEAD-text says the validator can check 'any incoming frame'; any partial or serving frame fails the span rule,Q,partly,,no
+numbers-root,12,"No asset location in sensor data or agent-tool table, although the master prompt requires it for every agent result",S,partly,,no
+numbers-root,13,"Stale or untested claims: README status date, 4.4 s run time, Linux hash equality, '62 MB' limit, CI not documented",R,partly,,yes
+numbers-root,14,Every public commit carries a personal Gmail address as author,R,confirmed,,no
+judge-rigor,0,"Headline claims (6.6% skill, 'weather adds nothing') carry no uncertainty; the evidence is one validation year",F,partly,partly,yes / yes
+judge-rigor,1,"Validation-based conclusions may not transfer: the 3-day reading cycle and fill exposure change regime between validation and test, and the ridge leans on lag_3",H,partly,partly,yes / yes
+judge-rigor,2,"The 30.6% decline is reported but not decomposed; the 2020 base year, the Oct-2024 break and inconsistent 27%/30.6%/31% figures remain unexplained",E,partly,partly,yes / yes
+judge-rigor,3,"The target's variability is mostly common-mode (shared reading or supply events), not 130 independent homes; unexplained collective dip days sit in the target and in the test set",E,partly,partly,yes / yes
+judge-rigor,4,"No error analysis by season, month, weekday or day type; MAPE is distorted by single dip days",F,partly,partly,yes / yes
+judge-rigor,5,"'Linear beats boosting (357 vs 429)' is an artefact of the raw-level target under a level shift, not a property of the model family",F,partly,partly,no / yes
+judge-rigor,6,"The sensitivity protocol (9 test days, threshold of 5 homes) is not principled; a causal-fill counterfactual answers the leakage question directly",H,partly,partly,yes / yes
+judge-rigor,7,"Baselines are incomplete: no historical-average baseline (required by the master prompt), no test-set baseline numbers, and 'best simple rule' was chosen among only three",F,partly,partly,yes / yes
+judge-rigor,8,No forecast uncertainty is delivered although the master prompt asks for it and the data supports a calibrated band,I,partly,partly,yes / yes
+judge-rigor,9,Causal wording runs ahead of evidence: generators are stated as fact in the judge script and the handoff,E,partly,,no
+judge-rigor,10,"Feature selection and 'what matters' use the same validation year as the reported score, with thresholds below the noise floor",F,partly,,yes
+judge-rigor,11,Synthetic sensor benchmark is easier than documented: three anomaly types are trivially separable and one type holds 82% of the labelled hours,S,partly,partly,yes / yes
+judge-rigor,12,"Synthetic loads are scaled copies of one real consumption series, include its unlabelled collapse days, and are never validated against ETT or the Iraqi DPU-ALDOSKI ranges",S,partly,partly,yes / yes
+judge-rigor,13,Test-set sealing is honour-system: the delivered table exposes test targets and nothing records how many times they are scored,H,partly,,no
+judge-rigor,14,Weather conclusion is limited to oracle actuals at horizon 1; no check with forecast-like error or at event days is documented,F,confirmed,,no

@@ -53,10 +53,11 @@ change how Phase 05 and Phase 07 should work.
 Monthly mean (all years): Jan 3,870 · Feb 3,835 · Mar 3,448 · Apr 3,118 · May 3,079 ·
 Jun 2,681 · **Jul 2,510 (lowest)** · Aug 2,582 · Sep 2,638 · Oct 2,679 · Nov 2,997 · Dec 3,564.
 
-Metered household demand in Erbil **peaks in winter**, the opposite of the
-Gulf benchmarks. The most likely reason (stated by an independent study of the
-same homes, Phase 01 §3): summer cooling partly runs on private generators that
-the grid meters never see. The winter dominance has grown every year
+Metered household consumption in Erbil **peaks in winter**, the opposite of the
+Gulf benchmarks. One possible reason, suggested by an independent preprint on the
+same homes (Phase 01 §3), is that private generators carry some summer cooling
+that the grid meters do not record. The data contain no generator or supply-hours
+records to test it. The winter/summer ratio grew overall, with a dip in 2022
 (winter/summer 1.20 → 1.52 → 1.47 → 1.55 → 1.64).
 
 ### 3.3 Weekdays (chart 04)
@@ -79,6 +80,8 @@ data were produced); we cannot tell which.
   of the temperature signal is the seasonal cycle itself.
 - A small unexplained bump at 26–28 °C (−3.8% vs −10% around it) — possibly a
   calendar effect such as spring holidays; not investigated further.
+
+Across all 1,995 days, raw daily total consumption has Pearson correlation +0.484 with ERA5 mean relative humidity, −0.176 with ERA5 dew point, and −0.375 with NASA solar irradiance. These are descriptive full-series associations, influenced by season and trend. None measures a standalone forecast gain. Chart 10 shows coverage and quality flags; the missing counts are in the statistical summary.
 
 ### 3.5 Distributions (chart 06)
 
@@ -113,18 +116,13 @@ rolling) — the EDA's centred windows are descriptive only.
 Autocorrelation peaks at lags 3, 6 and 9 (0.76, 0.74, 0.75 vs ~0.68 around them)
 and day-to-day changes swing back and forth (lag-1 autocorrelation of changes −0.49,
 also −0.49 for the median single home). Relative to its local 15-day level,
-consumption follows a **fixed 3-day schedule**, not the calendar: the swing is
-11–15% in 2020–2023 and only 2–4% in 2024–2025. A fixed-schedule pattern that fades
-is the signature of how readings were collected or apportioned, not of household
-behaviour. **Consequence:** single-day values are noisy; day-level errors of a
-few percent are partly measurement noise that no model should "learn".
+the records show a recurring three-day pattern. Its position relative to a fixed calendar drifts. The swing is 11–15% in 2020–2023 and 2–4% in 2024–2025. The readings alone cannot establish how much arose from metering, allocation, or household behaviour. The validation experiments compare lagged readings separated by multiples of three days.
 
 ### 5.2 The last four days are anomalous
 14–17 June 2025: 1,892 / 1,878 / 1,718 / 1,763 kWh vs 2,554 on average over the
 previous 14 days. 108 of 130 homes drop (median ratio 0.68), while the same
 window in 2024 *rose* 8.6%. Most likely incomplete final readings.
-**Recommendation for Phase 07:** exclude 2025-06-14 → 06-17 from evaluation (or
-report results with and without them).
+**Evaluation protocol:** retain all four dates in the 534-day primary evaluation. The four-day exclusion defines a secondary sensitivity comparison only.
 
 ### 5.3 Outlier flags revisited (chart 08)
 Judged against each home's own centred 91-day window, unusual high readings are
@@ -144,11 +142,11 @@ target mean 3,106 kWh/day (sd 852); ERA5-Land Tmean −1.6 … 39.1 °C, Tmax up
 
 ## 7. Integration status
 
-- **PERSON 03:** §4 is the evidence base for features; §5.2 changes the test period;
+- **PERSON 03:** §4 is the evidence base for features; §5.2 defines a sensitivity comparison;
   §5.1 sets realistic expectations for day-level accuracy.
 - **PERSON 02:** charts 01, 03, 04 and 05 are presentation-ready (titles, units,
-  labels). The winter-peak and generator story (§3.2, §3.4) is the clearest
-  insight for judges.
+  labels). The winter peak (§3.2, §3.4) is the clearest insight for judges;
+  present the generator explanation as an untested possibility.
 
 ## 8. Next phase
 

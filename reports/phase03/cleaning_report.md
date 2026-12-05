@@ -8,7 +8,7 @@
 ## 1. Phase status
 
 **Completed.** The pipeline turns `data/raw/` into `data/processed/` in one command,
-checks itself with built-in assertions, and is covered by 4 tests. No raw file was
+checks itself with built-in assertions, and is covered by 5 tests. No raw file was
 touched; no household row was removed; no reading was changed.
 *Later correction (Phase 08):* the validator found the survey label `sigle` in
 `household_attributes.window_type` (2 homes, a typo in the raw ESHED file); it is
@@ -39,11 +39,11 @@ Master-prompt names map as: `clean_consumption.csv` → `electricity/clean_consu
 | Missing values | 0 in households, ERA5-Land, NASA POWER; 0.5% of days absent in GHCNh | nothing filled | Nothing is missing in the inputs we model with. Filling the airport series would invent "measurements". |
 | Duplicates | 0 duplicate (date, home) keys, 0 duplicate rows | none removed; asserted on every run | The pipeline stops if a duplicate ever appears. |
 | Zero readings | 471, specific to single homes (longest: home 38, 186 days in 2023) | kept; `qa_zero`, `qa_zero_run_7plus` (293 rows) | A zero is kept as recorded. Whether the home used nothing, was disconnected, or had a meter or processing fault cannot be told from the readings, so the flags assign no cause (corrected after Phase 11; this row first said "likely vacancy"). |
-| Author-filled values | 240 rule matches + 2,975 off-grid values | kept; `qa_fill_rule_match`, `qa_off_0p002_grid`, `qa_possibly_filled` (3,212 rows) | We cannot know the true values, so we keep them and mark them for sensitivity checks. |
+| Possible source fills | 240 rule matches + 2,975 off-grid values | kept; `qa_fill_rule_match`, `qa_off_0p002_grid`, `qa_possibly_filled` (3,212 rows) | We cannot know the true values, so we keep them and mark them for sensitivity checks. |
 | High values | 497 above the home's Q3 + 3·IQR | kept; `qa_iqr3_high` | A high day can be real. |
-| Embedded weather | not real daily weather | `weather_variant` dropped; station file not used | Phase 02 §3. |
+| Embedded weather | suspicious repeated profiles and inconsistent bounds | `weather_variant` dropped; station file not used | Phase 02 §3. |
 | Units | kWh/day, °C, %, kWh/m²/day already consistent | names carry units (`_c`, `_pct`, `_kwh_m2_day`) | No conversion needed; units visible in every column name. |
-| Time | households: local days; ERA5-Land requested in Asia/Baghdad; GHCNh is UTC | GHCNh shifted +3 h before daily aggregation | Iraq is UTC+3 all year; the coldest hour lands at 05:00 local, confirming it. |
+| Time | households: local days (assumed: the publisher does not state the meter-reading time or which date a difference carries); ERA5-Land requested in Asia/Baghdad; GHCNh is UTC | GHCNh shifted +3 h before daily aggregation | Iraq is UTC+3 all year; shift timestamps before grouping by the local calendar date. |
 | Joins | — | `validate="one_to_one"` + row-count asserts | Rows before/after the weather join: 1,995 / 1,995. |
 | ESHED | same 38 homes | attributes attached via the audit's mapping, never added as homes | Avoids double counting. |
 
@@ -72,17 +72,13 @@ Master-prompt names map as: `clean_consumption.csv` → `electricity/clean_consu
    "extreme" simply because later years are lower. Treat `qa_iqr3_high` as a
    rough marker; Phase 04 should judge outliers against a rolling window.
 
-**Weather:** ERA5-Land and NASA POWER present on 100% of days; airport series on
-99.5% (1,828 full days). Against full airport days: ERA5-Land bias −0.75 °C / MAE
-1.03 °C; NASA POWER bias +0.11 °C / MAE 1.06 °C.
+**Airport coverage.** ERA5-Land and NASA POWER cover all 1,995 days. The airport has temperature reports on 1,986 days. The delivered `qa_ghcnh_full_day` flag counts days with at least 18 nonmissing temperature reports (1,828 days), including repeated reports within one hour. The original comparison on these flagged days found ERA5-Land bias −0.75 °C and MAE 1.03 °C, and NASA POWER bias +0.11 °C and MAE 1.06 °C. The airport daily mean weights each report equally.
+
+A separate audit grouped observations into distinct local clock hours and counted each observed hour once. Of 1,995 days, 1,819 had at least 18 hours with a temperature observation and 1,808 had at least 18 hours with a temperature carrying quality code 1. Only 410 had all 24 hours under that filter. Thus 20 days passed the legacy threshold without reaching 18 distinct code-1 hours. Daily extrema describe available reports, with potential gaps even on flagged days. Run `.venv\Scripts\python.exe scripts\airport_coverage.py` to reproduce the daily evidence. [Daily counts](../phase12/airport_temperature_coverage.csv) · [Audit code](../../scripts/airport_coverage.py)
 
 ## 5. Leakage warning for model builders (PERSON 03)
 
-All `qa_*` columns use information from **after** the day they describe (the
-fill rule uses the following week; IQR uses the whole series). Use them to
-*filter* or *weight* training days in a sensitivity analysis — never as features.
-Safe inputs for forecasting are `total_kwh` history and weather columns, with
-lags built in Phase 05.
+Several quality flags use later observations. For example, a fill-rule match uses the following week and IQR uses the entire series. Keep quality flags out of forecasting inputs. Use past consumption and the known target-date calendar. The same-day ERA5-Land values serve as retrospective comparison inputs. Issuing forecasts with target-day weather requires an issue-time weather forecast.
 
 ## 6. Tests (`tests/test_cleaning.py`, all passing)
 
@@ -93,6 +89,8 @@ lags built in Phase 05.
    join, no added or missing rows).
 4. The joined daily table has 1,995 consecutive unique days, 130 homes each, and
    no gaps in the target or model weather.
+5. `daily_totals` refuses a household table whose dates do not line up with the
+   raw daily file, or whose sum disagrees with it by as little as 0.01 kWh.
 
 ## 7. Integration status
 

@@ -6,12 +6,12 @@
    "household_id"
   ],
   "frequency": "daily",
-  "nature": "measured (utility smart meters; ~2% author-filled)",
+  "nature": "measured (utility smart meters); the publisher states ~2% were filled, but only 240 rows (0.09%) match the stated fill rule and 3,212 are flagged qa_possibly_filled",
   "columns": [
    {
     "name": "date",
     "dtype": "datetime64[us]",
-    "unit": "local calendar day (Erbil)",
+    "unit": "local calendar day (Erbil); assumed to be the day the meter difference covers - the publisher gives no reading time or labelling convention",
     "description": "reading day"
    },
    {
@@ -230,7 +230,7 @@
   "key": [
    "table_sample"
   ],
-  "nature": "measured lab DGA (published table)",
+  "nature": "unknown: published DGA table; the authors call the rows samples prepared for training, and do not say whether they were measured",
   "columns": [
    {
     "name": "table_sample",

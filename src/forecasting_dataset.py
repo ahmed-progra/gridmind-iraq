@@ -6,8 +6,8 @@ Run from the workspace root (no -I: it imports src/feature_engineering.py next t
     .venv\Scripts\python src\forecasting_dataset.py
 
 Writes data/processed/forecasting/{forecasting_ready_dataset.csv, temporal_split_config.json,
-forecasting_schema.json}. Prints baseline scores for the VALIDATION year only - the test
-period stays sealed until the final model is scored once.
+forecasting_schema.json}. This command scores baselines only on 2023 validation.
+An earlier audit evaluated historical models on the reserved dates.
 """
 from __future__ import annotations
 
@@ -30,31 +30,51 @@ log = logging.getLogger("forecasting")
 
 
 # ---- shared metrics: every team member scores forecasts with these ----
+def _metric_pair(y, p):
+    if isinstance(y, pd.Series) and isinstance(p, pd.Series) and not y.index.equals(p.index):
+        raise ValueError("actuals and forecasts must have matching index order")
+    actual, pred = np.asarray(y, dtype=float), np.asarray(p, dtype=float)
+    if actual.ndim != 1 or actual.shape != pred.shape or not actual.size:
+        raise ValueError("expected nonempty, equally sized vectors of positive actuals and predictions")
+    if not np.isfinite(actual).all() or not np.isfinite(pred).all():
+        raise ValueError("metrics require finite predictions and finite actuals (MAPE requires positive actuals)")
+    return actual, pred
+
+
 def mae(y, p) -> float:
-    return float(np.mean(np.abs(np.asarray(y) - np.asarray(p))))
+    actual, pred = _metric_pair(y, p)
+    return float(np.abs(actual - pred).mean())
 
 
 def rmse(y, p) -> float:
-    return float(np.sqrt(np.mean((np.asarray(y) - np.asarray(p)) ** 2)))
+    actual, pred = _metric_pair(y, p)
+    return float(np.sqrt(np.mean((actual - pred) ** 2)))
 
 
 def mape(y, p) -> float:
-    """Mean absolute % error. Valid here only because the target never approaches 0 (min 718 kWh)."""
-    y = np.asarray(y, float)
-    assert (y > 0).all(), "MAPE is undefined when the actual value is 0"
-    return float(np.mean(np.abs(y - np.asarray(p)) / y) * 100)
+    """Mean absolute percentage error for finite, positive daily energy totals."""
+    actual, pred = _metric_pair(y, p)
+    if (actual <= 0).any():
+        raise ValueError("MAPE requires positive actuals")
+    return float(np.mean(np.abs(actual - pred) / actual) * 100)
 
 
 def wape(y, p) -> float:
-    y = np.asarray(y, float)
-    return float(np.abs(y - np.asarray(p)).sum() / y.sum() * 100)
+    actual, pred = _metric_pair(y, p)
+    weight = np.abs(actual).sum()
+    if weight == 0:
+        raise ValueError("WAPE requires a positive total absolute energy")
+    return float(np.abs(actual - pred).sum() / weight * 100)
 
 
 def evaluate(y, p, reference=None) -> dict:
-    """All metrics; with `reference` forecasts, also skill = 1 - MAE / MAE(reference)."""
-    out = {"MAE_kWh": mae(y, p), "RMSE_kWh": rmse(y, p), "MAPE_pct": mape(y, p), "WAPE_pct": wape(y, p), "n_days": len(y)}
+    """Score paired values on the same dates; a perfect comparator has undefined relative skill."""
+    error = mae(y, p)
+    out = {"MAE_kWh": error, "RMSE_kWh": rmse(y, p), "MAPE_pct": mape(y, p),
+           "WAPE_pct": wape(y, p), "n_days": len(y)}
     if reference is not None:
-        out["skill_vs_reference_pct"] = (1 - mae(y, p) / mae(y, reference)) * 100
+        baseline_error = mae(y, reference)
+        out["skill_vs_reference_pct"] = None if baseline_error == 0 else (1 - error / baseline_error) * 100
     return {k: round(v, 2) if isinstance(v, float) else v for k, v in out.items()}
 
 
@@ -103,8 +123,9 @@ def build(daily: pd.DataFrame | None = None) -> pd.DataFrame:
     return ready[ready.date >= first].reset_index(drop=True)
 
 
-def split_config(ready: pd.DataFrame) -> dict:
-    sp, risky = {}, sensitivity_mask(ready)
+def split_config(ready: pd.DataFrame, risky: pd.Series | None = None) -> dict:
+    sp = {}
+    risky = sensitivity_mask(ready) if risky is None else risky
     for name in SPLITS:
         rows = ready[ready.split == name]
         sp[name] = {"first_day": str(rows.date.min().date()), "last_day": str(rows.date.max().date()), "days": len(rows),
@@ -113,15 +134,15 @@ def split_config(ready: pd.DataFrame) -> dict:
     return {
         "task": "forecast total_kwh of day t at the end of day t-1 (horizon 1 day)",
         "unit": "kWh/day", "geography": "130 households, Erbil, Kurdistan Region of Iraq",
-        "method": "chronological split, no shuffling; features use only days <= t-1",
+        "method": "chronological split, no shuffling; consumption inputs end at t-1; fixed calendars are known in advance; same-day weather is retrospective",
         "splits": sp,
-        "eval_exclude": {"days": list(EVAL_EXCLUDE), "reason": "108 of 130 homes drop ~32% at once; likely incomplete final readings (Phase 04 section 5.2)",
+        "eval_exclude": {"days": list(EVAL_EXCLUDE), "days_format": "inclusive start and end dates", "reason": "108 of 130 homes averaged below 85% of their preceding 14-day level across the last four days; the median household ratio was 0.676. Cause unconfirmed (Phase 04 section 5.2).",
                          "use": "included in the primary score; dropped only in the secondary score (days_excluding_anomalous)"},
         "warm_up_dropped": {"before": sp["train"]["first_day"], "reason": "roll_mean_91 needs 91 days of history"},
         "recommended_protocol": {
             "model_selection": "fit on train, compare on validation only",
             "final_fit": "refit the chosen configuration on train + validation",
-            "test": "score once on ALL test days (primary: 534 days, scoring_rows(df, 'test')); also report the score without the 4 anomalous days (scoring_rows(..., exclude_anomalous=True)) and an expanding-window evaluation that refits monthly using only data before each month",
+            "test": "score once on ALL test days (primary: 534 days, scoring_rows(df, 'test')); also report the score without the 4 anomalous days (scoring_rows(..., exclude_anomalous=True)) and an expanding-window evaluation that refits monthly with training labels through eight days before the first day of each month",
             "report": "every model alongside baseline_mean7, with skill_vs_reference_pct",
             "sensitivity": (f"also report test scores without the sensitivity_days, where forecasting_dataset.sensitivity_mask() is True: "
                             f"the target day or the day before has >= {COMPUTED_HOMES} homes flagged qa_possibly_filled (suspected fills); some "

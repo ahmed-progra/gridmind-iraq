@@ -1,133 +1,73 @@
-# Phase 08 — Data Validation & QA Report
+# Phase 08 — Data validation and QA
 
-**Project:** GridMind Iraq · **Role:** PERSON 01 · **Date:** 2026-12-01
-**Code:** [`src/data_validation.py`](../../src/data_validation.py) ·
-**Tests:** [`tests/test_data_validation.py`](../../tests/test_data_validation.py) ·
-**Results:** [`validation_results.csv`](validation_results.csv) (one row per check) ·
-[`data_quality_report.json`](data_quality_report.json) (summary and QA-flag counts per dataset)
+The rebuilt release passed **502 of 502 checks**, with zero failures and zero skips. This run includes the local ETT benchmark. The 490 dataset checks cover nine tables, and 12 checks compare files and metadata. Each result records the dataset, check, column, outcome and failure count. [Result rows](validation_results.csv) · [Machine-readable summary](data_quality_report.json) · [Full-suite verification record](../phase12/improvement_plan.md)
 
 ```powershell
-.venv\Scripts\python src\data_validation.py   # exit code 0 = all pass, 1 = something failed
+.venv\Scripts\python.exe src\data_validation.py
 ```
 
-## 1. Phase status
+## 1. Coverage by dataset
 
-**Completed.** Every dataset this project outputs is now checked by one reusable
-rule set: **441 checks over 9 datasets plus 8 cross-dataset checks, all passing**.
-The validator found **two real defects**, both now fixed (§4). The test suite
-(104 passed, 1 skipped) also shows that the validator *fails* on 13 kinds of
-injected faults. This matters: a validator that never fails proves nothing.
+| Dataset | Rows | Checks passed | Source |
+|---|---:|---:|---|
+| `clean_household_daily` | 259,350 | 39 | Household meter archive |
+| `clean_consumption` | 1,995 | 23 | Daily sum of household readings |
+| `household_attributes` | 38 | 43 | Household survey |
+| `clean_weather` | 1,995 | 45 | Modelled weather and station observations |
+| `consumption_weather_daily` | 1,995 | 59 | Local-day join |
+| `engineered_dataset` | 1,995 | 102 | Derived features |
+| `forecasting_ready` | 1,904 | 96 | Forecasting table |
+| `synthetic_sensor_data` | 87,840 | 51 | Simulated transformer-hours |
+| `ett_hourly` | 34,840 | 32 | Two measured transformer series from China, local only |
+| Cross-file | — | 12 | Consistency across outputs and raw weather coordinates |
 
-## 2. What is validated
+A missing required table fails validation. When the optional ETT file is absent, the validator reports it as skipped. An unreadable ETT file fails. The reshaped ETT table stays local under its recorded licence. [Validator](../../src/data_validation.py) · [Sources](../../DATA_SOURCES.md)
 
-| Dataset | Rows | Checks | Provenance | Result |
-|---|---:|---:|---|---|
-| `clean_household_daily` | 259,350 | 28 | real (measured) | pass |
-| `clean_consumption` | 1,995 | 19 | real | pass |
-| `household_attributes` | 38 | 32 | real (survey) | pass *(after fix)* |
-| `clean_weather` | 1,995 | 42 | real (modelled + station) | pass |
-| `consumption_weather_daily` | 1,995 | 52 | real | pass |
-| `engineered_dataset` | 1,995 | 97 | real, derived | pass |
-| `forecasting_ready` | 1,904 | 90 | real, derived | pass *(after fix)* |
-| `synthetic_sensor_data` | 87,840 | 43 | **synthetic** | pass |
-| `ett_hourly` | 34,840 | 30 | real (China, CC BY-ND, local only) | pass |
-| cross-dataset | — | 8 | — | pass |
+## 2. Rule families
 
-`ett_hourly` is git-ignored because of its licence. On a machine that does not
-have it, the validator reports it as **skipped**, not as passed.
+| Check | Count | Examples |
+|---|---:|---|
+| Columns | 18 | Expected columns present and additional columns identified |
+| Data types | 10 | Local calendar dates, hourly timestamps and correct text/numeric types |
+| Ranges | 159 | Values within declared plausibility limits for their units |
+| Categories | 8 | Allowed split, status, severity and survey values |
+| Missing values | 168 | Expected station gaps, survey coverage and leading feature warm-up |
+| Duplicates | 9 | Unique daily, household-day and asset-hour keys |
+| Continuity | 19 | Expected series count, first and last dates, interval and ordering |
+| Provenance | 18 | Real and simulated tables retain their location and flag conventions |
+| Integer values | 41 | Integral counts, flags, calendar fields and identifiers |
+| Leakage | 2 | Model input tables exclude quality flags |
+| Relations | 37 | Lag and baseline consistency, split dates, weather bounds, status thresholds, synthetic load/current relationships, household QA flags against their definitions, anomaly descriptions against labels, one shared ambient series |
+| Row count | 1 | Survey contains 38 households |
+| Cross-file | 12 | Household sum, daily QA counts, weather join, forecast inputs, schema, split config, sensor metadata, and three geographic checks |
 
-## 3. The rules, and why each one exists
+The three geographic checks place the ERA5 grid cell, NASA point and GHCNh station 1.4, 0.0 and 6.8 km from the Erbil study point. The sensor metadata check compares row and label totals, status counts and asset IDs with the generated CSV. A range check identifies implausible values. It cannot detect every plausible transcription error or confirm a simulation reflects field conditions.
 
-| Check (count) | Rule | What it catches |
-|---|---|---|
-| `columns` (18) | the exact expected columns: required present, nothing unexpected | a renamed or dropped column breaking PERSON 03's loader |
-| `dtype` (10) | dates parse; numeric columns are numeric; text is text | `"12.5"` stored as text, broken dates |
-| `range` (159) | each numeric column has a **physical/plausible range keyed by its unit suffix** (`_kwh`, `_c`, `_pct`, `_v`, `_hz` …) | wrong units (Wh vs kWh, Kelvin vs °C), sensor glitches, sign errors |
-| `category` (8) | label columns only take listed values | typos, case changes (`ALARM` vs `alarm`) |
-| `missing` (168) | no gaps, except declared ones: GHCNh station days with 0 reports; lag/rolling features only during the leading warm-up | silent NaNs that crash or bias a model |
-| `duplicates` (9) | the key (`date`, `date+household`, `timestamp+asset`) is unique | double-loaded days inflating totals |
-| `continuity` (19) | one row per day/hour **in order**, the declared first/last time, the right number of series (130 homes, 10 assets) | missing days, shuffled rows, truncated files |
-| `provenance` (18) | synthetic data has `is_synthetic = 1` and lives under `data/synthetic/`; real data has no `is_synthetic = 1` row and lives elsewhere | synthetic rows being mistaken for real measurements |
-| `leakage` (2) | no `qa_*` column in a model-input table | QA flags leaking into features |
-| `relation` (21) | consistency inside a row or series, e.g. `tmin ≤ tmean ≤ tmax`, hot spot ≥ top oil, `anomaly_label = 1 ⇔ anomaly_type ≠ none`, `lag_1` = previous day's total, splits in time order, `eval_exclude` exactly on the 4 anomalous days | impossible combinations, look-ahead features |
-| `rows` (1) | household attributes = 38 homes | a bad join |
-| `cross` (8) | household sum = daily total (±0.01 kWh); the joined table = its two inputs; forecasting rows = engineered rows; forecasting dtypes = `forecasting_schema.json`; split boundaries and counts = `temporal_split_config.json` | outputs drifting apart, or out of step with their documented contract |
-| geography (3 of the 8 cross checks) | the ERA5 grid cell, NASA POWER point and GHCNh station are each within 25 km of Erbil (36.19 N 44.01 E): 1.4 / 0.0 / 6.8 km | weather pulled for the wrong place |
+## 3. Findings carried into the release
 
-**Every numeric column must match a unit rule, or the check `rule` fails.** A new
-column cannot slip through without someone deciding its valid range.
+- The source survey spells the window category `sigle` for two homes. The cleaner maps it to `single` and logs the correction. Energy readings are preserved.
+- The producer and forecast schema now agree on the saved integer types for calendar fields. The validator also compares the forecasting path, row count, columns and units with their contracts.
+- The household archive has records for all 130 homes on every day. It includes 471 zero readings and 3,212 readings flagged as possible fills. The 183,540 empty household survey-ID cells belong to the 92 homes outside the matching survey. The airport has nine days with zero reports, producing 36 missing daily station values.
+- Generator v1.1 has 4,145 labelled asset-hours. Of those, 3,864 have normal threshold status, 135 warning and 146 alarm. A label records what the simulator injected. A status reflects a rule applied to the rounded channels. [Generation metadata](../../data/synthetic/sensors/generation_metadata.json)
 
-The ranges are **physical or plausibility limits, not the observed min/max.**
-For example, air temperature is allowed −30…60 °C (Iraq's record is 53.9 °C),
-and a single home is allowed 0…500 kWh/day. Observed limits would fail on the first
-hot summer; physical limits only fail on data that cannot be right.
+Earlier audit findings and measured flag counts are available in the [Phase 02 report](../phase02/data_audit_summary.md) and [release summary](data_quality_report.json).
 
-## 4. Data quality findings (real results)
+## 4. Fault injection and use
 
-1. **Survey label typo — fixed.** `household_attributes.window_type` had the
-   value `sigle` for 2 homes (Erbil IDs 119 and 120). It comes from the raw ESHED
-   survey file, which is left as published. `data_cleaning.py` now maps it to
-   `single` and records the correction in `cleaning_log.json`
-   (`label_corrections: 2`). The Phase 03 report carries a note. No energy reading changed.
-2. **Schema type mismatch — fixed.** `forecasting_schema.json` declared
-   `day_of_week` as `int32` (its type in memory), but anyone reading the CSV gets
-   `int64`. `feature_engineering.py` now stores `day_of_week` and `month` as
-   `int64`. The schema now matches the file, and the CSV bytes did not change.
-3. **Report count corrected.** The Phase 05 report said "40 features";
-   the code and the feature dictionary contain **39** (32 retained). Text fixed.
-4. **Everything else held**, including:
-   - 130 homes on every day;
-   - household sum = daily total within 5×10⁻⁷ kWh;
-   - ERA5 and GHCNh temperature and humidity orderings are always consistent;
-   - GHCNh is missing only on the 9 days with zero station reports;
-   - every synthetic row is labelled, and labels, types and severities agree;
-   - both ETT series are complete hourly from 2016-07-01 to 2018-06-26 19:00.
+The test suite injects 20 named faults, including a duplicate key, wrong units, an invalid date, a future-looking lag, a fractional flag, an inconsistent current and a lost synthetic flag. Additional cases exercise missing files, missing keys, corrupted contracts and an unreadable optional file. [Validator tests](../../tests/test_data_validation.py)
 
-## 5. Decisions
+Use `failures(validate("forecasting_ready", df))` for a complete release frame. The expected periods, grid and row counts belong to these delivered tables. A backend accepting partial batches needs its own coverage policy. The whole-release validator compares separate tables and metadata, while the pipeline input stage checks raw file fingerprints. PERSON 02 can use `overall_pass` for data health and keep the synthetic label visible on equipment displays. [Schema and proposed API records](../../DATA_SCHEMA.md) · [Owner guide](../phase12/owner_guide.md)
 
-- **One file, rule tables, no framework.** pandas and fnmatch cover everything
-  needed. A validation library (Great Expectations, pandera) would add a
-  dependency and its own learning curve for ~250 lines of rules.
-- **Pass/fail only, no "warning" level.** Known data issues (possible smoothing,
-  zero readings, the anomalous last 4 days) are already *flagged in the data* by
-  `qa_*` columns and `eval_exclude`. The validator checks that the flags are
-  present and consistent; it does not re-judge them.
-- **Contracts are checked against their JSON files.** The schema and split
-  config are the documents PERSON 03 reads, so they must match the CSVs.
+## 5. Phase completion report (master prompt §12)
 
-## 6. Remaining limits (honest)
-
-- **Plausibility is not correctness.** A wrong value inside its physical range
-  (e.g. a home reading 30 instead of 13 kWh) passes. The Phase 03 `qa_iqr3_high`
-  and `qa_possibly_filled` flags cover part of that; the rest is EDA judgement.
-- **Spans and row counts are fixed to the delivered files.** To validate a newer
-  extract (e.g. data after 2025-06-17), update `span` in `DATASETS`.
-- **Raw-data immutability is checked by `tests/test_raw_manifest.py`** (SHA-256),
-  not by this validator.
-- Metadata JSON files (`generation_metadata.json`, `cleaning_log.json`) are not
-  validated, apart from the two contracts above.
-
-## 7. Integration status
-
-- **PERSON 03 (models, backend):**
-  - run `python src/data_validation.py` after any rebuild; a non-zero exit code
-    means: do not train or serve.
-  - In the backend, `failures(validate("forecasting_ready", df))` returns `[]` for
-    a valid frame. Any other result names the dataset, check, column, number of bad
-    rows and the rule, ready to log or return as an API error.
-- **PERSON 02 (frontend):**
-  - category values are now guaranteed. Dashboard filters can hard-code
-    `status ∈ {normal, warning, alarm}`, `severity ∈ {none, low, medium, high}` and
-    `window_type ∈ {single, double}`.
-  - Synthetic data is guaranteed to carry `is_synthetic = 1`, so the UI can always
-    show a "synthetic" badge.
-
-## 8. Next phase
-
-**Phase 09 — Documentation & handoff:**
-- a data dictionary for every output;
-- a handoff guide for PERSON 02 and PERSON 03 (what to load, which columns, which caveats);
-- a limitations page that the competition demo can cite.
-
-*Updated in Phase 09: geographic consistency checks (the master prompt's Phase 08 list)
-and `data_quality_report.json` added; total now 441 checks.*
+| Part | Summary |
+|---|---|
+| 1. Phase status | **Completed.** All four Phase 08 deliverables exist: the [validator](../../src/data_validation.py), the [pipeline tests](../../tests/test_data_pipeline.py), this report and the [quality summary](data_quality_report.json). The release passes 502 of 502 checks (2026-12-05). |
+| 2. Work performed | Wrote rules in 13 families for nine tables (§1, §2), 12 cross-file checks including three geographic ones, a machine-readable summary, and tests that inject 20 named faults (§4). |
+| 3. Files created or modified | `src/data_validation.py`, `tests/test_data_validation.py`, `tests/test_data_pipeline.py`, `tests/test_pipeline_fixtures.py`, `reports/phase08/validation_report.md`, `reports/phase08/validation_results.csv`, `reports/phase08/data_quality_report.json`. |
+| 4. Real results | 490 dataset checks and 12 cross-file checks pass, with zero failures and zero skips. Every injected fault is caught. The three test files hold 33, 7 and 3 passing tests (2026-12-05). |
+| 5. Data quality findings | See §3: a survey spelling error corrected and logged, 471 zero readings and 3,212 possible-fill flags kept and flagged, 36 missing station values from nine days without reports, and 4,145 injected sensor hours, of which 3,864 have normal threshold status. |
+| 6. Technical decisions | The validator checks whole release tables: a missing required table fails, while the optional, licence-restricted ETT table is skipped when absent. Provenance rules keep real and simulated data apart. Leakage rules keep quality flags out of model inputs. Ranges are plausibility limits for each unit. |
+| 7. Remaining problems | A range check cannot catch a plausible but wrong value. Validating partial incoming batches belongs to PERSON 03's backend. The checks cannot show that the simulator matches field conditions. |
+| 8. Next phase | Phase 09 documents the data and hands it to PERSON 02 and PERSON 03. |
+| 9. Integration status | PERSON 02 can use `overall_pass` as the data-health badge and must keep the synthetic label on equipment views. PERSON 03 can run `failures(validate(name, df))` on any complete release table. |

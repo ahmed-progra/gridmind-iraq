@@ -8,7 +8,7 @@ on:
 
 jobs:
   rebuild-and-test:
-    # Windows: the README guarantees exact reproduction on the owner's setup.
+    # Windows: the environment in which the README records exact reproduction.
     runs-on: windows-latest
     timeout-minutes: 20
     steps:

@@ -7,8 +7,7 @@ documents it and records its version:
 .venv\Scripts\python src\data_pipeline.py
 ```
 
-It takes about 15 seconds on a laptop. Exit code `0` means every step ran and all
-441 validation rules passed. `1` means it stopped, and the log says where and why.
+A full run checks inputs, rebuilds the nine tables and records output hashes. The latest full release passed 502 checks, including the local ETT file. Exit code `0` means the requested stages finished successfully. On failure the command exits `1` and logs the stage and error. [Validation summary](reports/phase08/data_quality_report.json) · [Local verification record](reports/phase12/improvement_plan.md)
 
 ## 1. Flow
 
@@ -67,7 +66,7 @@ records the time, step, module and message of every log line.
 | Capability | Where |
 |---|---|
 | 1. Dataset loading | `clean` reads every source; `data_pipeline.load(name)` returns any delivered dataset with dates parsed |
-| 2. Dataset validation | `inputs` (raw files exist and are unchanged) and `validate` (441 rules on the outputs) |
+| 2. Dataset validation | `inputs` (raw files exist and are unchanged) and `validate` (502 checks in the local release run) |
 | 3. Cleaning | `clean`: QA flags instead of deletions, label typo fix, join assertions |
 | 4. Date processing | `clean`: GHCNh UTC → Asia/Baghdad days, ERA5 local days; `features`: calendar features |
 | 5. Feature engineering | `features`, `forecasting` (retained features, baselines, split) |
@@ -85,12 +84,24 @@ The pipeline never continues past a problem, and never writes a "success" after 
 
 | Situation | Message (example) | What to do |
 |---|---|---|
-| Raw file missing | `missing required input: data/raw/weather/ghcnh_IZI0000ORER_2024.psv` | restore with `scripts/download_external.py` or `scripts/snapshot_raw_data.py` |
+| Raw file missing | `missing required input: data/raw/weather/ghcnh_IZI0000ORER_2024.psv` | restore the archived copy with `scripts/snapshot_raw_data.py` (the pinned bytes are the copy of record). `scripts/download_external.py` re-downloads only sources whose bytes are stable; the Open-Meteo JSON embeds a per-request `generationtime_ms`, so a fresh download is refused as different from the pin |
 | Raw file edited or corrupted | `SHA-256 mismatch (raw file changed): data/raw/...` | restore the original; raw data is never edited |
 | New raw file not recorded | `required input not in any raw manifest: ...` | add it through the snapshot or download script, so it gets a hash and provenance |
-| Data invariant broken inside a step | `step 'clean' failed - AssertionError: join changed the number of days` | the message names the broken rule; fix the input or the code |
-| Validation rule fails | `step 'validate' failed - 2 of 441 validation checks failed (...)` | each failure is logged above it and listed in `validation_results.csv` |
+| Data invariant broken inside a step | `step 'clean' failed - ValueError: weather and consumption must cover the same local days` | the message names the broken rule; fix the input or the code |
+| Validation rule fails | `step 'validate' failed - 2 of 502 validation checks failed (...)` | each failure is logged above it and listed in `validation_results.csv` |
 | Unexpected exception | `STOPPED: step '...' failed - TypeError: ...` plus the full traceback in the log | debug from the traceback |
+
+Any failed or partial run sets `overall_pass` in `reports/phase08/data_quality_report.json` to `false` before the first data step runs, so the dashboard badge cannot stay green over half-written outputs. Only a completed `validate` step sets it back. `--from dictionary` and `--from manifest` run `validate` first.
+
+Three data faults, each exercised on disposable copies by `tests/test_pipeline_fixtures.py` and `tests/test_data_validation.py` (raw files on disk never change):
+
+| Fault | Where it stops | Message / check |
+|---|---|---|
+| Duplicate (date, household) key | `clean` step, before any output is written; the validator also fails `duplicates` on a delivered table | `duplicate (date, household) keys` |
+| Missing date (every home absent that day) | `clean` step, when totals are compared with the publisher's daily file; validator `continuity` | `household and sample totals must cover the same unique calendar dates` |
+| Future observation (a day after 2025-06-17) | the same `clean` check; validator `continuity` (span); and a forecast for day t fits only on rows dated before t, so later rows cannot change it | same message as above |
+
+(In the real pipeline the `inputs` step stops all three even earlier, because an edited raw file no longer matches its SHA-256.)
 
 Steps also guard themselves with assertions. For example, the household totals
 must equal the raw daily file, a join must not change the row count, and features
@@ -103,8 +114,8 @@ must have no gaps after the warm-up period.
 - **Dataset version.** `data/output_manifest.csv` lists the SHA-256 of all 17
   outputs. Line endings are read as LF, so a Windows build and a Linux build of
   the same data get the same hash. Each run logs what changed since the previous
-  version, and a test checks that the files on disk match the manifest.
-- **Proof (2026-12-01):**
+  version and reports any removed outputs. A test checks that the files on disk match the manifest. Missing required outputs fail the manifest stage. The hashes describe content after CRLF normalization.
+- **Historical reproducibility checks (2026-12-01):**
   1. **In place.** A full run rewrote every output; git found all data files
      byte-identical to the committed versions.
   2. **From nothing.** In an empty folder holding only `src/`, `data/raw/` and
@@ -118,15 +129,13 @@ must have no gaps after the warm-up period.
 import sys; sys.path.insert(0, "src")
 from data_pipeline import run_pipeline, load, PipelineError
 from data_validation import validate, failures
-from forecasting_dataset import scoring_rows, evaluate
 
 run_pipeline()                                   # or run_pipeline("validate")
 df = load("forecasting_ready")                   # dates parsed; names as in DATA_SCHEMA.md
 assert not failures(validate("forecasting_ready", df))
 ```
 
-`run_pipeline` raises `PipelineError` with a readable message instead of exiting,
-so a backend can catch it and return it.
+`run_pipeline` raises `PipelineError` so an integrating application can report the failing stage. The release validator expects full table coverage. The separate development experiment script produces the matched 2022/2023 scores. The airport coverage script writes a daily distinct-hour audit without altering the delivered weather values. [Experiment commands](reports/phase12/forecast_experiments.md) · [Airport audit](reports/phase03/cleaning_report.md) · [Owner demo](reports/phase12/owner_guide.md)
 
 ## 7. Changing the pipeline
 
@@ -152,8 +161,7 @@ exactly what it is for.
 
 - **One machine, in memory.** The largest file has 260k rows. pandas is the right
   tool; Spark or a database would add complexity without a need.
-- **Always a full rebuild.** At ~15 s, incremental runs are not worth their bugs.
-  `--from` covers the edit-and-rerun case.
+- **Batch rebuild.** The default command runs all stages. `--from` starts at a named stage and relies on outputs from earlier stages.
 - **No scheduler.** New raw data arrives by hand (the snapshot or download
   scripts). When live feeds exist, run this command from cron or a task scheduler.
 - **Fixed periods.** Validation spans match the delivered data. A longer extract
