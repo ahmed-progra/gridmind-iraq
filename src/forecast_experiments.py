@@ -6,16 +6,14 @@ from pathlib import Path
 import matplotlib
 import numpy as np
 import pandas as pd
-from sklearn.linear_model import RidgeCV
-from sklearn.model_selection import TimeSeriesSplit
-from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import StandardScaler
 
-from feature_engineering import TARGET, build_features
+from catalog import load, station
+from feature_engineering import SPLITS, TARGET, build_features
 from forecasting_dataset import ROOT, evaluate, retained_features, weather_free_features
+from reference_forecast import DEVELOPMENT_END, reference_model, require_development
 
-FIRST = pd.Timestamp("2020-01-01")
-LAST = pd.Timestamp("2023-12-31")
+FIRST = pd.Timestamp(SPLITS["train"][0])
+LAST = DEVELOPMENT_END
 OUT = ROOT / "reports/phase12"
 CYCLE_LAGS = (6, 9, 12, 15, 18, 21)
 ROLL_STATS = ("mean", "std", "min", "max")
@@ -29,22 +27,19 @@ BASELINES = {"baseline_lag1": "lag_1", "baseline_lag7": "lag_7", "baseline_mean7
 def development_data() -> pd.DataFrame:
     """Read precisely the ordered development rows; fail if the source grid changes."""
     expected = pd.date_range(FIRST, LAST)
-    daily = pd.read_csv(ROOT / "data/processed/consumption_weather_daily.csv", parse_dates=["date"],
-                        nrows=len(expected), usecols=["date", TARGET, "era5_tmean_c", "era5_tmax_c",
-                                                       "era5_tmin_c", "era5_rh_mean_pct"])
+    daily = load("consumption_weather_daily", ROOT, nrows=len(expected),
+                 usecols=["date", TARGET, "era5_tmean_c", "era5_tmax_c", "era5_tmin_c", "era5_rh_mean_pct"])
     if not expected.equals(pd.DatetimeIndex(daily.date)):
-        raise ValueError("Expected one ordered daily development row from 2020-01-01 through 2023-12-31")
+        raise ValueError(f"Expected one ordered daily development row from {FIRST.date()} through {LAST.date()}")
     return daily
 
 
 def airport_wind() -> pd.Series:
     """Equal-weight observed local hours; accept only days with at least 18 usable hours."""
-    cols = ["DATE", "wind_speed", "wind_speed_Quality_Code"]
-    observations = pd.concat([pd.read_csv(ROOT / f"data/raw/weather/ghcnh_IZI0000ORER_{year}.psv",
-                                          sep="|", usecols=cols) for year in range(FIRST.year, LAST.year + 1)])
-    local_hour = (pd.to_datetime(observations.DATE) + pd.Timedelta(hours=3)).dt.floor("h")
-    speeds = observations.wind_speed.where(observations.wind_speed_Quality_Code.eq(1)
-                                           & observations.wind_speed.ge(0))
+    obs = station(["wind_speed", "wind_speed_Quality_Code"], FIRST.year, LAST.year, ROOT)
+    local_hour = obs.local.dt.floor("h")
+    wind, quality = (pd.to_numeric(obs[c], errors="coerce") for c in ("wind_speed", "wind_speed_Quality_Code"))
+    speeds = wind.where(quality.eq(1) & wind.ge(0))
     hourly = speeds.groupby(local_hour).mean()
     days = hourly.groupby(hourly.index.normalize()).agg(["mean", "count"])
     return days["mean"].where(days["count"].ge(18)).loc[FIRST:LAST]
@@ -54,7 +49,7 @@ def experiment_frame(daily: pd.DataFrame, wind: pd.Series) -> pd.DataFrame:
     """Candidate features as of the close of day t-1, plus separately named oracle weather."""
     idx = pd.DatetimeIndex(daily.date)
     if idx.empty or idx.max() > LAST or not idx.equals(pd.date_range(idx.min(), idx.max())):
-        raise ValueError("Expected ordered, continuous daily development data ending by 2023-12-31")
+        raise ValueError(f"Expected ordered, continuous daily development data ending by {LAST.date()}")
     features = build_features(daily).set_index("date")
     y = features[TARGET]
     past = y.shift(1)
@@ -86,6 +81,7 @@ def score_fold(frame: pd.DataFrame, year: int) -> tuple[pd.DataFrame, pd.DataFra
     """Fixed-origin fit, daily updated inputs. Reject any fold outside the two development years."""
     if year not in (2022, 2023) or frame.index.max() > LAST:
         raise ValueError("Only the 2022 and 2023 development folds are permitted")
+    require_development(frame.index.max())  # second line of defence, shared with the reference CLI
     train = frame.loc[frame.index.year < year]
     valid = frame.loc[frame.index.year == year]
     if not valid.index.equals(pd.date_range(f"{year}-01-01", f"{year}-12-31")) or train.empty:
@@ -96,8 +92,7 @@ def score_fold(frame: pd.DataFrame, year: int) -> tuple[pd.DataFrame, pd.DataFra
     for name, column in BASELINES.items():
         preds[name] = valid[column]
     for name, columns in specs.items():
-        # Match the published reference: scaler fitted on outer train only, then inner time-series CV.
-        model = make_pipeline(StandardScaler(), RidgeCV(alphas=np.logspace(-2, 3, 30), cv=TimeSeriesSplit(5)))
+        model = reference_model()  # the published reference spec, so the two cannot drift apart
         model.fit(train[columns], train[TARGET])
         preds[name] = model.predict(valid[columns])
         alphas[name] = model[-1].alpha_

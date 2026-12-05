@@ -20,26 +20,40 @@ from sklearn.model_selection import TimeSeriesSplit
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
+from catalog import load
 from feature_engineering import SPLITS
-from forecasting_dataset import OUT, TARGET, weather_free_features
+from forecasting_dataset import TARGET, weather_free_features
 
 MODEL = "reference ridge, 28 weather-free inputs (src/reference_forecast.py)"
+# The reserved test period starts here; PERSON 01 code never forecasts or scores a day from it on.
+RESERVED_FROM = pd.Timestamp(SPLITS["test"][0])
+DEVELOPMENT_END = RESERVED_FROM - pd.Timedelta(days=1)
+
+
+def require_development(last_day) -> None:
+    """Refuse any work that reaches the reserved period (ValueError)."""
+    if pd.Timestamp(last_day) >= RESERVED_FROM:
+        raise ValueError(f"PERSON 01 reference forecasts are restricted to development dates through {DEVELOPMENT_END.date()}")
+
+
+def reference_model():
+    """The published reference: scaler fitted on the training rows, ridge alpha by 5-fold time-series CV."""
+    return make_pipeline(StandardScaler(), RidgeCV(alphas=np.logspace(-2, 3, 30), cv=TimeSeriesSplit(5)))
 
 
 def forecast(target: str, table: pd.DataFrame | None = None) -> dict:
     """Forecast record for `target`, fitted on all earlier days of `table` (default: the delivered table)."""
     t = pd.Timestamp(target)
-    if t >= pd.Timestamp(SPLITS["test"][0]):
-        raise ValueError("PERSON 01 reference forecasts are restricted to development dates through 2023-12-31")
+    require_development(t)
     if table is None:
-        table = pd.read_csv(OUT / "forecasting_ready_dataset.csv", parse_dates=["date"])
+        table = load("forecasting_ready")
     X = weather_free_features()
     past, row = table[table.date < t], table[table.date == t]
     if row.empty:
         raise ValueError(f"{target} is not in the forecasting table ({table.date.min().date()} to {table.date.max().date()})")
     if len(past) < 365:
         raise ValueError(f"{target} has only {len(past)} earlier days; the reference model needs a full year")
-    model = make_pipeline(StandardScaler(), RidgeCV(alphas=np.logspace(-2, 3, 30), cv=TimeSeriesSplit(5)))
+    model = reference_model()
     model.fit(past[X], past[TARGET])
     r = row.iloc[0]
     return {"cutoff": (t - pd.Timedelta(days=1)).date().isoformat(), "target": t.date().isoformat(),

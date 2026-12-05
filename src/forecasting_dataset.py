@@ -13,15 +13,17 @@ from __future__ import annotations
 
 import json
 import logging
+from functools import cache
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
+from catalog import DATASETS as CATALOG, load, path
 from feature_engineering import EVAL_EXCLUDE, FEATURES, SPLITS, TARGET, build_features
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "data" / "processed" / "forecasting"
+OUT = path("forecasting_ready", ROOT).parent  # the table and its JSON contracts
 DICTIONARY = ROOT / "reports" / "phase05" / "feature_dictionary.csv"
 COMPUTED_HOMES = 5  # >= 5 flagged homes ~ >5% of the day's total from flagged readings (r = 0.88, Phase 11 review)
 BASELINES = {"baseline_lag1": "yesterday's total", "baseline_lag7": "same weekday last week",
@@ -85,23 +87,31 @@ def scoring_rows(df: pd.DataFrame, split: str, exclude_anomalous: bool = False) 
     return rows[rows.eval_exclude == 0] if exclude_anomalous else rows
 
 
-def sensitivity_mask(df: pd.DataFrame, min_homes: int = COMPUTED_HOMES) -> pd.Series:
+def sensitivity_mask(df: pd.DataFrame, min_homes: int = COMPUTED_HOMES,
+                     consumption: pd.DataFrame | None = None) -> pd.Series:
     """True where the target day or the day before has >= min_homes homes flagged qa_possibly_filled.
 
     The flag marks suspected fills (off the 0.002 kWh meter grid, or matching the publisher's fill
     rule); about 14% of flagged readings equal the mean of the day before and the day after, so the
     next target day's lag features may carry a little future information (Phase 11 review). Report
     test scores with and without these days; never use the mask as a feature.
+    `consumption` (default: the delivered clean_consumption.csv) lets the validator pass the frame it checks.
     """
-    qa = pd.read_csv(ROOT / "data/processed/electricity/clean_consumption.csv", parse_dates=["date"]).set_index("date").qa_homes_possibly_filled
-    risky = qa.ge(min_homes) | qa.shift(1).ge(min_homes)
+    c = load("clean_consumption", ROOT) if consumption is None else consumption
+    qa = c.assign(date=pd.to_datetime(c.date)).set_index("date").qa_homes_possibly_filled
+    risky = qa.ge(min_homes) | qa.shift(1, freq="D").reindex(qa.index).ge(min_homes)  # calendar day, not row
     return pd.to_datetime(df["date"]).map(risky).eq(True)
 
 
 # ---- dataset ----
 def retained_features() -> list[str]:
+    return list(_retained())
+
+
+@cache  # the Phase 05 decision file is configuration: read once per process
+def _retained() -> tuple[str, ...]:
     d = pd.read_csv(DICTIONARY)
-    return [f for f in d.loc[d.retained, "feature"] if f in FEATURES]
+    return tuple(f for f in d.loc[d.retained, "feature"] if f in FEATURES)
 
 
 def weather_free_features() -> list[str]:
@@ -112,7 +122,7 @@ def weather_free_features() -> list[str]:
 def build(daily: pd.DataFrame | None = None) -> pd.DataFrame:
     """Forecasting-ready table from consumption_weather_daily.csv (or a given daily frame, e.g. in tests)."""
     if daily is None:
-        daily = pd.read_csv(ROOT / "data/processed/consumption_weather_daily.csv", parse_dates=["date"])
+        daily = load("consumption_weather_daily", ROOT)
     f = build_features(daily)
     feats = retained_features()
     ready = f[["date", TARGET] + feats + ["split", "eval_exclude"]].copy()
@@ -165,7 +175,7 @@ def schema(ready: pd.DataFrame) -> dict:
             meta[f] = {"role": "feature", "group": g, "unit": unit, "description": desc, "available_at_forecast": avail}
         elif f in BASELINES:
             meta[f] = {"role": "baseline forecast (not a feature to combine blindly)", "unit": "kWh/day", "description": BASELINES[f]}
-    return {"path": "data/processed/forecasting/forecasting_ready_dataset.csv", "rows": len(ready),
+    return {"path": CATALOG["forecasting_ready"][0], "rows": len(ready),
             "columns": [{"name": c, "dtype": str(ready[c].dtype), **meta[c]} for c in ready.columns]}
 
 
@@ -173,7 +183,7 @@ def run() -> pd.DataFrame:
     """Write the forecasting-ready table, split config and schema; log validation baselines."""
     ready = build()
     OUT.mkdir(parents=True, exist_ok=True)
-    ready.to_csv(OUT / "forecasting_ready_dataset.csv", index=False, date_format="%Y-%m-%d")
+    ready.to_csv(path("forecasting_ready", ROOT), index=False, date_format="%Y-%m-%d")
     (OUT / "temporal_split_config.json").write_text(json.dumps(split_config(ready), indent=1), encoding="utf-8")
     (OUT / "forecasting_schema.json").write_text(json.dumps(schema(ready), indent=1), encoding="utf-8")
     log.info("wrote %d rows x %d cols to %s", *ready.shape, OUT.relative_to(ROOT).as_posix())

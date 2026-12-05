@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from catalog import load, path
 from reference_forecast import forecast
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -16,12 +17,12 @@ DEMO_DATE = "2023-12-16"
 def demo() -> dict:
     """Trace the day's 130 source rows to the chart and the sensor row to its generator."""
     household = pd.read_csv(ROOT / "data/raw/electricity/erbil_household_daily.csv", encoding="utf-8-sig")
-    clean = pd.read_csv(ROOT / "data/processed/electricity/clean_household_daily.csv")
+    clean = load("clean_household_daily", ROOT, parse_time=False)
     columns = ["household_id", "energy_kwh"]
     raw_day = household.loc[household.date == DEMO_DATE, columns].sort_values("household_id")
     clean_day = clean.loc[clean.date == DEMO_DATE, columns].sort_values("household_id")
     pd.testing.assert_frame_equal(raw_day.reset_index(drop=True), clean_day.reset_index(drop=True))
-    totals = pd.read_csv(ROOT / "data/processed/electricity/clean_consumption.csv")
+    totals = load("clean_consumption", ROOT, parse_time=False)
     total = totals.loc[totals.date == DEMO_DATE].squeeze()
     if len(raw_day) != 130 or raw_day.household_id.nunique() != 130:
         raise ValueError("Expected exactly one reading from each of 130 homes")
@@ -31,8 +32,8 @@ def demo() -> dict:
     if record["actual_kwh"] != round(float(total.total_kwh), 1):
         raise ValueError("Forecast record uses a different target total")
 
-    sensors = ROOT / "data/synthetic/sensors"
-    row = pd.read_csv(sensors / "synthetic_sensor_data.csv", nrows=1).iloc[0]
+    sensors = path("synthetic_sensor_data", ROOT).parent
+    row = load("synthetic_sensor_data", ROOT, parse_time=False, nrows=1).iloc[0]
     metadata = json.loads((sensors / "generation_metadata.json").read_text(encoding="utf-8"))
     if row.is_synthetic != 1 or not row.asset_id.startswith("TX-SYN-"):
         raise ValueError("Synthetic row lost its provenance")

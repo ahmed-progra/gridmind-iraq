@@ -23,7 +23,7 @@ The current work scored forecasts on 2022 and 2023 development dates. An earlier
 Two environments were used and are reported separately. **Existing environment:** the repository's own `.venv` in the working tree. **Fresh environment:** a new Python 3.12.10 venv in `%LOCALAPPDATA%\Temp\gm-verify-20261205`, installed from `requirements.txt` (all 9 pins confirmed with `pip freeze`; pip twice timed out downloading from files.pythonhosted.org, so the same pinned wheels were installed offline from the local uv cache with `uv pip install --offline -r requirements.txt`). The fresh environment ran CI's commands (`python src/data_pipeline.py`, `python -m pytest -q -rs`, `git diff --exit-code -- data/output_manifest.csv`) twice in each of two copies:
 
 - **Copy A (owner layout):** the full working tree, byte-identical to it (191 files hash-compared), including raw files kept out of git.
-- **Copy B (CI layout):** a clean clone of `3e31ad1` plus the 80 modified or new files a candidate commit would contain, staged in that copy's git so the manifest check compares against the candidate, not `3e31ad1`.
+- **Copy B (CI layout):** a clean clone of `173ad7d` plus the 25 modified or new files of the skill-driven restructuring (section 3.8 of the audit addendum), so the 37 git-excluded raw files are absent exactly as on GitHub, and the manifest check compares against the committed manifest. (The earlier copy B was a clean clone of `3e31ad1` plus 80 candidate files.)
 
 The output manifest differs from `3e31ad1` in seven rows, all from the uncommitted candidate: `data/data_dictionary.csv` and `DATA_DICTIONARY.md` (QA-flag wording), `reports/phase08/validation_results.csv` and `data_quality_report.json` (502 checks), `temporal_split_config.json`, and the two sensor files. Every rebuild reproduced that candidate manifest exactly.
 
@@ -38,9 +38,9 @@ The meters represent 130 households in Erbil. Neither unmet demand nor real tran
 | Check | Environment | Observed outcome |
 |---|---|---|
 | Pipeline | existing `.venv`, working tree | **502 validation checks passed** (490 dataset + 12 cross-file); 17 of 17 outputs identical to the previous version |
-| Tests | existing `.venv`, working tree | **183 passed, 1 skipped** (`pytest -q -rs`). The skip: `test_matches_prototype_pins`, because the prototype data folder (`GRIDMIND_DATA`) is not on this machine. All 75 raw-file fingerprints matched. |
-| CI commands ×2, copy A | fresh venv | pipeline exit 0, 502 checks; **183 passed, 1 skipped** (same prototype skip); manifest diff empty; 17/17 outputs match their manifest hash; run 1 and run 2 manifests identical and equal to the working-tree manifest |
-| CI commands ×2, copy B | fresh venv | pipeline exit 0, 502 checks; **146 passed, 38 skipped** (37 raw files kept out of git for size or licence, plus the prototype check); manifest diff empty; 17/17; both runs identical to the working-tree manifest |
+| Tests | existing `.venv`, working tree | **185 passed, 1 skipped** (`pytest -q -rs`). The skip: `test_matches_prototype_pins`, because the prototype data folder (`GRIDMIND_DATA`) is not on this machine. All 75 raw-file fingerprints matched. |
+| CI commands ×2, copy A | fresh venv | pipeline exit 0, 502 checks; **185 passed, 1 skipped** (same prototype skip); manifest diff empty; 17/17 outputs match their manifest hash; run 1 and run 2 manifests identical and equal to the working-tree manifest |
+| CI commands ×2, copy B | fresh venv | pipeline exit 0, 502 checks; **148 passed, 38 skipped** (37 raw files kept out of git for size or licence, plus the prototype check); manifest diff empty; 17/17; both runs identical to the working-tree manifest |
 | Output manifest | both | normalized SHA-256 of `data/output_manifest.csv`: `2d635d7298e7512e498163c86cffc154431f11076677574329f6c73f897422d4` |
 | Development experiments | fresh venv, copies A and B | `forecast_experiments.py` and `airport_coverage.py` reproduced the four score CSVs, the validation chart and the coverage CSV byte for byte against the working tree |
 | Recomputed from rows | fresh venv, copy B | 2023 MAE 357.97 (reference) / 383.41 (seven-day mean) / 340.17 (cycle-lag challenger), 6.63% lower than the mean; 130 raw readings on 2023-12-16 sum to 2,741.886 kWh; prediction files end 2023-12-31 (no reserved date) |

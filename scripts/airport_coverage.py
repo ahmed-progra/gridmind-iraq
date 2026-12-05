@@ -1,25 +1,18 @@
 """Audit Erbil airport temperature coverage on the delivered local calendar days."""
+import sys
 from pathlib import Path
 
-import pandas as pd
-
-
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+import pandas as pd  # noqa: E402
+from catalog import load, station  # noqa: E402
 
 
 def main() -> None:
-    weather = pd.read_csv(
-        ROOT / "data/processed/weather/clean_weather.csv",
-        usecols=["date", "ghcnh_reports", "qa_ghcnh_full_day"], parse_dates=["date"],
-    ).set_index("date")
-    observations = pd.concat(
-        pd.read_csv(
-            ROOT / f"data/raw/weather/ghcnh_IZI0000ORER_{year}.psv",
-            sep="|", usecols=["DATE", "temperature", "temperature_Quality_Code"],
-        )
-        for year in range(weather.index.min().year, weather.index.max().year + 1)
-    )
-    local = pd.to_datetime(observations["DATE"], utc=True).dt.tz_convert("Asia/Baghdad").dt.tz_localize(None)
+    weather = load("clean_weather", ROOT, usecols=["date", "ghcnh_reports", "qa_ghcnh_full_day"]).set_index("date")
+    observations = station(["temperature", "temperature_Quality_Code"],
+                           weather.index.min().year, weather.index.max().year, ROOT)
+    local = observations["local"]
     has_temperature = pd.to_numeric(observations["temperature"], errors="coerce").notna()
     local_hours = local.dt.floor("h")
     report_hours = local_hours[has_temperature]

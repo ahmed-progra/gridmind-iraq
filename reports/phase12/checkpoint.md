@@ -1,16 +1,13 @@
 # PERSON 01 checkpoint
 
-Plan: `~/.claude/plans/pasted-content-id-122e-contin-zazzy-milner-of-30379699-8ab4-47ec-8ea6-f86821cbb03f.md`
+Status 2026-12-05 (late): **complete; skill-driven restructuring done.** Commit `173ad7d` on `codex/person01-completion` was pushed and its hosted CI passed. The pass that follows it (section 3.8 of `audit_findings_and_plan.md`) adds `src/catalog.py`, centralises the reference model and the reserved-period guard in `src/reference_forecast.py`, fixes three verified review findings, hardens CI (actions pinned to commit SHAs, read-only permissions) and adds the project verification skill `.claude/skills/verify-gridmind/`.
 
-Status 2026-12-05 (evening): **second pass complete.** D1–D7 fixed earlier the same day. The review workflow `wf_95b3e4d5-730` stopped twice at the usage limit without reporting, so its five lanes were run directly; findings R1–R5 are fixed (section 3.7 of `audit_findings_and_plan.md`). Nothing committed, pushed or shared.
+Last verified (after that pass), every output byte-identical to `173ad7d`:
+- Working tree, repository `.venv`: pipeline 502/502 checks, 17/17 outputs identical, manifest unchanged; `forecast_experiments.py` and `airport_coverage.py` rewrote `reports/phase12/` with no byte change; 185 passed, 1 skipped. Evidence: `logs/verify/final/` (local, gitignored).
+- Fresh Python 3.12.10 venv, CI commands twice each:
+  - Copy A `%LOCALAPPDATA%\Temp\gm-verify-20261205` (full working tree): 185 passed / 1 skipped, manifest diff empty, 17/17.
+  - Clean clone `%LOCALAPPDATA%\Temp\gm-verify-ci2-20261205` (`173ad7d` plus the 25 changed files): 148 passed / 38 skipped (37 git-excluded raw files + prototype), manifest diff empty, 17/17.
 
-Last verified (after R1–R5):
-- Working tree, repository `.venv`: pipeline 502/502 checks, 17/17 outputs identical, manifest byte-identical; `pytest -q -rs` 183 passed, 1 skipped (prototype folder for `GRIDMIND_DATA` not on this machine).
-- Fresh Python 3.12.10 venv (pins from the local uv cache), CI commands run twice in each copy after syncing all 84 modified or untracked files:
-  - Copy A `%LOCALAPPDATA%\Temp\gm-verify-20261205` (working tree): 183 passed / 1 skipped, manifest diff empty, 17/17.
-  - Copy B `%LOCALAPPDATA%\Temp\gm-verify-ci-20261205` (clean clone of `3e31ad1` + candidate files): 146 passed / 38 skipped (37 git-excluded raw files + prototype), manifest diff empty, 17/17.
-- Online deck (version `1796472056-95a1`) quotes no test count; unchanged.
+How to re-prove: follow `.claude/skills/verify-gridmind/SKILL.md` (doctor, then the journeys in `features/`).
 
-Not done: graphify refresh. Code nodes would barely change (one CLI wrapper); document nodes need an external API (owner).
-
-Open, owner only: commit and push (then hosted CI), commit identity, ETTm files, repository name, `GRIDMIND_DATA` folder for the last skipped test, refreshing graphify's document nodes.
+Open, owner only: merge to `main`; ETTm files; repository name; `GRIDMIND_DATA` folder for the last skipped test; refreshing graphify's document nodes (external API); optionally Node.js in WSL if a full security-audit run is wanted.

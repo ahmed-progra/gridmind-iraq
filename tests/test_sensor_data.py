@@ -94,9 +94,10 @@ def test_short_window_reports_actual_events_at_coverage_limits(events, date) -> 
 
 
 def test_missing_source_day_is_rejected(tmp_path, monkeypatch) -> None:
-    (tmp_path / "electricity").mkdir()
-    (tmp_path / "electricity/clean_consumption.csv").write_text("date,total_kwh\n2024-01-01,100\n", encoding="utf-8")
-    monkeypatch.setattr(sensors, "PROC", tmp_path)
+    proc = tmp_path / "data/processed"
+    (proc / "electricity").mkdir(parents=True)
+    (proc / "electricity/clean_consumption.csv").write_text("date,total_kwh\n2024-01-01,100\n", encoding="utf-8")
+    monkeypatch.setattr(sensors, "PROC", proc)
     with pytest.raises(ValueError, match="every day"):
         sensors.daily_load_factor(pd.date_range("2024-01-01", periods=48, freq="h"))
 

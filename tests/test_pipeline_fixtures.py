@@ -10,6 +10,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+import catalog  # noqa: E402
 import data_cleaning as dc  # noqa: E402
 import data_validation as v  # noqa: E402
 import reference_forecast as rf  # noqa: E402
@@ -52,7 +53,7 @@ def test_future_observation_is_rejected_and_never_reaches_a_forecast(monkeypatch
     cons = v.load("clean_consumption")
     assert "continuity" in {r["check"] for r in v.failures(v.validate("clean_consumption", future_day(cons.assign(date=pd.to_datetime(cons.date)))))}
     # A row after the target day, however extreme, cannot change that day's forecast.
-    table = pd.read_csv(rf.OUT / "forecasting_ready_dataset.csv", parse_dates=["date"])
+    table = catalog.load("forecasting_ready")
     before = rf.forecast("2023-06-01", table)
     later = table.date > "2023-06-01"
     poisoned = table.assign(total_kwh=table.total_kwh.mask(later, 1e6))

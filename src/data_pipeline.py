@@ -194,15 +194,12 @@ def run_pipeline(start: str = "inputs") -> None:
 
 def load(name: str) -> pd.DataFrame:
     """A delivered dataset by name (see DATA_SCHEMA.md), with its date/time column parsed."""
-    from data_validation import DATASETS, load as read
-    if name not in DATASETS:
-        raise PipelineError(f"unknown dataset {name!r}; datasets are: {', '.join(DATASETS)}")
-    df = read(name)
-    if df is None:
-        raise PipelineError(f"{DATASETS[name]['path']} does not exist: run the pipeline first")
-    if (t := DATASETS[name].get("time")) in df:
-        df[t] = pd.to_datetime(df[t])
-    return df
+    import catalog
+    if name not in catalog.DATASETS:
+        raise PipelineError(f"unknown dataset {name!r}; datasets are: {', '.join(catalog.DATASETS)}")
+    if not catalog.path(name, ROOT).exists():
+        raise PipelineError(f"{catalog.DATASETS[name][0]} does not exist: run the pipeline first")
+    return catalog.load(name, ROOT)
 
 
 def main(argv: list[str] | None = None) -> int:

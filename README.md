@@ -52,6 +52,7 @@ data/output_manifest.csv  SHA-256 of every output: the current dataset version
 src/                   data_pipeline.py (entry point) runs data_cleaning.py, feature_engineering.py,
                        forecasting_dataset.py (+ shared metrics), generate_sensor_data.py,
                        data_validation.py, data_dictionary.py
+                       catalog.py (where every dataset lives and how it is read; the airport station reader)
                        reference_forecast.py (weather-free next-day reference; refuses reserved dates),
                        forecast_experiments.py (development benchmarks), owner_demo.py (two-minute demo)
 logs/                  log of the last pipeline run (not in git)

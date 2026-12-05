@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import sys
 from fnmatch import fnmatch
 from pathlib import Path
@@ -29,8 +30,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+import catalog
 from feature_engineering import EVAL_EXCLUDE, FEATURES, SPLITS, TARGET
-from forecasting_dataset import BASELINES, COMPUTED_HOMES, retained_features, schema as forecasting_schema, split_config
+from forecasting_dataset import BASELINES, retained_features, schema as forecasting_schema, sensitivity_mask, split_config
 from generate_sensor_data import ANOMALIES, LIMITS, P as SENSOR_PARAMS, VERSION as SENSOR_VERSION, threshold_status
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -90,26 +92,29 @@ def _schema_cols(table: str) -> list[str]:
 
 
 DATASETS = {
-    "clean_household_daily": dict(path=P + "electricity/clean_household_daily.csv", columns=HH.split(), key=["date", "household_id"],
+    "clean_household_daily": dict(columns=HH.split(), key=["date", "household_id"],
                                   time="date", freq="D", span=DAYS, group="household_id", groups=130, nullable="eshed_house"),
-    "clean_consumption": dict(path=P + "electricity/clean_consumption.csv", columns=CONS.split(), key=["date"], time="date", freq="D", span=DAYS),
-    "household_attributes": dict(path=P + "electricity/household_attributes.csv", columns=ATTR.split(), key=["household_id"], rows=38),
-    "clean_weather": dict(path=P + "weather/clean_weather.csv", columns=["date", *WX.split()], key=["date"], time="date", freq="D",
+    "clean_consumption": dict(columns=CONS.split(), key=["date"], time="date", freq="D", span=DAYS),
+    "household_attributes": dict(columns=ATTR.split(), key=["household_id"], rows=38),
+    "clean_weather": dict(columns=["date", *WX.split()], key=["date"], time="date", freq="D",
                           span=DAYS, nullable="ghcnh_t*|ghcnh_rh*"),
-    "consumption_weather_daily": dict(path=P + "consumption_weather_daily.csv", columns=CONS.split() + WX.split(), key=["date"],
+    "consumption_weather_daily": dict(columns=CONS.split() + WX.split(), key=["date"],
                                       time="date", freq="D", span=DAYS, nullable="ghcnh_t*|ghcnh_rh*"),
-    "engineered_dataset": dict(path=P + "features/engineered_dataset.csv", columns=["date", TARGET, *FEATURES, "split", "eval_exclude"],
+    "engineered_dataset": dict(columns=["date", TARGET, *FEATURES, "split", "eval_exclude"],
                                key=["date"], time="date", freq="D", span=DAYS, warmup="lag_*|roll_*|wx_*_lag1|wx_tmean_roll7", model_input=True),
-    "forecasting_ready": dict(path=P + "forecasting/forecasting_ready_dataset.csv",
-                              columns=["date", TARGET, *retained_features(), "split", "eval_exclude", *BASELINES], key=["date"], time="date",
+    "forecasting_ready": dict(columns=["date", TARGET, *retained_features(), "split", "eval_exclude", *BASELINES], key=["date"], time="date",
                               freq="D", span=("2020-04-01", DAYS[1]), model_input=True),
-    "synthetic_sensor_data": dict(path=S + "sensors/synthetic_sensor_data.csv", columns=_schema_cols("synthetic_sensor_data"), synthetic=True,
+    "synthetic_sensor_data": dict(columns=_schema_cols("synthetic_sensor_data"), synthetic=True,
                                   key=["timestamp", "asset_id"], time="timestamp", freq="h", span=("2024-01-01 00:00", "2024-12-31 23:00"),
                                   group="asset_id", groups=10),
-    "ett_hourly": dict(path=P + "equipment/ett_hourly.csv", columns=_schema_cols("real_ett_hourly"), key=["timestamp", "asset_id"],
+    "ett_hourly": dict(columns=_schema_cols("real_ett_hourly"), key=["timestamp", "asset_id"],
                        time="timestamp", freq="h", span=("2016-07-01 00:00", "2018-06-26 19:00"), group="asset_id", groups=2,
                        optional="CC BY-ND: kept local only, regenerate with src/generate_sensor_data.py"),
 }
+
+for _name, _spec in DATASETS.items():  # file locations come from the catalog, rules stay here
+    _spec["path"] = catalog.DATASETS[_name][0]
+assert set(DATASETS) == set(catalog.DATASETS), "validator and catalog list different datasets"
 
 _ORDER = {s: i for i, s in enumerate(SPLITS)}
 _SPLIT_RULES = [
@@ -171,8 +176,8 @@ def unit_rule(col: str):
 
 
 def load(name: str) -> pd.DataFrame | None:
-    path = ROOT / DATASETS[name]["path"]
-    return pd.read_csv(path, encoding="utf-8-sig") if path.exists() else None
+    """The delivered file as text (time column unparsed, so its format can be checked); None if missing."""
+    return catalog.load(name, ROOT, parse_time=False) if catalog.path(name, ROOT).exists() else None
 
 
 def validate(name: str, df: pd.DataFrame | None = None) -> list[dict]:
@@ -218,7 +223,7 @@ def _validate_frame(name: str, df: pd.DataFrame | None) -> list[dict]:
             if _match(c, "qa_*|is_*|*_response|eval_exclude|anomaly_label|household_id|eshed_house|homes|occupancy|floors|rooms|windows|ghcnh_reports|day_of_week|month"):
                 check("integer", c, x.notna() & x.mod(1).ne(0), "whole count, code, or binary flag")
         if _match(c, spec.get("warmup")):
-            warmup = int(c.rsplit("_", 1)[-1]) if c.startswith(("lag_", "roll_")) else (7 if c == "wx_tmean_roll7" else 1)
+            warmup = int(re.search(r"\d+$", c)[0])  # every warm-up column ends in its window length
             check("missing", c, x.isna().ne(np.arange(len(x)) < warmup), f"exactly {warmup} leading warm-up rows missing")
         elif not _match(c, spec.get("nullable")):
             check("missing", c, x.isna())
@@ -349,8 +354,7 @@ def cross(data: dict[str, pd.DataFrame], invalid: set[str] | None = None) -> lis
         try:
             cfg = json.loads((ROOT / P / "forecasting/temporal_split_config.json").read_text(encoding="utf-8"))
             if ready("clean_consumption"):
-                flagged = _dated(data["clean_consumption"]).qa_homes_possibly_filled.ge(COMPUTED_HOMES)
-                risky = f.date.isin(flagged.index[flagged]) | (f.date - pd.Timedelta(days=1)).isin(flagged.index[flagged])
+                risky = sensitivity_mask(f, consumption=data["clean_consumption"])
                 check("complete temporal split protocol matches dates, targets and daily QA",
                       cfg != split_config(f, risky=risky), "includes exclusions and sensitivity counts for every split")
         except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
@@ -398,7 +402,7 @@ def cross(data: dict[str, pd.DataFrame], invalid: set[str] | None = None) -> lis
     try:
         om = json.loads((ROOT / "data/raw/weather/open_meteo_era5_land_erbil_daily_2020-01-01_2025-06-17.json").read_text(encoding="utf-8"))
         nasa = pd.read_csv(ROOT / "data/raw/weather/weather_Erbil.csv", encoding="utf-8-sig", usecols=["latitude", "longitude"])
-        gh = pd.concat(pd.read_csv(p, sep="|", usecols=["LATITUDE", "LONGITUDE"]) for p in sorted((ROOT / "data/raw/weather").glob("ghcnh_*.psv")))
+        gh = catalog.station(["LATITUDE", "LONGITUDE"], int(DAYS[0][:4]), int(DAYS[1][:4]), ROOT)[["LATITUDE", "LONGITUDE"]]
         points = {"ERA5-Land grid cell": [(om["latitude"], om["longitude"])],
                   "NASA POWER point": list(nasa.drop_duplicates().itertuples(index=False)),
                   "GHCNh station": list(gh.drop_duplicates().itertuples(index=False))}

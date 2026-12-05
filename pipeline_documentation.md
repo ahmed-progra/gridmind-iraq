@@ -131,7 +131,7 @@ from data_pipeline import run_pipeline, load, PipelineError
 from data_validation import validate, failures
 
 run_pipeline()                                   # or run_pipeline("validate")
-df = load("forecasting_ready")                   # dates parsed; names as in DATA_SCHEMA.md
+df = load("forecasting_ready")                   # dates parsed; names as in DATA_SCHEMA.md (catalog.load does the same)
 assert not failures(validate("forecasting_ready", df))
 ```
 
@@ -142,7 +142,8 @@ assert not failures(validate("forecasting_ready", df))
 | Change | Also update |
 |---|---|
 | New or changed column | its producing module; a range rule in `data_validation.UNITS` (a column without a rule fails validation); `COLUMNS` in `data_dictionary.py` if it is a cleaning output |
-| New dataset | the module that writes it; an entry in `data_validation.DATASETS`; `INFO` in `data_dictionary.py`; a step in `STEPS` if it needs one |
+| Moved file or changed read convention (encoding, time column) | `catalog.py` only: every reader and writer of a delivered dataset, and every reader of the airport station files, takes its location from it |
+| New dataset | the module that writes it; an entry in `catalog.DATASETS` (path, time column) and its rules in `data_validation.DATASETS`; `INFO` in `data_dictionary.py`; a step in `STEPS` if it needs one |
 | New raw source | obtain it through `scripts/download_external.py` so it gets a hash, licence and access time; add it to `RAW_INPUTS` |
 | Different sensor run (assets, period, seed, anomaly types, anomalous share) | run `generate_sensor_data.py` with options for experiments (`reports/phase06/synthetic_data_documentation.md` §2.1). The pipeline keeps the documented default, which the validator expects |
 

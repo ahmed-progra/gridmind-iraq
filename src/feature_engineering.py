@@ -20,9 +20,11 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from catalog import load, path
+
 ROOT = Path(__file__).resolve().parents[1]
 PROC = ROOT / "data" / "processed"
-OUT = PROC / "features" / "engineered_dataset.csv"
+OUT = path("engineered_dataset", ROOT)
 TARGET = "total_kwh"
 LAGS = (1, 2, 3, 7, 14)
 WINDOWS = (3, 7, 14, 28)
@@ -99,7 +101,7 @@ def build_features(daily: pd.DataFrame) -> pd.DataFrame:
 
 def run() -> pd.DataFrame:
     """consumption_weather_daily.csv -> features/engineered_dataset.csv."""
-    feats = build_features(pd.read_csv(PROC / "consumption_weather_daily.csv", parse_dates=["date"]))
+    feats = build_features(load("consumption_weather_daily", ROOT))
     OUT.parent.mkdir(parents=True, exist_ok=True)
     feats.to_csv(OUT, index=False, date_format="%Y-%m-%d")
     log.info("wrote %s: %d rows x %d cols", OUT.relative_to(ROOT).as_posix(), *feats.shape)

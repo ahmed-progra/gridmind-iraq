@@ -88,6 +88,21 @@ The read-only review workflow (`wf_95b3e4d5-730`: numbers, code, brief complianc
 
 Checked and clean: all markdown links and repository paths (the four `data/manifest.json`-style hits are paths in the prototype's repository); every documented CLI flag exists; every backticked column exists or is a stated contract field; all 2022/2023 MAE, RMSE, MAPE, WAPE, skill and paired-interval figures in the docs and the local deck match `validation_metrics.csv` and `paired_mae_intervals.csv`; per-table check counts (51, 32, 96, 12, 502) match `validation_results.csv`; sensor totals match `generation_metadata.json`; no empty or placeholder files; no leakage in `forecast_experiments.py` (all engineered inputs end at t−1, scalers fitted on training rows only, only 2020–2023 read). Re-verified after the fixes: working tree, copy A and copy B (see `improvement_plan.md`).
 
+### 3.8 Skill-driven review and restructuring (2026-12-05, after commit `173ad7d`)
+
+The owner installed third-party review skills and asked for all of them to be used. Each skill file was read before installation.
+
+| Skill | What it did | Result |
+|---|---|---|
+| thermo-nuclear code quality review | 2 review lanes over `3e31ad1..173ad7d`, one skeptic per finding | 9 findings, 6 refuted; 3 fixed: the validator's copy of the sensitivity-day rule now calls `forecasting_dataset.sensitivity_mask` (calendar-day shift); warm-up length read from the trailing digits of the column name; two unreachable fallbacks removed from `generate_sensor_data.simulate_asset` |
+| security-audit (guidance mode, read-only) | trust boundaries: downloads, snapshot, raw hashes, parsers, CI, pins | no finding that crosses a boundary; hardening applied: CI actions pinned to commit SHAs (`checkout` v4.4.0, `setup-python` v5.6.0, the commits their major tags pointed to) and `permissions: contents: read`. The skill's full-audit validators refuse to run on Windows Node by design (no `O_NOFOLLOW`) |
+| improve-codebase-architecture + codebase-design | hot-spot exploration, HTML report with four deepening candidates | implemented: (1) `src/catalog.py` owns every dataset's path, time column and read convention plus the airport station reader, and every module reads through it; (2) `reference_forecast.py` owns the reference model (`reference_model()`) and the reserved-period guard (`require_development`, `DEVELOPMENT_END`), reused by `forecast_experiments.py`; (3) `retained_features()` reads its decision file once per process; (4) the four GHCNh readers share `catalog.station` while keeping their own aggregation and quality policy |
+| create-verification-skill | generated `.claude/skills/verify-gridmind/` (doctor, evidence recorder, four feature journeys) | proved end to end; a deliberately wrong expectation fails |
+| grill-me / grilling, domain-modeling | interview loop | not run: the owner chose "do everything" instead of an interview |
+| migrate-oxlint-config | — | not applicable: no JavaScript or TypeScript in the repository |
+
+Acceptance bar for every change: all outputs byte-identical. Evidence in `logs/verify/after-refactor/` (local, gitignored): pipeline 502/502 with 17 identical outputs and an unchanged manifest; `forecast_experiments.py` and `airport_coverage.py` rewrote `reports/phase12/` with no byte change; forecast 2,816.7 kWh for 2023-12-16; 2024-01-05 still refused. An independent review workflow found no regression (every replaced read was re-run old against new on the real files); its one confirmed finding, that writers still hard-coded their paths, was fixed by routing all writers through the catalog too, and everything was re-proved (`logs/verify/final/`). Fresh pinned venv, CI commands twice each: full working tree 185 passed / 1 skipped; clean clone of `173ad7d` plus the 25 changed files 148 passed / 38 skipped; 502/502 checks and 17/17 identical outputs in every run.
+
 ## 4. Open items that need the owner's decision
 
 | Item | Finding | Why it needs the owner |

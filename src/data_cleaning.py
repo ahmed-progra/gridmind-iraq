@@ -23,6 +23,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from catalog import path, station
+
 ROOT = Path(__file__).resolve().parents[1]
 RAW, PROC = ROOT / "data" / "raw", ROOT / "data" / "processed"
 MAPPING = ROOT / "reports" / "phase02" / "eshed_to_erbil_mapping.csv"  # produced by the Phase 02 audit
@@ -103,10 +105,9 @@ def clean_weather() -> pd.DataFrame:
     nasa = (read_csv("weather/weather_Erbil.csv", parse_dates=["date"]).set_index("date")
             [["T2M", "RH2M", "ALLSKY_SFC_SW_DWN"]]
             .rename(columns={"T2M": "nasa_tmean_c", "RH2M": "nasa_rh_pct", "ALLSKY_SFC_SW_DWN": "nasa_solar_kwh_m2_day"}))
-    gh = pd.concat(pd.read_csv(RAW / f"weather/ghcnh_IZI0000ORER_{y}.psv", sep="|", low_memory=False,
-                               usecols=["DATE", "temperature", "relative_humidity"]) for y in range(2020, 2026))
+    gh = station(["temperature", "relative_humidity"], 2020, 2025, RAW.parents[1])
     gh[["temperature", "relative_humidity"]] = gh[["temperature", "relative_humidity"]].apply(pd.to_numeric, errors="coerce")
-    local_day = (pd.to_datetime(gh.DATE) + pd.Timedelta(hours=3)).dt.normalize()  # GHCNh is UTC
+    local_day = gh.local.dt.normalize()  # every report counts, including repeats within an hour
     obs = gh.groupby(local_day).agg(ghcnh_tmean_c=("temperature", "mean"), ghcnh_tmax_c=("temperature", "max"),
                                     ghcnh_tmin_c=("temperature", "min"), ghcnh_rh_mean_pct=("relative_humidity", "mean"),
                                     ghcnh_reports=("temperature", "count"))
@@ -138,9 +139,9 @@ def run() -> dict:
     attrs = household_attributes()
     typos = int(attrs.window_type.isin(list(SPELLING["window_type"])).sum())  # found by the Phase 08 validator
     attrs = attrs.replace(SPELLING)
-    outputs = {"electricity/clean_household_daily.csv": hh, "electricity/clean_consumption.csv": cons,
-               "electricity/household_attributes.csv": attrs, "weather/clean_weather.csv": wx,
-               "consumption_weather_daily.csv": joined}
+    outputs = {path(name, ROOT).relative_to(PROC).as_posix(): df for name, df in (  # locations from the catalog
+        ("clean_household_daily", hh), ("clean_consumption", cons), ("household_attributes", attrs),
+        ("clean_weather", wx), ("consumption_weather_daily", joined))}
     for rel, df in outputs.items():
         (PROC / rel).parent.mkdir(parents=True, exist_ok=True)
         df.to_csv(PROC / rel, index=False, date_format="%Y-%m-%d")

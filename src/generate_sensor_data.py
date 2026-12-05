@@ -35,9 +35,11 @@ from tempfile import NamedTemporaryFile
 import numpy as np
 import pandas as pd
 
+from catalog import load, path, station
+
 ROOT = Path(__file__).resolve().parents[1]
 RAW, PROC = ROOT / "data" / "raw", ROOT / "data" / "processed"
-OUT = ROOT / "data" / "synthetic" / "sensors"
+OUT = path("synthetic_sensor_data", ROOT).parent
 VERSION = "1.1"
 SOURCE_START, SOURCE_END = "2020-01-01", "2025-06-17"
 log = logging.getLogger("sensors")
@@ -83,11 +85,10 @@ SEVERITY = {1: "low", 2: "medium", 3: "high"}
 def erbil_ambient(start: str, end: str) -> pd.Series:
     """Real hourly Erbil airport temperature (GHCNh, UTC -> UTC+3); gaps <= 6 h interpolated."""
     first_utc = pd.Timestamp(start) - pd.Timedelta(hours=3)
-    years = range(max(first_utc.year, pd.Timestamp(SOURCE_START).year), pd.Timestamp(end).year + 1)
-    gh = pd.concat(pd.read_csv(RAW / f"weather/ghcnh_IZI0000ORER_{y}.psv", sep="|", usecols=["DATE", "temperature"],
-                               low_memory=False) for y in years)
+    gh = station(["temperature"], max(first_utc.year, pd.Timestamp(SOURCE_START).year), pd.Timestamp(end).year,
+                 RAW.parents[1])
     t = pd.to_numeric(gh.temperature, errors="coerce")
-    hourly = t.groupby((pd.to_datetime(gh.DATE) + pd.Timedelta(hours=3)).dt.floor("h")).mean()
+    hourly = t.groupby(gh.local.dt.floor("h")).mean()
     idx = pd.date_range(start, pd.Timestamp(end) + pd.Timedelta(hours=23), freq="h")
     observed = hourly.reindex(idx)
     missing = observed.isna()
@@ -103,7 +104,7 @@ def erbil_ambient(start: str, end: str) -> pd.Series:
 
 def daily_load_factor(idx: pd.DatetimeIndex) -> pd.Series:
     """Real Erbil daily consumption pattern, normalised to mean 1 over the period."""
-    d = pd.read_csv(PROC / "electricity/clean_consumption.csv", parse_dates=["date"]).set_index("date").total_kwh
+    d = load("clean_consumption", PROC.parents[1]).set_index("date").total_kwh
     days = idx.normalize()
     f = d.reindex(days.unique())
     if not (np.isfinite(f) & f.gt(0)).all():
@@ -164,11 +165,9 @@ def schedule(n_hours: int, n_events: int, rng: np.random.Generator, types: list[
 
 def simulate_asset(asset: str, amb: pd.Series, factor: pd.Series, rng: np.random.Generator, n_events: int,
                    types: list[str] | None = None, target_hours: int | None = None, *,
-                   grid_frequency: np.ndarray | None = None, mean_k: float | None = None) -> pd.DataFrame:
+                   grid_frequency: np.ndarray, mean_k: float) -> pd.DataFrame:
     n = len(amb)
     rated_kw = P["rated_kva"] * P["power_factor"]
-    if mean_k is None:
-        mean_k = rng.uniform(*P["mean_loading_pu"])
     load = rated_kw * mean_k * factor.values * hourly_shape(amb.index.hour.values) * rng.lognormal(0, 0.08, n)
     events = schedule(n, n_events, rng, types, target_hours)
     label, kind_col, sev_col = np.zeros(n, int), np.full(n, "none", object), np.full(n, "none", object)
@@ -199,8 +198,6 @@ def simulate_asset(asset: str, amb: pd.Series, factor: pd.Series, rng: np.random
     hotspot = oil + P["hotspot_gradient_rated"] * k ** P["winding_exponent_y"]
     current = load * 1000 / (np.sqrt(3) * P["lv_line_voltage"] * P["power_factor"]) * i_mult
     voltage = (P["lv_phase_voltage"] * (1 - 0.03 * k) + rng.normal(0, P["voltage_noise_sd"], n)) * v_mult
-    if grid_frequency is None:
-        grid_frequency = P["nominal_frequency"] + rng.normal(0, P["shared_frequency_sd"], n)
     freq = grid_frequency + rng.normal(0, P["frequency_noise_sd"], n) + f_add
     df = pd.DataFrame({
         "timestamp": amb.index, "asset_id": asset, "ambient_temp_c": amb.values.round(1),
@@ -321,7 +318,7 @@ def run(assets=10, start="2024-01-01", end="2024-12-31", seed=42, events_per_ass
     log.info("synthetic: %d rows, %.2f%% anomalous (target: %s) -> %s", len(data), meta["anomalous_share_pct"],
              "none" if target_anomalous_pct is None else f"{target_anomalous_pct}%", out.as_posix())
     ett = prepare_real_ett()
-    ett_path = PROC / "equipment/ett_hourly.csv" if out.resolve() == Path(OUT).resolve() else out / "ett_hourly.csv"
+    ett_path = path("ett_hourly", PROC.parents[1]) if out.resolve() == Path(OUT).resolve() else out / "ett_hourly.csv"
     ett_path.parent.mkdir(parents=True, exist_ok=True)
     ett.to_csv(ett_path, index=False)
     log.info("real ETT: %d rows -> %s (local only, CC BY-ND)", len(ett), ett_path.as_posix())
