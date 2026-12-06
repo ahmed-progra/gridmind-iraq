@@ -9,8 +9,8 @@ END of day t-1. Therefore:
   wx_*_lag1 / wx_tmean_roll7 use observed past weather only.
 - qa_* quality flags from Phase 03 are excluded (they look at future days).
 
-Run from the workspace root:
-    .venv\Scripts\python -I src\feature_engineering.py
+Run from the workspace root (no -I: it imports the sibling modules in src/):
+    .venv\Scripts\python src\feature_engineering.py
 """
 from __future__ import annotations
 
@@ -23,12 +23,11 @@ import pandas as pd
 from catalog import load, path
 
 ROOT = Path(__file__).resolve().parents[1]
-PROC = ROOT / "data" / "processed"
 OUT = path("engineered_dataset", ROOT)
 TARGET = "total_kwh"
 LAGS = (1, 2, 3, 7, 14)
 WINDOWS = (3, 7, 14, 28)
-# Provisional chronological split (finalised in Phase 07). The last four days are
+# Chronological split, fixed since Phase 07. The last four days are
 # anomalous (Phase 04 section 5.2) and marked for a secondary sensitivity analysis.
 SPLITS = {"train": ("2020-01-01", "2022-12-31"), "validation": ("2023-01-01", "2023-12-31"),
           "test": ("2024-01-01", "2025-06-17")}

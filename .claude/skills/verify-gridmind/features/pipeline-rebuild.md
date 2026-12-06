@@ -13,7 +13,7 @@ A user rebuilds every delivered table from the hash-checked raw files with one c
 
 - Run `.venv\Scripts\python src\data_pipeline.py --list` to see the steps.
 - Run `.venv\Scripts\python src\data_pipeline.py` for a full rebuild.
-- Run `.venv\Scripts\python -m pytest -q -rs` for the tests (README "Setup" and CI).
+- Run `.venv\Scripts\python -m pytest -q -rs` for the tests (as CI runs them).
 
 ## Driving it with verify.py
 
@@ -32,5 +32,5 @@ Preconditions:
 
 - `--from <step>` runs a partial rebuild; it marks the quality report as not passing until `validate` runs again. A partial run is not a proof of a full rebuild.
 - A raw file that changed or is missing stops the run at `inputs` with exit 1; restore it, never edit raw data.
-- In a clean clone the 37 git-excluded raw files are absent: tests then show `148 passed, 38 skipped`, which is expected there and is not a failure.
+- In a clean clone the 37 git-excluded raw files are absent: tests then show `148 passed, 38 skipped` once the pipeline has run (39 skipped before it, because the data-dictionary check needs the locally built ett_hourly.csv), which is expected there and is not a failure.
 - Line endings: the manifest hashes content with CRLF normalised to LF, so a Windows checkout and CI agree.

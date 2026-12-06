@@ -20,7 +20,7 @@ labels, source coverage, threshold boundaries, shared frequency and local events
 ## 2. How to regenerate
 
 ```powershell
-.venv\Scripts\python -I src\generate_sensor_data.py --assets 10 --start 2024-01-01 --end 2024-12-31 --seed 42 --events-per-asset 15
+.venv\Scripts\python src\generate_sensor_data.py --assets 10 --start 2024-01-01 --end 2024-12-31 --seed 42 --events-per-asset 15
 ```
 
 With the same generator version, inputs, dependencies, options and seed, a
@@ -32,8 +32,10 @@ to fit any requested event produces zero labelled hours.
 ### 2.1 Choosing anomaly types and the anomalous share (added after Phase 11)
 
 ```powershell
-.venv\Scripts\python -I src\generate_sensor_data.py --anomaly-types temp_spike,voltage_abnormal --target-anomalous-pct 5
+.venv\Scripts\python src\generate_sensor_data.py --anomaly-types temp_spike,voltage_abnormal --target-anomalous-pct 5 --out logs\sensors-custom
 ```
+
+Always pass `--out` (any folder outside `data/`) for a custom set: without it the generator overwrites the delivered files in `data/synthetic/sensors/`.
 
 - `--anomaly-types`: a comma-separated subset of the 7 types in §4 (default:
   all). Unknown names are refused.

@@ -210,7 +210,7 @@ if wanted; it will then be added to the manifest.
 
 Iraq grid voltages / frequency band / grid-code tolerances; the actual contents
 of the Costa Rica DGA set and the health-index set (no files opened);
-station gap rates for GHCNh; whether WMO Resolution 40 applies to GHCNh; the
+station gap rates for GHCNh (measured later: `reports/phase02/data_audit_summary.md` §3 and `reports/phase12/airport_temperature_coverage.csv`); whether WMO Resolution 40 applies to GHCNh; the
 origin of Erbi-Red 2's weather columns; KRSO table contents; Meteostat's providers.
 (ETT contents and Ember's Iraq years were measured after download, §8.1.) Full list per lane in `dataset_sources.json`
 (`lane_summaries.*.could_not_verify`).

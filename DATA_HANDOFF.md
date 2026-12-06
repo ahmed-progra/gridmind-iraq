@@ -63,7 +63,7 @@ print(evaluate(val[TARGET], val.baseline_mean7))   # MAE 383.4 kWh, WAPE 13.59 %
   4. secondary scores: the 530 days without the 4 anomalous final days
      (`scoring_rows(df, "test", exclude_anomalous=True)`), and the 525 days
      without the 9 days `forecasting_dataset.sensitivity_mask(df)` flags
-     (§3, item 3);
+     (§3, item 4);
   5. also a monthly expanding-window test.
   Each secondary filter starts from all 534 days. Report `skill_vs_reference_pct` against `baseline_mean7` on identical dates.
 - **Level shift:** the train mean (3,284 kWh) is 16.5% above validation
@@ -246,4 +246,4 @@ plot `actual_kwh`, `forecast_kwh`, the interval (if present) **and
 | SYNTHETIC badge and data-health badge | PERSON 02 | §2.1, §2.5 |
 | Dashboard check with the reference record | PERSON 02 | §1.6, §2.4 (target 2023-12-16) |
 | Primary test score on all 534 days | PERSON 03 | §1.2 protocol |
-| Local handoff and distribution | team | Use the [owner guide](reports/phase12/owner_guide.md). Teammate acceptance and any publication of this revision remain owner decisions. |
+| Local handoff and distribution | team | Use the [owner guide](reports/phase12/owner_guide.md). This revision is on the public `main` branch; teammate acceptance remains an owner decision. |

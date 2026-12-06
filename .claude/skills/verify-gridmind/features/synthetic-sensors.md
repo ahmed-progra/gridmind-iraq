@@ -26,5 +26,5 @@ Preconditions:
 ## Gotchas
 
 - Without `--out` the generator overwrites the delivered `data/synthetic/sensors/` files. Always pass `--out` during verification.
-- The generator also writes `ett_hourly.csv` into the `--out` folder when the local ETT source files exist (they are licence-restricted and not in git).
+- The generator also writes `ett_hourly.csv` into the `--out` folder on every run, reshaped from the tracked `data/raw/equipment/ETTh1.csv` and `ETTh2.csv` (the reshaped file is git-ignored: CC BY-ND forbids sharing modified copies).
 - The default 10-asset year takes longer and is what the pipeline delivers; the small set proves the command, not the delivered release.

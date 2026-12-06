@@ -69,7 +69,7 @@ Four mechanisms:
 The simulator provides injection labels and an explicit set of assumptions. Rating, hourly load shape, noise and thermal constants are experimental. Version 1.1 uses one common simulated grid frequency per hour with local sensor noise and occasional injected local offsets. It derives load from the Erbil consumption pattern. A resulting correlation with those homes cannot independently validate a fault. Thresholds give normal status to 3,864 of 4,145 injected asset-hours (93.2%). Establishing field performance would require measurements and maintenance records from real equipment. [Sensor protocol](../phase06/synthetic_data_documentation.md) · [Generation metadata](../../data/synthetic/sensors/generation_metadata.json)
 
 **11. What are the limitations of the available data?**
-The 12 limitations in `DATA_HANDOFF.md` §3. The main ones:
+The 13 limitations in `DATA_HANDOFF.md` §3. The main ones:
 - 130 homes in one city;
 - metered consumption ≠ demand (generators, rationing);
 - daily resolution;

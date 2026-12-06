@@ -15,7 +15,7 @@ touched; no household row was removed; no reading was changed.
 now mapped to `single` and counted in `cleaning_log.json`. No reading changed.
 
 ```powershell
-.venv\Scripts\python -I src\data_cleaning.py
+.venv\Scripts\python src\data_cleaning.py
 ```
 
 ## 2. Outputs (`data/processed/`)

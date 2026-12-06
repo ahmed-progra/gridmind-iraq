@@ -58,8 +58,10 @@ src/                   data_pipeline.py (entry point) runs data_cleaning.py, fea
 logs/                  log of the last pipeline run (not in git)
 notebooks/             01_data_audit, 02_data_cleaning, 03_eda, 04_feature_engineering (executed)
 scripts/               snapshot_raw_data.py, download_external.py, airport_coverage.py
-tests/                 pytest: one file per pipeline step, plus raw snapshot, downloads, fixtures,
+tests/                 pytest: one file per pipeline step, plus catalog, raw snapshot, downloads, fixtures,
                        reference forecast and experiments
+graphify-out/          generated code map (knowledge graph of src/, scripts/ and docs); refresh with
+                       `graphify update .`, never edit by hand
 reports/phase00/       project inventory + initial technical report
 reports/phase01/       dataset research report, comparison table, source registry
 reports/phase02..11/   audit, cleaning, EDA, features, sensors, forecasting data, validation, handoff,
@@ -101,6 +103,13 @@ Without uv: `py -3.12 -m venv .venv`, then
 
 Run every command with `.venv\Scripts\python`. A system Python without the pinned
 scikit-learn cannot import `reference_forecast.py`, so pytest stops at collection.
+
+**What a public clone can do.** Everything the pipeline needs is in git, so a clone rebuilds every
+output (502 validation checks, 17 outputs identical to the committed dataset version), as CI does on
+every push. The tests give 148 passed, 38 skipped there: 37 raw files are kept out of git for size or
+licence (see `.gitignore`), so their fingerprint checks skip, plus the optional prototype check. Those
+files are context and evidence, not pipeline inputs, and can only be restored from the original data
+package (below).
 
 Google Colab: `!pip install -r requirements.txt` works, but Colab ships its own
 Python and packages, so exact reproduction has been verified only in the pinned local environment.

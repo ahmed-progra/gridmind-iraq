@@ -2,7 +2,7 @@
 
 This note adds to [audit_findings.md](audit_findings.md) and the [completion record](improvement_plan.md). It does not replace them. Those two files already map all 143 audit findings from the 10 finished lanes to the current files. This note lists only what they leave open, set against the owner's five decisions of 2 December 2026.
 
-Snapshot: branch `codex/person01-completion` on top of `3e31ad1`, uncommitted, 4 December 2026.
+Snapshot: branch `codex/person01-completion` on top of `3e31ad1`, uncommitted, 4 December 2026. Update 2026-12-06: this work is committed, pushed and merged to public `main`, and hosted CI passes; what is still open is in sections 4 and 6. F-numbers are IDs from the original audit run; `audit_verdicts.csv` keys findings by `lane` + `finding_index`.
 
 ## 1. The owner's five decisions
 
@@ -11,7 +11,7 @@ Snapshot: branch `codex/person01-completion` on top of `3e31ad1`, uncommitted, 4
 | Scope: data layer plus reference forecast | Done. The reference stays weather-free and labelled as a reference. The cycle-lag model (340.17 kWh MAE in 2023) is labelled as an experimental challenger for PERSON 03. | Nothing for PERSON 01. |
 | Test period stays sealed | Kept for this candidate: all new scoring ends 2023-12-31, and `reference_forecast` refuses test dates. Earlier history did use the test dates (see section 2). | Keep the disclosure in the deck and Q&A. Do not score the 534 days again. |
 | MIT licence | Done in `8f1fed6`. | None. |
-| Push to main + GitHub Actions | CI exists and passed on `main` (`8f1fed6`..`3e31ad1`). This candidate has **not** been committed, pushed or run on hosted CI. | Owner reviews the branch, then commits, merges to `main` and pushes. Confirm CI passes on the pushed commit. |
+| Push to main + GitHub Actions | Done. CI passed on `main` (`8f1fed6`..`3e31ad1`); this work was then committed, pushed and merged to `main`, with CI green on every pushed commit (update of 2026-12-06). | None. |
 | Slide deck | Done twice: the online deck (2026-12-03) and `gridmind_person01.pptx` (11 slides). | Make sure both show the same numbers before presenting. The `.pptx` has the newer evaluation disclosure. |
 
 ## 2. Test-period history, said plainly
@@ -107,10 +107,10 @@ Acceptance bar for every change: all outputs byte-identical. Evidence in `logs/v
 
 | Item | Finding | Why it needs the owner |
 |---|---|---|
-| All 19 public commits carry a personal Gmail address as author. | F10, F90 | Changing it means rewriting public history and force-pushing. Future commits can use a GitHub no-reply address instead. |
+| Every public commit carries a personal Gmail address as author. | F10, F90 | Changing it means rewriting public history and force-pushing. Future commits can use a GitHub no-reply address instead. |
 | 20 MB of unused raw `ETTm1.csv`/`ETTm2.csv` are tracked in git, with no licence note in that folder. | F131 | Deleting them is a repository-content decision. They are CC BY-ND files. |
 | The data repo shares the GitHub name and description with the team prototype. | F73, F83 | Repository naming is a team decision. |
-| `.gitignore` has no rules for secrets such as `.env`. No `CITATION.cff` file. | F82, F132 | Small and safe. Do them in the same commit as the candidate. |
+| ~~`.gitignore` has no rules for secrets such as `.env`. No `CITATION.cff` file.~~ Done 2026-12-06. | F82, F132 | — |
 
 ## 5. Handed to PERSON 02 / PERSON 03 (not PERSON 01 work)
 
@@ -124,9 +124,9 @@ These are recorded under group I of `audit_findings.md`. They are listed here so
 
 ## 6. Suggested order
 
-1. Owner reviews the candidate diff and commits it on the branch.
-2. Add the `.gitignore` and `CITATION.cff` items from section 4 in the same commit.
+1. ~~Owner reviews the candidate diff and commits it on the branch.~~ Done 2026-12-05 (`173ad7d`).
+2. ~~Add the `.gitignore` and `CITATION.cff` items from section 4.~~ Done 2026-12-06.
 3. ~~Run the five missing audit lanes~~ Done 2026-12-05 (section 3).
-4. Merge to `main` and push when the owner decides. Check that hosted CI passes.
+4. ~~Merge to `main` and push when the owner decides. Check that hosted CI passes.~~ Done 2026-12-06; CI green.
 5. Owner decides the commit identity, the ETTm files and the repository name.
 6. Walk PERSON 02 and PERSON 03 through section 5.

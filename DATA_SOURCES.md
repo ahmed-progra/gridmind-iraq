@@ -21,7 +21,7 @@ data package) and [`data/raw/download_manifest.csv`](data/raw/download_manifest.
 | **Erbi-Red 2** v1 — Jaf & Hamarash, Mendeley Data · [page](https://data.mendeley.com/datasets/hppjx6bmw3/1) · DOI 10.17632/hppjx6bmw3.1 | real · measured (smart meters) | WattWise target and all consumption features | CC BY 4.0 (DataCite record checked) | `erbil.xlsx` (SHA-256 matches Mendeley v1) | via the earlier Codex data package; its download date was **not recorded**; snapshotted here 2026-11-30 |
 | **ESHED-38** v2 — same authors, Mendeley Data · [page](https://data.mendeley.com/datasets/dkts3x2yh5/2) · DOI 10.17632/dkts3x2yh5.2 | real · survey + meters | survey attributes of 38 homes only | CC BY 4.0 | `eshed_verified.xlsx` | same package; date not recorded |
 | **ERA5-Land via Open-Meteo** · [API](https://open-meteo.com/en/docs/historical-weather-api) | modelled (reanalysis) | primary weather (`era5_*`, `wx_*` features) | CC BY 4.0, **an Open-Meteo link must appear where the data are shown**; free API is non-commercial | `open_meteo_era5_land_erbil_daily_2020-01-01_2025-06-17.json` (exact request URL in the download manifest) | downloaded 2026-12-01 05:17 UTC |
-| **NASA POWER** daily point API · [docs](https://power.larc.nasa.gov/docs/services/api/temporal/daily/) | modelled | fallback weather (`nasa_*`) | CC BY 4.0 (per POWER); cite NASA POWER | `weather_Erbil.csv` | via the earlier package; date not recorded |
+| **NASA POWER** daily point API · [docs](https://power.larc.nasa.gov/docs/services/api/temporal/daily/) | modelled | fallback weather (`nasa_*`) | no licence stated on POWER's referencing page (checked 2026-12-06; the raw manifest records "not recorded"); POWER asks users to cite its reference sentence (§4) | `weather_Erbil.csv` | via the earlier package; date not recorded |
 | **NOAA GHCNh** v1, station IZI0000ORER *ERBIL INTL* · DOI 10.25921/jp3d-3v19 | measured (airport station) | measured comparison series (`ghcnh_*`) and input to the simulator’s gap-filled ambient channel | CC0-1.0 per the AWS Open Data registry; NOAA asks for attribution (WMO Res. 40 question unresolved) | `ghcnh_IZI0000ORER_2020…2025.psv` | downloaded 2026-12-01 05:17 UTC |
 | **ETDataset (ETT-small)** — Zhou et al. (Informer, AAAI 2021) · [repo](https://github.com/zhouhaoyi/ETDataset) | real · measured (China) | real transformer oil temperature + load benchmark | **CC BY-ND 4.0 — modified copies may not be shared**, so the reshaped file stays local and git-ignored | `ETTh1.csv`, `ETTh2.csv` (also ETTm1/m2, unused) | downloaded 2026-12-01 05:17 UTC |
 | **GridMind synthetic sensors** — `src/generate_sensor_data.py` v1.1, seed 42 | **synthetic** | GridGuard simulator development with injected events and threshold reference | ours | `data/synthetic/sensors/` + `generation_metadata.json` | v1.1 rebuilt locally |
@@ -61,16 +61,18 @@ The COSIT, Iraq Energy Monitor, IOM and KRSO files are **local only**: excluded 
 | Source | Nature | Status | Licence caution |
 |---|---|---|---|
 | Erbil "station" weather embedded in `erbil.xlsx` | attributed by the authors to the Ministry of Agriculture, station identity unverified | **rejected** after finding repeated yearly profiles and minimums above maximums | — |
-| EIA annual electricity (Iraq) | official + EIA estimates | national context only | U.S. public domain |
+| EIA annual electricity (Iraq) | official + EIA estimates | national context only | U.S. public domain per EIA's copyright page (checked 2026-12-06; the raw manifest records "not recorded"); cite "Source: U.S. Energy Information Administration" with the publication date |
 | COSIT statistics + 18 workbooks | official | context; **excludes the Kurdistan Region**, so says nothing about Erbil | terms not stated |
 | Iraq Energy Monitor (governorate load, plants) | compilation | context | **redistribution forbidden**: local only, not published |
 | IOM DTM survey rounds | survey (categorical) | context | "all rights reserved"; terms unclear |
 | KRSO private generators 2021 | official (hand-typed table) | context | not stated |
-| Transformer oil DGA samples (8 rows), IJIES 2026 | measured (published table) | too small to train on | CC BY-SA 4.0 |
+| Transformer oil DGA samples (8 rows), IJIES 2026 | published table; measurement status unknown (prepared samples) | too small to train on | CC BY-SA 4.0 |
 | SEWA Sharjah demand 2020–21, EIA-930 ERCOT, Ember yearly | measured / official / compilation | benchmarks, not used yet | CC BY 4.0 / public domain / CC BY 4.0 |
 
 ## 4. Attribution text for the dashboard and reports
 
-> Household consumption: Erbi-Red 2 (Jaf & Hamarash, Mendeley Data, doi:10.17632/hppjx6bmw3.1, CC BY 4.0).
-> Weather: ERA5-Land via [Open-Meteo](https://open-meteo.com/) (CC BY 4.0); NASA POWER; NOAA GHCNh (doi:10.25921/jp3d-3v19).
+> Household consumption: Erbi-Red 2 (Jaf & Hamarash, Mendeley Data, doi:10.17632/hppjx6bmw3.1, CC BY 4.0). Survey attributes: ESHED-38 (Jaf & Hamarash, Mendeley Data, doi:10.17632/dkts3x2yh5.2, CC BY 4.0).
+> Changes made: readings cleaned and flagged (never altered), aggregated to daily totals and joined with weather; see DATA_SOURCES.md.
+> Weather: ERA5-Land via [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). Contains modified Copernicus Climate Change Service information 2020–2025; neither the European Commission nor ECMWF is responsible for any use that may be made of the Copernicus information or data it contains.
+> The data was obtained from National Aeronautics and Space Administration (NASA) Langley Research Center's Prediction Of Worldwide Energy Resources (POWER) project funded through the NASA Earth Science Division. NOAA GHCNh (doi:10.25921/jp3d-3v19).
 > Transformer sensor data: **synthetic**, generated by GridMind Iraq. Benchmark: ETDataset (CC BY-ND 4.0).

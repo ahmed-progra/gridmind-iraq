@@ -12,7 +12,7 @@ repository root:
 | [`DATA_DICTIONARY.md`](../../DATA_DICTIONARY.md) | all **177 columns of 9 datasets**: type, unit, example, description, missing-value meaning, source, transformation | **generated** from the files by `src/data_dictionary.py`; a test fails if it is out of date or a column has no description |
 | [`DATA_SOURCES.md`](../../DATA_SOURCES.md) | origin, URL, DOI, download date, licence, original filename, real/modelled/synthetic label, transformation history, attribution text | dates and licences copied from the two raw manifests |
 | [`DATA_SCHEMA.md`](../../DATA_SCHEMA.md) | stable paths, keys, file format, time conventions, target definition, JSON contracts, proposed forecast and anomaly output records | contracts checked by the validator |
-| [`DATA_HANDOFF.md`](../../DATA_HANDOFF.md) | PERSON 03 and PERSON 02 guides, KPI definitions, agent-tool data map, **12 known limitations**, open items to agree | reference numbers recomputed from the data |
+| [`DATA_HANDOFF.md`](../../DATA_HANDOFF.md) | PERSON 03 and PERSON 02 guides, KPI definitions, agent-tool data map, **12 known limitations** (Phase 09 state; 13 since PERSON 01's completion), open items to agree | reference numbers recomputed from the data |
 | [`README.md`](../../README.md) | status, "start here" table, rebuild commands | — |
 
 Also produced: `data/data_dictionary.csv`, a machine-readable dictionary for
@@ -68,11 +68,11 @@ code and for GridCopilot's explanations.
   ESHED-38, NASA POWER) were never recorded. Only the snapshot date
   (2026-11-30) is known.
 - The proposed contracts and stable paths still need PERSON 03's confirmation.
-- The licence items (Iraq Energy Monitor, ETT) still block a public repository.
+- The licence items (Iraq Energy Monitor, ETT) still block a public repository (Phase 09 state; resolved later by keeping the restricted files out of git, see `.gitignore`).
 
 ## 6. Verification
 
-- `pytest`: 106 passed, 1 skipped (prototype hash check needs `GRIDMIND_DATA`).
+- `pytest`: 106 passed, 1 skipped (Phase 09 state; prototype hash check needs `GRIDMIND_DATA`).
 - `src/data_validation.py`: 441 checks, 0 failed, exit code 0 (Phase 09 state; the current release runs 502).
 - `src/data_dictionary.py`: 177 columns, 9 datasets; the committed file equals
   the regenerated one (tested).

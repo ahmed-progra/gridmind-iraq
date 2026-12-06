@@ -23,7 +23,7 @@ The initial Phase 11 review took place on 1 December 2026. Checked items below r
   `DATA_DICTIONARY.md`.
 - [x] **Feature availability tested:** truncation and target tests
   (`tests/test_features.py`), plus a Phase 11 perturbation test at 25 cut-offs
-  with 0 change. *Inherited residual:* `DATA_HANDOFF.md` §3, item 3.
+  with 0 change. *Inherited residual:* `DATA_HANDOFF.md` §3, item 4.
 - [x] **Weather integrated only when compatible:** sources compared with the
   airport station; embedded station weather rejected; joined on local days.
   Geography is validated (all sources ≤ 6.8 km from the study point).
@@ -45,7 +45,7 @@ The initial Phase 11 review took place on 1 December 2026. Checked items below r
 - [x] **Release reproducibility.** Phase 11 tested an in-place run, a minimal folder and a fresh clone. The [local completion record](../phase12/improvement_plan.md) documents this revision’s build and comparison using normalized output hashes.
 - [x] **Competition documentation prepared:** this folder
   (`reports/phase11/`).
-- [x] **All limitations honestly reported:** `DATA_HANDOFF.md` §3 (12 items),
+- [x] **All limitations honestly reported:** `DATA_HANDOFF.md` §3 (13 items),
   `technical_qa.md`.
 
 ## 2. Deliverables named in the master prompt
@@ -110,4 +110,4 @@ The [local completion record](../phase12/improvement_plan.md) gives the current 
 - [ ] PERSON 02 adds the SYNTHETIC badge and the data-health badge.
 - [ ] Rehearse the live demo (`competition_data_presentation.md`) on the demo
   machine. Run the pipeline once there first.
-- [ ] Owners confirm teammate acceptance and decide whether to distribute this local revision.
+- [ ] Owners confirm teammate acceptance. (This revision is on the public `main` branch since 2026-12-06.)

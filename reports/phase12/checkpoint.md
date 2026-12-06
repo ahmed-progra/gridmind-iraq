@@ -1,15 +1,15 @@
 # PERSON 01 checkpoint
 
-Status 2026-12-05 (late): **complete; skill-driven restructuring done.** Commit `173ad7d` on `codex/person01-completion` was pushed and its hosted CI passed. The pass that follows it (section 3.8 of `audit_findings_and_plan.md`) adds `src/catalog.py`, centralises the reference model and the reserved-period guard in `src/reference_forecast.py`, fixes three verified review findings, hardens CI (actions pinned to commit SHAs, read-only permissions) and adds the project verification skill `.claude/skills/verify-gridmind/`.
+Status 2026-12-06: **complete, on public `main`, hosted CI green.** History: commit `173ad7d` (completion), `1a2f3a8` (skill-driven restructuring: `src/catalog.py`, reference model and reserved-period guard in `src/reference_forecast.py`, verify skill, CI pinned to SHAs), `1bc4c54` (pipeline reads the station path from the catalog) and `95b779b` (graphify refresh); `main` was fast-forwarded to the branch.
 
-Last verified (after that pass), every output byte-identical to `173ad7d`:
-- Working tree, repository `.venv`: pipeline 502/502 checks, 17/17 outputs identical, manifest unchanged; `forecast_experiments.py` and `airport_coverage.py` rewrote `reports/phase12/` with no byte change; 185 passed, 1 skipped. Evidence: `logs/verify/final/` (local, gitignored).
-- Fresh Python 3.12.10 venv, CI commands twice each:
-  - Copy A `%LOCALAPPDATA%\Temp\gm-verify-20261205` (full working tree): 185 passed / 1 skipped, manifest diff empty, 17/17.
-  - Clean clone `%LOCALAPPDATA%\Temp\gm-verify-ci2-20261205` (`173ad7d` plus the 25 changed files): 148 passed / 38 skipped (37 git-excluded raw files + prototype), manifest diff empty, 17/17.
+Pass of 2026-12-06 (branch `codex/person01-completion`, then `main`):
+- Docs brought to the current state: "not pushed / CI not run" claims, 148/38 clean-clone count, 13 limitations, handoff §3 item numbers, broken `python -I src\...` commands (and `--out` for custom sensor sets), licence and attribution notes in `DATA_SOURCES.md`, a public-clone note in the README, three verify-skill lines.
+- CI: `actions/checkout` v7.0.1 and `actions/setup-python` v7.1.0 (Node 24, ends the Node 20 warning), `persist-credentials: false`, `pytest -rs`.
+- New: `reports/phase12/validation_error_by_period.csv` and its table in `forecast_experiments.md` (reference MAE by month and weekday, 2023 only).
+- `.gitignore` secret/editor rules and `CITATION.cff`.
+
+Last verified 2026-12-06 with the verify skill (evidence `logs/verify/run-20261206-pass2/`, local): pipeline 502/502 checks, 17/17 outputs identical, manifest unchanged; existing `reports/phase12/` files byte-identical; forecast 2,816.7 kWh for 2023-12-16, 2024-01-05 refused; owner demo and sensor journeys pass; **185 passed, 1 skipped**, and **186 passed, 0 skipped** with `GRIDMIND_DATA` set to the prototype folder (`Documents\Codex\2026-11-29\i-h\outputs\gridmind-iraq\data`, on this machine). A clean clone gives 148 passed / 38 skipped.
 
 How to re-prove: follow `.claude/skills/verify-gridmind/SKILL.md` (doctor, then the journeys in `features/`).
 
-Done 2026-12-06: `1bc4c54` (pipeline reads the station path from `catalog.STATION_FILE`) and `95b779b` (graphify refresh) pushed; `main` fast-forwarded to `95b779b`, CI green on both. Re-checked 2026-12-06: 185 passed, 1 skipped.
-
-Open, owner only: ETTm files; repository name; `GRIDMIND_DATA` folder for the last skipped test; refreshing graphify's document nodes (external API); optionally Node.js in WSL if a full security-audit run is wanted.
+Open, owner only: commit identity (rewrites public history); ETTm files; repository name, GitHub description and topics; refreshing graphify's document labels (external API); optionally Node.js in WSL for a full security-audit run; the PERSON 02/03 handoff walkthrough; rehearsing the demo.

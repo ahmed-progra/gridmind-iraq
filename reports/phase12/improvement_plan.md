@@ -2,7 +2,7 @@
 
 ## Release and scope
 
-The candidate is on the local branch `codex/person01-completion`, based on `3e31ad1`. PERSON 01 owns the data, quality checks, reference forecast and consumer examples. The local materials are prepared for an owner demonstration. Distribution and teammate acceptance remain with the owner. This candidate has not been pushed or run on hosted CI.
+The work was prepared on the branch `codex/person01-completion` (based on `3e31ad1`), committed, pushed and merged to the public `main` branch, where hosted CI passes (update of 2026-12-06). PERSON 01 owns the data, quality checks, reference forecast and consumer examples. The local materials are prepared for an owner demonstration. Teammate acceptance remains with the owner.
 
 The current work scored forecasts on 2022 and 2023 development dates. An earlier audit evaluated a fitted reference and naive baselines on the reserved 534 days. Historical EDA also inspected the dates. Those earlier scores were excluded from this completion. Fresh, independently held observations are needed for a genuinely blind performance estimate. The 530- and 525-day sensitivity protocols were documented without recomputing forecast errors.
 
@@ -25,7 +25,7 @@ Two environments were used and are reported separately. **Existing environment:*
 - **Copy A (owner layout):** the full working tree, byte-identical to it (191 files hash-compared), including raw files kept out of git.
 - **Copy B (CI layout):** a clean clone of `173ad7d` plus the 25 modified or new files of the skill-driven restructuring (section 3.8 of the audit addendum), so the 37 git-excluded raw files are absent exactly as on GitHub, and the manifest check compares against the committed manifest. (The earlier copy B was a clean clone of `3e31ad1` plus 80 candidate files.)
 
-The output manifest differs from `3e31ad1` in seven rows, all from the uncommitted candidate: `data/data_dictionary.csv` and `DATA_DICTIONARY.md` (QA-flag wording), `reports/phase08/validation_results.csv` and `data_quality_report.json` (502 checks), `temporal_split_config.json`, and the two sensor files. Every rebuild reproduced that candidate manifest exactly.
+The output manifest differs from `3e31ad1` in seven rows, all from this completion work (committed in `173ad7d`): `data/data_dictionary.csv` and `DATA_DICTIONARY.md` (QA-flag wording), `reports/phase08/validation_results.csv` and `data_quality_report.json` (502 checks), `temporal_split_config.json`, and the two sensor files. Every rebuild reproduced that candidate manifest exactly.
 
 - The [saved audit reconciliation](audit_findings.md) maps 143 historical findings from ten returned lanes. The five lanes missing from it were completed on 2026-12-05; see section 3 of the [audit addendum](audit_findings_and_plan.md).
 
@@ -38,7 +38,7 @@ The meters represent 130 households in Erbil. Neither unmet demand nor real tran
 | Check | Environment | Observed outcome |
 |---|---|---|
 | Pipeline | existing `.venv`, working tree | **502 validation checks passed** (490 dataset + 12 cross-file); 17 of 17 outputs identical to the previous version |
-| Tests | existing `.venv`, working tree | **185 passed, 1 skipped** (`pytest -q -rs`). The skip: `test_matches_prototype_pins`, because the prototype data folder (`GRIDMIND_DATA`) is not on this machine. All 75 raw-file fingerprints matched. |
+| Tests | existing `.venv`, working tree | **185 passed, 1 skipped** (`pytest -q -rs`). The skip: `test_matches_prototype_pins`, because `GRIDMIND_DATA` was not set. (Correction of 2026-12-06: the prototype data folder is on this machine; with `GRIDMIND_DATA` pointing to it the suite gives 186 passed, 0 skipped.) All 75 raw-file fingerprints matched. |
 | CI commands ×2, copy A | fresh venv | pipeline exit 0, 502 checks; **185 passed, 1 skipped** (same prototype skip); manifest diff empty; 17/17 outputs match their manifest hash; run 1 and run 2 manifests identical and equal to the working-tree manifest |
 | CI commands ×2, copy B | fresh venv | pipeline exit 0, 502 checks; **148 passed, 38 skipped** (37 raw files kept out of git for size or licence, plus the prototype check); manifest diff empty; 17/17; both runs identical to the working-tree manifest |
 | Output manifest | both | normalized SHA-256 of `data/output_manifest.csv`: `2d635d7298e7512e498163c86cffc154431f11076677574329f6c73f897422d4` |
@@ -46,8 +46,8 @@ The meters represent 130 households in Erbil. Neither unmet demand nor real tran
 | Recomputed from rows | fresh venv, copy B | 2023 MAE 357.97 (reference) / 383.41 (seven-day mean) / 340.17 (cycle-lag challenger), 6.63% lower than the mean; 130 raw readings on 2023-12-16 sum to 2,741.886 kWh; prediction files end 2023-12-31 (no reserved date) |
 | Owner demo | fresh venv, copy A | `owner_demo.py` printed 2,741.886 kWh source total, forecast 2,816.7, baseline 2,483.0, asset TX-SYN-01 flagged synthetic; `reference_forecast.py --target 2024-01-05` refused |
 | Portable presentation | local PowerPoint | rendered all 11 slides; every number checked against the CSVs; no change needed |
-| Hosted CI | — | **not run**: the candidate is not committed or pushed |
+| Hosted CI | GitHub Actions, windows-latest | not run when this table was written; **green** since: `173ad7d` (run 47559615821), `1a2f3a8` (47563557281), `1bc4c54` (47616606381) and `main` at `95b779b` (47617810801), each rebuilding the data, running the tests and checking the dataset version (update of 2026-12-06) |
 
 Earlier claims ("170 passed", "132 passed, 38 skipped", "496 checks", manifest `b8138c3f…`) describe older states and were not reproduced here: the suite and validator have grown since, and the 170-test run needed the prototype folder.
 
-**Status:** local PERSON 01 implementation and verification complete. Final model evaluation on fresh data, teammate sign-off, hosted CI for this candidate and publication are outside this local completion.
+**Status:** PERSON 01 implementation and verification complete; pushed to public `main` with hosted CI green (2026-12-06). Final model evaluation on fresh data and teammate sign-off are outside this completion.

@@ -14,7 +14,7 @@
 **Completed.** One command rebuilds all 17 data outputs from the hash-locked raw
 files. It runs 8 steps, validates everything with 502 checks, regenerates the
 data dictionary and records a SHA-256 dataset version. It stops with exit code 1
-and a readable message at the first problem. A full run takes **4.4 s**.
+and a readable message at the first problem. A full run takes a few seconds (**4.4 s** when measured on 2026-12-05).
 
 ## 2. Work performed
 
@@ -59,7 +59,7 @@ and a readable message at the first problem. A full run takes **4.4 s**.
 | Byte-identical rebuild | git found every data output identical to the committed version; only `DATA_DICTIONARY.md` changed (it now names `data_cleaning.py`) |
 | Rebuild from nothing | in an empty folder with only `src/`, `data/raw/` and the 3 configuration files: 8 steps, 5.1 s, **17 of 17 outputs identical** to the repository's by content hash, including the local-only ETT file |
 | Idempotence | a second run logged `17 identical, 0 new or changed, 0 removed` |
-| Test suite | 185 passed, 1 skipped on 2026-12-05, in the repository `.venv` and in a fresh pinned venv (the skip: the prototype hash check needs `GRIDMIND_DATA`). A clean checkout without the git-excluded raw files gives 145 passed, 38 skipped. |
+| Test suite | 185 passed, 1 skipped on 2026-12-05, in the repository `.venv` and in a fresh pinned venv (the skip: the prototype hash check needs `GRIDMIND_DATA`). A clean checkout without the git-excluded raw files gives 148 passed, 38 skipped. |
 
 ## 4. Decisions
 

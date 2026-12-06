@@ -14,8 +14,8 @@ r"""GridMind Iraq - Phase 06 equipment data for GridGuard AI.
    This data supports controlled experiments only; it can never show real-world
    fault-detection performance.
 
-Run from the workspace root:
-    .venv\Scripts\python -I src\generate_sensor_data.py [--assets 10] [--start 2024-01-01]
+Run from the workspace root (no -I: it imports the sibling modules in src/):
+    .venv\Scripts\python src\generate_sensor_data.py [--assets 10] [--start 2024-01-01]
         [--end 2024-12-31] [--seed 42] [--events-per-asset 15]
         [--anomaly-types temp_spike,voltage_abnormal] [--target-anomalous-pct 5] [--out FOLDER]
 --anomaly-types limits which anomaly types are injected (default: all 7).
