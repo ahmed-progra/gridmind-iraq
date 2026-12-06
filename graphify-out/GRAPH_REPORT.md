@@ -1,16 +1,16 @@
-# Graph Report - F and A  (2026-12-05)
+# Graph Report - F and A  (2026-12-06)
 
 ## Corpus Check
-- 72 files · ~164,589 words
+- 71 files · ~165,503 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 620 nodes · 863 edges · 42 communities (38 shown, 4 thin omitted)
-- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 47 edges (avg confidence: 0.74)
+- 621 nodes · 868 edges · 41 communities (38 shown, 3 thin omitted)
+- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 48 edges (avg confidence: 0.74)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `1a2f3a82`
+- Built from commit: `5ec15eaf`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -56,7 +56,6 @@
 - airport_coverage.py
 - checkpoint.md
 - verify.py
-- CLAUDE.md
 
 ## God Nodes (most connected - your core abstractions)
 1. `generate()` - 15 edges
@@ -85,7 +84,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (42 total, 4 thin omitted)
+## Communities (41 total, 3 thin omitted)
 
 ### Community 0 - "snapshot_raw_data.py"
 Cohesion: 0.43
@@ -165,7 +164,7 @@ Nodes (18): 0. Quick start, 1.1 Which file for which job, 1.2 Target, features, 
 
 ### Community 19 - "Phase 08 — Data Validation & QA Report"
 Cohesion: 0.12
-Nodes (25): airport_wind(), development_data(), draw_validation(), experiment_frame(), feature_sets(), paired_intervals(), DataFrame, Path (+17 more)
+Nodes (27): airport_wind(), development_data(), draw_validation(), error_by_period(), experiment_frame(), feature_sets(), paired_intervals(), DataFrame (+19 more)
 
 ### Community 20 - "GridMind Iraq — Data Dictionary"
 Cohesion: 0.17
@@ -212,8 +211,8 @@ Cohesion: 0.29
 Nodes (7): 1. Source evidence, 2. What the meter records show, 3. Forecast results and limits, 4. Data quality and reproducibility, 5. Handoff and remaining work, 6. Phase completion report (master prompt §12), GridMind Iraq — PERSON 01 final data report
 
 ### Community 32 - "Next-day forecasting experiments"
-Cohesion: 0.33
-Nodes (6): Comparing like with like, How the interval was calculated, Next-day forecasting experiments, Reproduce and use, Results, What each new input measures
+Cohesion: 0.29
+Nodes (7): Comparing like with like, How the interval was calculated, Next-day forecasting experiments, Reproduce and use, Results, What each new input measures, Where the reference misses most (2023 validation only)
 
 ### Community 33 - "PERSON 01 local completion record"
 Cohesion: 0.33
@@ -242,7 +241,7 @@ Nodes (33): Driving it with verify.py, Gotchas, How to get to it (user POV), Own
 ## Knowledge Gaps
 - **235 isolated node(s):** `Launch`, `Doctor`, `Drive`, `Evidence`, `Cleanup` (+230 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **4 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **3 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
