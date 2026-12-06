@@ -28,6 +28,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from catalog import STATION_FILE
+
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "raw"
 MANIFESTS = [RAW / "raw_manifest.csv", RAW / "download_manifest.csv"]
@@ -36,7 +38,7 @@ LOG = ROOT / "logs" / "pipeline.log"
 RAW_INPUTS = [  # raw files the steps read (paths relative to data/raw, as in the manifests)
     "electricity/erbil_household_daily.csv", "electricity/erbil_sample_daily.csv", "electricity/eshed_household_profiles.csv",
     "weather/open_meteo_era5_land_erbil_daily_2020-01-01_2025-06-17.json", "weather/weather_Erbil.csv",
-    *[f"weather/ghcnh_IZI0000ORER_{y}.psv" for y in range(2020, 2026)], "equipment/ETTh1.csv", "equipment/ETTh2.csv"]
+    *[STATION_FILE.format(year=y).removeprefix("data/raw/") for y in range(2020, 2026)], "equipment/ETTh1.csv", "equipment/ETTh2.csv"]
 CONFIG_INPUTS = [  # decisions taken in earlier analysis phases, read as configuration
     "reports/phase02/eshed_to_erbil_mapping.csv",  # which ESHED home is which Erbil home
     "reports/phase05/feature_dictionary.csv",      # which features are retained
