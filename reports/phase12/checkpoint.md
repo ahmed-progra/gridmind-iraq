@@ -10,4 +10,6 @@ Last verified (after that pass), every output byte-identical to `173ad7d`:
 
 How to re-prove: follow `.claude/skills/verify-gridmind/SKILL.md` (doctor, then the journeys in `features/`).
 
-Open, owner only: merge to `main`; ETTm files; repository name; `GRIDMIND_DATA` folder for the last skipped test; refreshing graphify's document nodes (external API); optionally Node.js in WSL if a full security-audit run is wanted.
+Done 2026-12-06: `1bc4c54` (pipeline reads the station path from `catalog.STATION_FILE`) and `95b779b` (graphify refresh) pushed; `main` fast-forwarded to `95b779b`, CI green on both. Re-checked 2026-12-06: 185 passed, 1 skipped.
+
+Open, owner only: ETTm files; repository name; `GRIDMIND_DATA` folder for the last skipped test; refreshing graphify's document nodes (external API); optionally Node.js in WSL if a full security-audit run is wanted.
