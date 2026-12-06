@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: >-
+  If you use this data layer, please cite it as below. The code is MIT-licensed;
+  every dataset keeps its own licence and attribution (see DATA_SOURCES.md).
+title: "GridMind Iraq — Data Layer (PERSON 01)"
+type: software
+authors:
+  - name: "GridMind Iraq contributors"
+license: MIT
+date-released: "2026-12-06"
+keywords:
+  - electricity
+  - load forecasting
+  - Iraq
+  - data engineering

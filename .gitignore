@@ -37,3 +37,10 @@ data/raw/statistics/official_table_index.csv
 data/raw/statistics/quarterly_generation_imports.csv
 data/raw/statistics/official_workbooks/
 data/raw/statistics/private_generators_2021.csv
+
+# Secrets and local editor/tool settings (never commit)
+.env
+.env.*
+.vscode/
+.idea/
+.claude/settings.local.json
