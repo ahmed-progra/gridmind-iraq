@@ -85,7 +85,8 @@ def check_inputs(expected: dict[str, str] | None = None) -> int:
     problems += [f"SHA-256 mismatch (raw file changed): data/raw/{p}" for p in present if sha256(RAW / p) != expected[p]]
     if problems:
         raise PipelineError("raw inputs are not usable:\n  " + "\n  ".join(problems) +
-                            "\n  restore the files with scripts/snapshot_raw_data.py or scripts/download_external.py")
+                            "\n  restore the files from the original data package (scripts/snapshot_raw_data.py) or, if the upstream"
+                            " bytes are unchanged, re-download them (scripts/download_external.py)")
     log.info("%d raw files match their recorded SHA-256; all %d required inputs present", len(present), len(RAW_INPUTS) + len(CONFIG_INPUTS))
     return len(present)
 

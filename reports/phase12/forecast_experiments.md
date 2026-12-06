@@ -34,6 +34,27 @@ Lower MAE indicates smaller typical misses. Each added group is tested against t
 
 The reference reduced 2023 MAE by 6.63% against the seven-day mean. The six extra lags improved MAE in both years. Their 2022 gain over the reference was 43.84 kWh/day (95% interval 30.05 to 56.99). These lags may exploit how this particular meter sample was read or processed. PERSON 03 should check them on another meter series before assuming the result transfers. The small weather differences change sign across years. Fixed holidays occur on only 12 target dates each year, limiting the conclusions about individual holidays.
 
+## Where the reference misses most (2023 validation only)
+
+Mean absolute error per month and per weekday, from the same 365 validation predictions; no refit and no reserved date. Full table: [validation_error_by_period.csv](validation_error_by_period.csv). The script checks that the day-weighted parts reproduce the overall MAE.
+
+| Month | Days | Reference MAE (kWh) | Seven-day mean MAE (kWh) | Reference gain |
+|---|---|---|---|---|
+| Jan | 31 | 416.45 | 449.36 | 32.91 |
+| Feb | 28 | 430.89 | 465.20 | 34.31 |
+| Mar | 31 | 398.11 | 404.88 | 6.76 |
+| Apr | 30 | 316.77 | 385.16 | 68.39 |
+| May | 31 | 349.12 | 355.79 | 6.67 |
+| Jun | 30 | 429.38 | 485.72 | 56.34 |
+| Jul | 31 | 382.73 | 371.39 | −11.34 |
+| Aug | 31 | 214.76 | 213.07 | −1.70 |
+| Sep | 30 | 264.24 | 292.79 | 28.55 |
+| Oct | 31 | 309.60 | 369.02 | 59.43 |
+| Nov | 30 | 311.56 | 318.86 | 7.29 |
+| Dec | 31 | 475.54 | 495.95 | 20.40 |
+
+Errors are largest in winter (December–February) and June, and smallest in August–September. The reference beats the seven-day mean in 10 of 12 months; in July and August the two are within about 11 kWh/day. By weekday it is better on six days and worse on Tuesday (395.0 vs 361.9 kWh), which may relate to the three-day reading pattern. These are 2023 descriptions only, with 28–53 days per group, not evidence that the pattern holds in other years.
+
 ### How the interval was calculated
 
 For each day calculate the comparator's absolute error minus the candidate's absolute error. Positive numbers favor the candidate. Sample consecutive 14-day blocks from this paired daily series with replacement, allowing the block to wrap at year end. Concatenate and trim to 365 days. Repeat 10,000 times with seed 42 and report the 2.5th and 97.5th percentiles of the resampled average. The two-week blocks retain short-run dependence including weekly and three-day patterns. These approximate intervals describe the difference in mean error for each comparison. They do not give a range for tomorrow's consumption. They are conditional on the fitted models and the chosen block length, with no correction for exploring multiple challengers.

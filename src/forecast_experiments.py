@@ -144,6 +144,26 @@ def draw_validation(preds: pd.DataFrame, path: Path) -> None:
     plt.close(fig)
 
 
+def error_by_period(preds: pd.DataFrame) -> pd.DataFrame:
+    """MAE of the reference and the seven-day mean per month and per weekday (development dates only)."""
+    require_development(preds.index.max())
+    err = preds[["reference_ridge", "baseline_mean7"]].sub(preds.actual_kwh, axis=0).abs()
+    parts = []
+    for kind, key in (("month", preds.index.strftime("%Y-%m")), ("weekday", preds.index.day_name())):
+        g = err.groupby(key, sort=False)
+        part = g.mean().rename(columns=lambda c: f"MAE_{c}_kWh").assign(n_days=g.size())
+        parts.append(part.rename_axis("period").reset_index().assign(grouping=kind))
+    table = pd.concat(parts, ignore_index=True)
+    table["reference_gain_kWh"] = table.MAE_baseline_mean7_kWh - table.MAE_reference_ridge_kWh
+    for kind, part in table.groupby("grouping"):  # the parts must add back up to the overall MAE
+        for model in ("reference_ridge", "baseline_mean7"):
+            weighted = (part[f"MAE_{model}_kWh"] * part.n_days).sum() / part.n_days.sum()
+            if part.n_days.sum() != len(preds) or not np.isclose(weighted, err[model].mean()):
+                raise ValueError(f"{kind} breakdown of {model} does not reproduce the overall MAE")
+    return table[["grouping", "period", "n_days", "MAE_reference_ridge_kWh", "MAE_baseline_mean7_kWh",
+                  "reference_gain_kWh"]]
+
+
 def run() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     frame = experiment_frame(development_data(), airport_wind())
@@ -156,6 +176,7 @@ def run() -> None:
         preds.to_csv(OUT / path, index_label="date", float_format="%.10f")
         if year == 2023:
             draw_validation(preds, OUT / "validation_actual_vs_predicted.png")
+            error_by_period(preds).to_csv(OUT / "validation_error_by_period.csv", index=False, float_format="%.2f")
     metrics = pd.concat(scores, ignore_index=True)
     metrics.to_csv(OUT / "validation_metrics.csv", index=False, float_format="%.8g")
     pd.concat(comparisons).to_csv(OUT / "paired_mae_intervals.csv", index=False, float_format="%.6f")

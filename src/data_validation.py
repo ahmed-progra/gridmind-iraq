@@ -6,7 +6,8 @@ Exit code 0 = every check passed, 1 = at least one failed (usable as a CI gate).
 Writes reports/phase08/validation_results.csv (one row per check) and
 reports/phase08/data_quality_report.json (summary and QA-flag counts per dataset).
 
-Reuse on new data (e.g. PERSON 03's backend before scoring):
+Reuse on another complete release table (not partial or incoming batches: the span rules expect full tables;
+see DATA_SCHEMA.md):
     from data_validation import validate, failures
     failures(validate("forecasting_ready", df))   # [] when the frame is valid
 

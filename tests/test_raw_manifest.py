@@ -39,7 +39,7 @@ def sha256(path: Path) -> str:
 def test_raw_file_unchanged(row: dict[str, str]) -> None:
     path = RAW / row["path"]
     if not path.exists() and any(row["path"].startswith(p) for p in LOCAL_ONLY):
-        pytest.skip("kept out of git (size or licence); restore it with scripts/snapshot_raw_data.py or download_external.py")
+        pytest.skip("kept out of git (size or licence); only restorable from the original data package (scripts/snapshot_raw_data.py) or, if upstream bytes are unchanged, scripts/download_external.py")
     assert sha256(path) == row["sha256"], f"{row['path']} changed - raw data must stay byte-identical"
 
 
