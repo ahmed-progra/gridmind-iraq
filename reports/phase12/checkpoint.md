@@ -12,4 +12,11 @@ Last verified 2026-12-06 with the verify skill (evidence `logs/verify/run-202612
 
 How to re-prove: follow `.claude/skills/verify-gridmind/SKILL.md` (doctor, then the journeys in `features/`).
 
-Open, owner only: commit identity (rewrites public history); ETTm files; repository name, GitHub description and topics; refreshing graphify's document labels (external API); optionally Node.js in WSL for a full security-audit run; the PERSON 02/03 handoff walkthrough; rehearsing the demo.
+Pass of 2026-12-08 (owner: "do all of them"):
+- Owner decisions: keep commit history as is; keep the unmodified ETTm files and add a licence note (`data/raw/equipment/README.md`, closes F131); keep the name `gridmind-iraq`.
+- Security audit, full mode, quick profile, validators on Node 22 in WSL Ubuntu: 9 units covered, 0 confirmed, 2 candidates rejected (run files in `~/security-audit-skill/gridmind-iraq/run-1/`, outside the repo).
+- Handoff: a 15-minute meeting agenda added to `owner_guide.md`.
+- Demo rehearsed: `owner_demo.py` runs in about 5 s, and its numbers match the guide. All 12 verify journeys pass (evidence `logs/verify/run-20261208-final/`, local): 502/502, 17/17 identical, manifest unchanged, **186 passed, 0 skipped** with `GRIDMIND_DATA` set.
+
+Open, owner only: GitHub description and topics (GitHub CLI installed; needs `gh auth login` by the owner, then `gh repo edit`); refreshing graphify's document labels (needs an API key); holding the handoff meeting itself; sharing the judge deck.
+

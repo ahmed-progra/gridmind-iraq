@@ -30,3 +30,15 @@ For a full rehearsal, use `.venv\Scripts\python.exe src\data_pipeline.py`, then 
 ## Where my teammates would start
 
 PERSON 02 can plot the four chart columns listed in the [handoff](../../DATA_HANDOFF.md) and keep the synthetic badge on sensor views. PERSON 03 can load the daily forecasting table, feature roles, validation comparator, and sensor split protocol. The local acceptance checks exercise these files. Teammate acceptance and distribution are separate owner decisions.
+
+## Handoff meeting with PERSON 02 and PERSON 03 (15 minutes)
+
+| Time | Topic | Open with | Leave the meeting with |
+|---|---|---|---|
+| 0–3 | Run it once together | The two-minute demo above, on their laptop after `git clone` and the README setup | Both see the same three numbers (2,741.886 / 2,816.7 / 2,483.0 kWh) |
+| 3–6 | PERSON 03: what to load | [Handoff §1.1–1.2](../../DATA_HANDOFF.md): files, target, features, splits | The 534 reserved days are scored once, by PERSON 03, with the §1.2 protocol |
+| 6–9 | PERSON 02: what to show | [Handoff §2.1–2.5](../../DATA_HANDOFF.md): labels, KPIs, periods, forecast record, data-health badge | The SYNTHETIC badge stays on every sensor view |
+| 9–12 | Work that is theirs, not PERSON 01's | [Audit plan §5](audit_findings_and_plan.md): forecast uncertainty, forecasting "tomorrow", partial batches, alerts and tickets, training-cutoff field | An owner for each item |
+| 12–15 | Agree the contracts | [Handoff §4](../../DATA_HANDOFF.md): record fields, stable paths, prototype comparison | Agreed changes go through `DATA_SCHEMA.md`; anything unagreed stays as proposed |
+
+After the meeting, write the owners next to each line of audit plan §5.

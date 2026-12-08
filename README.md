@@ -39,7 +39,7 @@ data/raw/              immutable copies of every source file — never edit
   electricity/         Erbil households + daily totals, ESHED-38
   weather/             ERA5-Land (Open-Meteo), NOAA GHCNh Erbil airport, NASA POWER (4 cities),
                        rejected Erbil "station" columns (+ flags)
-  equipment/           ETDataset ETTh/ETTm (CC BY-ND), 8 transformer-oil DGA samples
+  equipment/           ETDataset ETTh/ETTm (CC BY-ND), 8 transformer-oil DGA samples (licence note: equipment/README.md)
   statistics/          EIA, boundaries; COSIT, Iraq Energy Monitor, KRSO and IOM files are local only
                        (licence: not redistributable; see DATA_SOURCES.md §3)
   prior_session/       files computed or written by the earlier Codex session (evidence, not inputs)
